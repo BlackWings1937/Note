@@ -1,0 +1,13 @@
+[project]
+name = "filing-tracker"
+version = "0.1.0"
+description = "Daily and backfill filing tracker for HKEX and SEC listed companies"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.31.0",
+    "pyyaml>=6.0.1",
+    "pymupdf>=1.24.0",
+    "beautifulsoup4>=4.12.0",
+    "tenacity>=8.2.0",
+    "tzdata>=2024.1",
+]

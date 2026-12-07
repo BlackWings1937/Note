@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>从营业收入到经营盈利：概念、公式与腾讯 2026 Q3 财报图解</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #141923;
+      --muted: #5e6878;
+      --border: #e4e8ef;
+      --subtle: #f0f3f7;
+      --accent: #0052d9;
+      --accent-soft: #eaf2ff;
+      --teal: #059669;
+      --teal-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --slate: #64748b;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 6px 20px rgba(16, 24, 40, 0.04);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+    .kpi-card.teal::before { background: var(--teal); }
+    .kpi-card.amber::before { background: var(--amber); }
+    .kpi-card.purple::before { background: var(--purple); }
+
+    .kpi-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .pill-up { background: var(--teal-soft); color: #047857; }
+    .pill-down { background: var(--rose-soft); color: #b91c1c; }
+    .pill-blue { background: var(--accent-soft); color: var(--accent); }
+    .pill-amber { background: var(--amber-soft); color: #b45309; }
+    .pill-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-2 .card { margin-bottom: 0; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .insight {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      font-size: 12.8px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .insight.warn {
+      background: #fffbeb;
+      border-left-color: var(--amber);
+      color: #78350f;
+    }
+    .insight.teal {
+      background: #f0fdf4;
+      border-left-color: var(--teal);
+      color: #14532d;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .formula-box {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      background: #fbfcfe;
+    }
+
+    .formula-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .formula-eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #0f172a;
+      margin-bottom: 7px;
+      line-height: 1.5;
+    }
+
+    .formula-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .concept-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .concept-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .concept-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .concept-alias {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .concept-body {
+      font-size: 12.8px;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .concept-body ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .concept-body li { margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2),
+    th:last-child, td:last-child {
+      text-align: left;
+    }
+    td:last-child {
+      white-space: normal;
+      min-width: 240px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    th {
+      font-size: 11.8px;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f9fafc;
+    }
+    tr.total-row td {
+      font-weight: 700;
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    tr.sub-row td:first-child {
+      padding-left: 24px;
+      color: #475569;
+    }
+    .neg { color: var(--rose); }
+    .pos { color: var(--teal); }
+
+    .pitfall-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pitfall {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      background: #fff;
+    }
+
+    .pitfall h4 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .pitfall p {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      z-index: 999;
+      max-width: 300px;
+    }
+    .tooltip-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      padding-bottom: 3px;
+    }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3, .formula-grid, .pitfall-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>从营业收入到经营盈利：概念、公式与财报图解</h1>
+        <p class="subtitle">以腾讯控股 2026 年 Q3 单季报表为实数样本（单位：人民币），一次讲透毛利、三费、折旧去向、经营盈利与 EBITDA 的关系</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">样本：腾讯 2026 Q3</span>
+        <span class="badge">准则：IFRS（国际财务报告准则）</span>
+        <span class="badge">可悬停图表查看明细</span>
+      </div>
+    </header>
+
+    <!-- KPI 卡片 -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">① 总收入（营业收入）</div>
+        <div class="kpi-value">2,073.36 亿</div>
+        <div class="kpi-sub"><span class="pill pill-blue">100.0%</span> 利润表起点，客户采购商品/服务确认的收入（207,336 百万元）</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-label">② 毛利（Gross Profit）</div>
+        <div class="kpi-value">1,159.11 亿</div>
+        <div class="kpi-sub"><span class="pill pill-up">毛利率 55.9%</span> 扣除直接交付硬成本（914.25 亿）后的剩余空间</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">③ 营业费用 + 其他损益</div>
+        <div class="kpi-value">567.64 亿</div>
+        <div class="kpi-sub"><span class="pill pill-amber">占收比 27.4%</span> 推广 121.44 + 研发 323.62 + 行政 117.15 + 其他净亏 5.43</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">④ 经营盈利（营业利润）</div>
+        <div class="kpi-value">591.47 亿</div>
+        <div class="kpi-sub"><span class="pill pill-purple">经营利润率 28.5%</span> 主营业务最终赚到的钱；Non-IFRS 口径为 680.73 亿</div>
+      </div>
+    </section>
+
+    <!-- 图 1：瀑布图 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">一、全景瀑布图：总收入如何一步步变成“经营盈利”？</h2>
+          <p class="card-desc">单位：人民币亿元｜点击右上角按钮可切换「拆出研发费用」或「延伸至 Non-IFRS / EBITDA」视角</p>
+        </div>
+        <div class="tabs" id="wf-tabs">
+          <button class="tab-btn active" data-mode="rd">拆出研发开支（推荐）</button>
+          <button class="tab-btn" data-mode="standard">财报主表原始行</button>
+          <button class="tab-btn" data-mode="extended">延伸至 Non-IFRS 与 EBITDA</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#0052d9"></span>收入起点</span>
+        <span class="legend-item"><span class="swatch" style="background:#dc2626"></span>扣减项（成本 / 费用 / 亏损）</span>
+        <span class="legend-item"><span class="swatch" style="background:#059669"></span>中间/终点利润小计</span>
+        <span class="legend-item"><span class="swatch" style="background:#7c3aed"></span>加回调整项（延伸视角）</span>
+      </div>
+      <div class="chart-wrap">
+        <svg id="wf-svg" viewBox="0 0 1160 390"></svg>
+      </div>
+      <div class="insight" id="wf-insight"></div>
+    </section>
+
+    <!-- 核心公式总览 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">二、核心计算公式总览（必背 6 条公式）</h2>
+          <p class="card-desc">把利润表上半段（营收到经营盈利）及常见衍生指标的数学关系一次性理顺</p>
+        </div>
+      </div>
+      <div class="formula-grid">
+        <div class="formula-box">
+          <div class="formula-title">
+            <span>1. 毛利与毛利率</span>
+            <span class="pill pill-up">衡量产品/服务本身赚不赚钱</span>
+          </div>
+          <div class="formula-eq">
+            毛利 = 营业收入 − 收入成本<br/>
+            毛利率 = 毛利 ÷ 营业收入 × 100%
+          </div>
+          <div class="formula-note">
+            <strong>2026 Q3 实算：</strong><code>2,073.36 − 914.25 = 1,159.11 亿元</code>；毛利率 = <code>1,159.11 ÷ 2,073.36 = 55.90%</code>（财报取整约 56%）。
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">
+            <span>2. 经营盈利（营业利润）与经营利润率</span>
+            <span class="pill pill-purple">衡量主营业务整体盈利能力</span>
+          </div>
+          <div class="formula-eq">
+            经营盈利 = 毛利 − 销售及市场推广开支 − 一般及行政开支 + 其他收益/(亏损)净额<br/>
+            经营利润率 = 经营盈利 ÷ 营业收入 × 100%
+          </div>
+          <div class="formula-note">
+            <strong>2026 Q3 实算：</strong><code>1,159.11 − 121.44 − 440.77 − 5.43 = 591.47 亿元</code>；经营利润率 = <code>591.47 ÷ 2,073.36 = 28.53%</code>。
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">
+            <span>3. 研发开支在哪里扣？（最易踩坑）</span>
+            <span class="pill pill-amber">在毛利之下，不在收入成本里</span>
+          </div>
+          <div class="formula-eq">
+            一般及行政开支(G&amp;A) = 研发开支(R&amp;D) + 行政管理及其他开支
+          </div>
+          <div class="formula-note">
+            <strong>2026 Q3 实算：</strong>G&amp;A 总额 <code>440.77 亿</code> = 研发开支 <code>323.62 亿</code>（其中研发人员薪酬 169.63 亿 + 非雇员研发 153.99 亿）+ 其他行政管理 <code>117.15 亿</code>。
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">
+            <span>4. 经营盈利 vs EBITDA vs Non-IFRS 经营盈利</span>
+            <span class="pill pill-blue">看清“扣完折旧”和“加回折旧”的区别</span>
+          </div>
+          <div class="formula-eq">
+            EBITDA = 经营盈利 + 折旧及摊销(D&amp;A) + 非核心杂项损益冲销<br/>
+            Non-IFRS 经营盈利 = 经营盈利 + 股份酬金 + 并购无形资产摊销 + SSV捐款等
+          </div>
+          <div class="formula-note">
+            <strong>2026 Q3 实算：</strong>EBITDA = <code>591.47 + 198.22 + 4.70 = 794.39 亿</code>（加回股权激励 54.54 亿得经调整 EBITDA <code>848.93 亿</code>）；Non-IFRS 经营盈利 = <code>680.73 亿</code>。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 图 2 + 图 3 -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">三、最易混难点：折旧与员工薪酬去哪了？</h2>
+            <p class="card-desc">利润表主表按“功能（干什么活）”分类，而折旧/薪酬是“性质（花在什么要素上）”</p>
+          </div>
+          <div class="tabs" id="flow-tabs">
+            <button class="tab-btn active" data-mode="da">折旧与摊销流向（198.22亿）</button>
+            <button class="tab-btn" data-mode="staff">雇员薪酬流向（325.85亿）</button>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <svg id="flow-svg" viewBox="0 0 560 320"></svg>
+        </div>
+        <div class="insight warn" id="flow-insight"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">四、四大业务板块：收入、成本与毛利率对比</h2>
+            <p class="card-desc">不同业务毛利差异极大，整体毛利率（56%）由各板块结构加权决定</p>
+          </div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>毛利（或毛亏）</span>
+          <span class="legend-item"><span class="swatch" style="background:#cbd5e1"></span>收入成本（硬成本）</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="seg-svg" viewBox="0 0 560 320"></svg>
+        </div>
+        <div class="insight teal">
+          <strong>结构决定毛利上限：</strong>增值服务（自研游戏为主）毛利率高达 <strong>64%</strong>，贡献了全集团一半以上的毛利（630.17 / 1,159.11 亿）；金融科技及企业服务（支付手续费+云/GPU折旧）毛利率为 <strong>50%</strong>；营销服务（广告）因 AI 运营成本及短剧内容成本增加，Q3 毛利率从 Q2 的 57% 回落至 <strong>52%</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- 逐概念卡片精讲 -->
+    <section class="grid-3">
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">① 营业收入（Revenue）</span>
+          <span class="pill pill-blue">2,073.36 亿</span>
+        </div>
+        <div class="concept-alias">财报别名：收入 / 营收（美股 Revenue）</div>
+        <div class="concept-body">
+          公司向客户交付游戏道具、广告曝光、支付服务、云算力或会员内容后，按会计准则确认的收入总额（不含代收代付的流水，如微信支付全额流水不算收入，只算手续费收入）。
+          <ul>
+            <li><strong>不是现金流入：</strong>已收款但未消费的游戏点券计入“递延收入”（负债），玩家实际消耗时才确认为收入。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">② 收入成本（Cost of Revenues）</span>
+          <span class="pill pill-down">914.25 亿</span>
+        </div>
+        <div class="concept-alias">财报别名：营业成本 / 销售成本（COGS）</div>
+        <div class="concept-body">
+          “不做这笔业务就不需要花”的<strong>直接交付硬成本</strong>。主要包含四大块：
+          <ul>
+            <li><strong>交易成本：</strong>支付银行/清算通道费、渠道分成。</li>
+            <li><strong>内容成本：</strong>视频/音乐版权摊销、短剧及代理游戏分成。</li>
+            <li><strong>基础设施运营与折旧：</strong>上线跑业务（云、推理、广告推荐）的服务器/GPU 折旧（Q3 为 <strong>91.98 亿</strong>）与带宽电费。</li>
+            <li><strong>直接运营人员薪酬：</strong>运维、审核、云交付人员工资及外包服务费。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">③ 毛利（Gross Profit）</span>
+          <span class="pill pill-up">1,159.11 亿</span>
+        </div>
+        <div class="concept-alias">计算：收入 − 收入成本｜毛利率 55.9%</div>
+        <div class="concept-body">
+          扣除直接交付硬成本后，业务本身挣出来的“毛空间”。毛利的作用是用来支付研发、市场推广和公司管理，剩下的才是经营盈利。
+          <ul>
+            <li><strong>AI 对毛利的冲击：</strong>大模型尚在训练研发期时不压毛利；但一旦上线给用户高频推理，<strong>推理算力折旧与电费</strong>进入收入成本，就会直接拉低毛利率。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">④ 销售及市场推广开支（S&amp;M）</span>
+          <span class="pill pill-down">121.44 亿</span>
+        </div>
+        <div class="concept-alias">财报别名：销售费用（Sales &amp; Marketing）</div>
+        <div class="concept-body">
+          为了“把产品卖出去、拉新促活”而花的钱：
+          <ul>
+            <li>游戏买量广告、AI 应用（如元宝/WorkBuddy）投放推广费。</li>
+            <li>品牌营销活动、销售及市场部门员工薪酬。</li>
+            <li><strong>特点：</strong>弹性很大，管理层可以通过“砍推广预算”快速改善当期经营盈利（如 Q3 削减元宝推广）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">⑤ 一般及行政开支（G&amp;A）</span>
+          <span class="pill pill-down">440.77 亿</span>
+        </div>
+        <div class="concept-alias">含：研发开支 323.62 亿 + 行政管理 117.15 亿</div>
+        <div class="concept-body">
+          港股互联网财报最容易被误解的科目——<strong>腾讯把“研发费用”合并放在了这一行里</strong>：
+          <ul>
+            <li><strong>研发开支（323.62 亿）：</strong>程序员与研究员薪酬（169.63 亿）+ 大模型训练算力折旧/云/外采研发费用（153.99 亿）。</li>
+            <li><strong>行政管理（117.15 亿）：</strong>高管、财务、法务、HR 薪酬及办公大楼折旧等。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <div class="concept-head">
+          <span class="concept-name">⑥ 经营盈利（Operating Profit）</span>
+          <span class="pill pill-purple">591.47 亿</span>
+        </div>
+        <div class="concept-alias">财报别名：营业利润 / EBIT（近似）｜经营利润率 28.5%</div>
+        <div class="concept-body">
+          扣完收入成本、推广费、研发与行政费、并加减“其他收益/(亏损)净额（-5.43 亿）”后的<strong>主营业务净利润（税前、息前）</strong>。
+          <ul>
+            <li><strong>和 A 股“营业利润”的差异：</strong>腾讯遵循 IFRS，把<strong>投资收益（100.57 亿）、利息收入/财务成本、联营公司盈亏（44.82 亿）</strong>全放在“经营盈利”<strong>之后</strong>；因此腾讯的经营盈利更纯粹地反映主业赚钱能力。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 完整逐行对照表 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">五、2026 Q3 完整账目对照表（营收到经营盈利 &amp; 衍生口径）</h2>
+          <p class="card-desc">严格核对每一行加减关系，确保“百万元”和“亿元”分毫不差</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>财报项目 / 拆解子项</th>
+              <th>所在层级</th>
+              <th>金额（百万元）</th>
+              <th>金额（亿元）</th>
+              <th>占总收入比</th>
+              <th>公式关系与含义说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="total-row">
+              <td>收入（Revenue）</td>
+              <td>起点</td>
+              <td>207,336</td>
+              <td>2,073.36</td>
+              <td>100.0%</td>
+              <td>增值服务 983.26 + 金科企服 636.55 + 营销 430.49 + 其他 23.06</td>
+            </tr>
+            <tr>
+              <td>减：收入成本</td>
+              <td>毛利之上</td>
+              <td class="neg">(91,425)</td>
+              <td class="neg">(914.25)</td>
+              <td>44.1%</td>
+              <td>通道分成 + 版权内容 + <strong>上线业务折旧 91.98 亿</strong> + 直接运营薪酬</td>
+            </tr>
+            <tr class="total-row">
+              <td>= 毛利（Gross Profit）</td>
+              <td>第一道利润</td>
+              <td class="pos">115,911</td>
+              <td class="pos">1,159.11</td>
+              <td>55.9%</td>
+              <td><code>207,336 − 91,425 = 115,911</code>（毛利率约 56%）</td>
+            </tr>
+            <tr>
+              <td>减：销售及市场推广开支</td>
+              <td>毛利之下</td>
+              <td class="neg">(12,144)</td>
+              <td class="neg">(121.44)</td>
+              <td>5.9%</td>
+              <td>游戏买量、产品推广、销售市场团队薪酬</td>
+            </tr>
+            <tr>
+              <td>减：一般及行政开支</td>
+              <td>毛利之下</td>
+              <td class="neg">(44,077)</td>
+              <td class="neg">(440.77)</td>
+              <td>21.3%</td>
+              <td>总行政研发盘子 = 研发开支 + 行政管理开支</td>
+            </tr>
+            <tr class="sub-row">
+              <td>├─ 其中：研发开支（附注 3b）</td>
+              <td>毛利之下</td>
+              <td class="neg">(32,362)</td>
+              <td class="neg">(323.62)</td>
+              <td>15.6%</td>
+              <td>研发员工薪酬 169.63 亿 + 非雇员研发（大模型训练等）153.99 亿</td>
+            </tr>
+            <tr class="sub-row">
+              <td>└─ 其中：其他一般及行政开支</td>
+              <td>毛利之下</td>
+              <td class="neg">(11,715)</td>
+              <td class="neg">(117.15)</td>
+              <td>5.7%</td>
+              <td>高管/财务/法务/HR 薪酬、办公设施折旧等（差额推算）</td>
+            </tr>
+            <tr>
+              <td>加/(减)：其他收益/(亏损)净额</td>
+              <td>毛利之下</td>
+              <td class="neg">(543)</td>
+              <td class="neg">(5.43)</td>
+              <td>-0.3%</td>
+              <td>主业相关的政府补贴、汇兑或杂项减值/处置损益（含 0.73 亿 D&amp;A）</td>
+            </tr>
+            <tr class="total-row">
+              <td>= 经营盈利（Operating Profit）</td>
+              <td>第二道利润</td>
+              <td class="pos">59,147</td>
+              <td class="pos">591.47</td>
+              <td>28.5%</td>
+              <td><code>115,911 − 12,144 − 44,077 − 543 = 59,147</code></td>
+            </tr>
+            <tr>
+              <td>衍生口径 ①：Non-IFRS 经营盈利</td>
+              <td>经营盈利加回</td>
+              <td>68,073</td>
+              <td>680.73</td>
+              <td>32.8%</td>
+              <td><code>59,147 + 股份酬金 7,115 + 并购无形摊销 1,621 + SSV捐款 190</code></td>
+            </tr>
+            <tr>
+              <td>衍生口径 ②：EBITDA</td>
+              <td>经营盈利加回</td>
+              <td>79,439</td>
+              <td>794.39</td>
+              <td>38.3%</td>
+              <td><code>59,147 + 杂项冲回 470 + 全部折旧与摊销 19,822</code></td>
+            </tr>
+            <tr>
+              <td>衍生口径 ③：经调整 EBITDA</td>
+              <td>EBITDA 加回</td>
+              <td>84,893</td>
+              <td>848.93</td>
+              <td>40.9%</td>
+              <td><code>79,439 + 按权益结算股份酬金 5,454</code>（财报比率约 41%）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 常见踩坑清单 -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">六、读互联网财报最容易踩的 4 个概念坑</h2>
+          <p class="card-desc">把这 4 条厘清，看腾讯、阿里、美团、Meta 等利润表就不会再串台</p>
+        </div>
+      </div>
+      <div class="pitfall-list">
+        <div class="pitfall">
+          <h4>坑 1：把“EBITDA”当成“营业利润（经营盈利）”</h4>
+          <p><strong>经营盈利（591.47 亿）</strong>是<strong>扣完</strong>折旧和摊销的利润；<strong>EBITDA（794.39 亿）</strong>是把扣掉的折旧与摊销（198.22 亿）<strong>加回来</strong>后的“准现金运营利润”。买 GPU 花出去的钱，会压低经营盈利，但不会压低 EBITDA。</p>
+        </div>
+        <div class="pitfall">
+          <h4>坑 2：以为“折旧全在毛利里扣”或“研发也在毛利里扣”</h4>
+          <p>腾讯的<strong>研发费用（323.62 亿）在毛利以下扣</strong>（放在一般及行政开支里）；而<strong>折旧</strong>分两路走——服务外部业务（云、广告、游戏）的服务器折旧进<strong>收入成本</strong>（扣在毛利里，Q3 为 91.98 亿），研发训练与办公折旧进<strong>期间费用</strong>（扣在毛利之下）。</p>
+        </div>
+        <div class="pitfall">
+          <h4>坑 3：把“买芯片的资本开支（CapEx）”直接从当季利润里减掉</h4>
+          <p>Q3 腾讯现金流出了 651 亿资本开支（报表 CapEx 814 亿），但利润表里不会一次性扣 814 亿！它先进入资产负债表成为固定资产，再按 4~5 年等折旧期，分摊成每季度的<strong>折旧费用</strong>（如 Q3 的 119.95 亿）慢慢扣进收入成本和研发费用里。</p>
+        </div>
+        <div class="pitfall">
+          <h4>坑 4：拿 A 股的“营业利润”去硬套港股的“经营盈利”</h4>
+          <p>A 股利润表里，“营业利润”包含了投资收益、公允价值变动、联营企业损益和财务费用；而腾讯（IFRS）把<strong>投资收益（100.57 亿）、利息收支、联营公司盈亏（44.82 亿）</strong>全部排在“经营盈利”<strong>之后</strong>，只在算“除税前盈利（741.91 亿）”和“期内盈利（651.39 亿）”时才加进来。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>数据与口径来源（本地笔记核对）：</strong>
+      [1] <code>腾讯毛利说明.md</code>（2026 Q3 收入、收入成本、毛利、S&amp;M、G&amp;A、雇员薪酬拆解）；
+      [2] <code>腾讯EBITDA说明.md</code>（2026 Q3 经营盈利到 EBITDA / 经调整 EBITDA 调节表）；
+      [3] <code>腾讯期内盈利说明.md</code>（2026 Q3 IFRS 经营盈利到 Non-IFRS 经营盈利及期内盈利拆解）；
+      [4] <code>腾讯2026前三季度财报图表.html</code>（附注 2 分部收入成本折旧 91.98 亿元、附注 3b 研发开支拆解）。
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const NS = "http://www.w3.org/2000/svg";
+    const tooltip = document.getElementById("tooltip");
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(e, title, rows) {
+      tooltip.innerHTML = `<div class="tooltip-title">${title}</div>` +
+        rows.map(r => `<div class="tooltip-row"><span>${r.label}</span><strong>${r.val}</strong></div>`).join("");
+      tooltip.style.opacity = 1;
+      moveTip(e);
+    }
+
+    function moveTip(e) {
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    }
+
+    function hideTip() { tooltip.style.opacity = 0; }
+
+    function attachHover(node, title, rows) {
+      node.style.cursor = "pointer";
+      node.addEventListener("mouseenter", e => showTip(e, title, rows));
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", hideTip);
+    }
+
+    // ================= 1. WATERFALL CHART =================
+    const wfConfigs = {
+      rd: {
+        insight: "<strong>看懂这条链路：</strong>先把“直接交付硬成本”（914.25 亿）扣掉，得到 <strong>毛利 1,159.11 亿（55.9%）</strong>；再扣掉期间费用——其中 <strong>研发开支（323.62 亿）</strong>在财报主表里藏在“一般及行政开支（440.77 亿）”中——最后得出主业赚到的 <strong>经营盈利 591.47 亿（28.5%）</strong>。",
+        steps: [
+          { label: "营业收入", sub: "100.0%", type: "total", start: 0, end: 2073.36, val: 2073.36, color: "#0052d9", note: "全部四大板块确认营收" },
+          { label: "− 收入成本", sub: "−44.1%", type: "delta", start: 1159.11, end: 2073.36, val: -914.25, color: "#dc2626", note: "含上线业务服务器折旧 91.98 亿、版权、分成" },
+          { label: "= 毛利", sub: "55.9%", type: "total", start: 0, end: 1159.11, val: 1159.11, color: "#059669", note: "2,073.36 − 914.25 = 1,159.11 亿" },
+          { label: "− 销售推广", sub: "−5.9%", type: "delta", start: 1037.67, end: 1159.11, val: -121.44, color: "#ef4444", note: "买量广告、产品拉新、销售人员薪酬" },
+          { label: "− 研发开支", sub: "−15.6%", type: "delta", start: 714.05, end: 1037.67, val: -323.62, color: "#f97316", note: "附注 3(b)：研发薪酬 169.63 + 非雇员研发 153.99" },
+          { label: "− 行政管理", sub: "−5.7%", type: "delta", start: 596.90, end: 714.05, val: -117.15, color: "#fb7185", note: "一般及行政开支(440.77)扣除研发后的差额" },
+          { label: "− 其他净亏", sub: "−0.3%", type: "delta", start: 591.47, end: 596.90, val: -5.43, color: "#94a3b8", note: "其他收益/(亏损)净额 −5.43 亿" },
+          { label: "= 经营盈利", sub: "28.5%", type: "total", start: 0, end: 591.47, val: 591.47, color: "#0052d9", note: "IFRS 主业营业利润（税前、息前、投资前）" }
+        ]
+      },
+      standard: {
+        insight: "<strong>财报主表原始视角：</strong>在腾讯利润表（第 5 页）上，只直接列出了这 6 行核心数据：<code>收入 → 收入成本 → 毛利 → 销售推广 → 一般及行政 → 其他净额 → 经营盈利</code>。研发费用（323.62 亿）合并在 <code>440.77 亿</code> 的“一般及行政开支”里，需翻看附注 3(b) 才能拆出来。",
+        steps: [
+          { label: "收入", sub: "100.0%", type: "total", start: 0, end: 2073.36, val: 2073.36, color: "#0052d9", note: "主表第 1 行" },
+          { label: "− 收入成本", sub: "−44.1%", type: "delta", start: 1159.11, end: 2073.36, val: -914.25, color: "#dc2626", note: "主表第 2 行" },
+          { label: "= 毛利", sub: "55.9%", type: "total", start: 0, end: 1159.11, val: 1159.11, color: "#059669", note: "主表第 3 行" },
+          { label: "− 销售及推广", sub: "−5.9%", type: "delta", start: 1037.67, end: 1159.11, val: -121.44, color: "#ef4444", note: "主表第 4 行" },
+          { label: "− 一般及行政", sub: "−21.3%", type: "delta", start: 596.90, end: 1037.67, val: -440.77, color: "#f97316", note: "主表第 5 行（内部含研发 323.62 亿）" },
+          { label: "− 其他净额", sub: "−0.3%", type: "delta", start: 591.47, end: 596.90, val: -5.43, color: "#94a3b8", note: "主表第 6 行" },
+          { label: "= 经营盈利", sub: "28.5%", type: "total", start: 0, end: 591.47, val: 591.47, color: "#0052d9", note: "主表第 7 行" }
+        ]
+      },
+      extended: {
+        insight: "<strong>为什么你会在笔记里看到“加回折旧”？</strong>在得出 <strong>IFRS 经营盈利（591.47 亿）</strong>之后，若加回全集团折旧与摊销（198.22 亿）及杂项冲销（4.70 亿），就是 <strong>EBITDA（794.39 亿）</strong>；再加回非现金股权激励（54.54 亿），就是 <strong>经调整 EBITDA（848.93 亿）</strong>。它们不是营业利润本身，而是营业利润的“去折旧加回口径”。",
+        steps: [
+          { label: "营业收入", sub: "100.0%", type: "total", start: 0, end: 2073.36, val: 2073.36, color: "#0052d9", note: "营业收入" },
+          { label: "− 收入成本", sub: "−44.1%", type: "delta", start: 1159.11, end: 2073.36, val: -914.25, color: "#dc2626", note: "含收入成本折旧 91.98 亿" },
+          { label: "= 毛利", sub: "55.9%", type: "total", start: 0, end: 1159.11, val: 1159.11, color: "#059669", note: "毛利 1,159.11 亿" },
+          { label: "− 期间费用净额", sub: "−27.4%", type: "delta", start: 591.47, end: 1159.11, val: -567.64, color: "#f97316", note: "S&M 121.44 + G&A 440.77 + 其他 5.43" },
+          { label: "= 经营盈利", sub: "28.5%", type: "total", start: 0, end: 591.47, val: 591.47, color: "#0052d9", note: "此时折旧摊销已全部扣完" },
+          { label: "+ Non-IFRS调项", sub: "+4.3%", type: "plus", start: 591.47, end: 680.73, val: 89.26, color: "#8b5cf6", note: "股份酬金 71.15 + 并购摊销 16.21 + 捐款 1.90" },
+          { label: "= Non-IFRS盈利", sub: "32.8%", type: "total", start: 0, end: 680.73, val: 680.73, color: "#6d28d9", note: "Non-IFRS 经营盈利（仍已扣除绝大部分硬件折旧）" },
+          { label: "+ 加回 D&A 等", sub: "回溯至EBITDA", type: "plus", start: 591.47, end: 794.39, val: 202.92, color: "#a855f7", note: "从 591.47 加回全部 D&A 198.22 + 杂项 4.70" },
+          { label: "= EBITDA", sub: "38.3%", type: "total", start: 0, end: 794.39, val: 794.39, color: "#0d9488", note: "再 + 权益股份酬金 54.54 = 经调整 EBITDA 848.93 亿" }
+        ]
+      }
+    };
+
+    function renderWaterfall(mode) {
+      const cfg = wfConfigs[mode];
+      const svg = document.getElementById("wf-svg");
+      document.getElementById("wf-insight").innerHTML = cfg.insight;
+      svg.innerHTML = "";
+
+      const W = 1160, H = 390;
+      const m = { top: 38, right: 24, bottom: 58, left: 60 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+      const maxY = 2300;
+      const yS = v => m.top + ph - (v / maxY) * ph;
+
+      [0, 500, 1000, 1500, 2000].forEach(t => {
+        const y = yS(t);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#cbd5e1" : "#eef2f6" }));
+        svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, t));
+      });
+      svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "亿元"));
+
+      const steps = cfg.steps;
+      const band = pw / steps.length;
+      const bw = Math.min(78, band * 0.62);
+
+      steps.forEach((s, i) => {
+        const cx = m.left + band * (i + 0.5);
+        const x = cx - bw / 2;
+        const yTop = yS(s.end);
+        const yBot = yS(s.start);
+        const h = Math.max(yBot - yTop, 3);
+
+        // Connector line to previous bar
+        if (i > 0 && !(mode === "extended" && s.label === "+ 加回 D&A 等")) {
+          const prev = steps[i - 1];
+          const prevCx = m.left + band * (i - 0.5);
+          const connVal = prev.type === "total" ? prev.end : (prev.type === "plus" ? prev.end : prev.start);
+          const cy = yS(connVal);
+          svg.appendChild(el("line", {
+            x1: prevCx + bw / 2, y1: cy, x2: x, y2: cy,
+            stroke: "#cbd5e1", "stroke-dasharray": "3 3", "stroke-width": 1.2
+          }));
+        }
+        if (mode === "extended" && s.label === "+ 加回 D&A 等") {
+          const opCx = m.left + band * (4 + 0.5);
+          const cy = yS(591.47);
+          svg.appendChild(el("path", {
+            d: `M ${opCx} ${yS(591.47) + 4} Q ${(opCx + x) / 2} ${yS(430)} ${x} ${cy}`,
+            fill: "none", stroke: "#a855f7", "stroke-dasharray": "4 3", "stroke-width": 1.4
+          }));
+        }
+
+        const rect = el("rect", { x, y: yTop, width: bw, height: h, fill: s.color, rx: 4, opacity: 0.92 });
+        svg.appendChild(rect);
+
+        const valLabel = s.val >= 0 ? (s.type === "plus" ? `+${s.val.toFixed(2)}` : s.val.toFixed(2)) : s.val.toFixed(2);
+        svg.appendChild(el("text", {
+          x: cx, y: yTop - 7, "text-anchor": "middle",
+          fill: "#0f172a", "font-size": 11.5, "font-weight": 700
+        }, valLabel));
+
+        svg.appendChild(el("text", {
+          x: cx, y: H - m.bottom + 18, "text-anchor": "middle",
+          fill: "#1e293b", "font-size": 11.5, "font-weight": 600
+        }, s.label));
+        svg.appendChild(el("text", {
+          x: cx, y: H - m.bottom + 34, "text-anchor": "middle",
+          fill: "#64748b", "font-size": 10.5
+        }, s.sub));
+
+        attachHover(rect, `${s.label}`, [
+          { label: "金额", val: `${valLabel} 亿元` },
+          { label: "占总收入比例", val: s.sub },
+          { label: "口径说明", val: s.note }
+        ]);
+      });
+    }
+
+    document.getElementById("wf-tabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("tab-btn")) return;
+      document.querySelectorAll("#wf-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderWaterfall(e.target.dataset.mode);
+    });
+
+    // ================= 2. FLOW CHART (D&A and STAFF) =================
+    const flowConfigs = {
+      da: {
+        insight: "<strong>关键结论：</strong>全集团 D&A（198.22 亿）按“设备/资产用途”拆进不同科目——<strong>上线跑业务</strong>的折旧（91.98 亿）进<strong>收入成本</strong>直接压毛利；<strong>研发训练/行政/版权</strong>折旧摊销进期间费用，压低经营盈利；到算 <strong>EBITDA</strong> 时，再把这 198.22 亿统一加回来。",
+        leftTitle: "按性质：全集团 D&A 198.22 亿",
+        leftItems: [
+          { label: "物业/设备折旧(GPU等)", val: "119.95 亿", y: 62, h: 108, color: "#0052d9" },
+          { label: "使用权资产折旧", val: "17.06 亿", y: 178, h: 36, color: "#38bdf8" },
+          { label: "无形资产/土地摊销", val: "61.21 亿", y: 222, h: 66, color: "#8b5cf6" }
+        ],
+        rightTitle: "按功能：进入利润表哪一层？",
+        rightItems: [
+          { label: "① 收入成本（毛利之上）", val: "折旧 91.98 亿", sub: "云/GPU租赁 36.75 + 营销 29.20 + VAS 18.68 + 其他 7.35", y: 62, h: 92, color: "#dc2626" },
+          { label: "② 内容摊销/研发折旧等（毛利之下）", val: "合计约 106.24 亿", sub: "视频音乐版权摊销、研发训练算力与办公折旧、杂项 0.73 亿", y: 164, h: 124, color: "#f59e0b" }
+        ],
+        links: [
+          { from: 0, to: 0, w: 6, color: "#0052d9" },
+          { from: 0, to: 1, w: 3.5, color: "#60a5fa" },
+          { from: 1, to: 0, w: 2, color: "#38bdf8" },
+          { from: 1, to: 1, w: 2, color: "#7dd3fc" },
+          { from: 2, to: 0, w: 3, color: "#8b5cf6" },
+          { from: 2, to: 1, w: 4.5, color: "#a78bfa" }
+        ]
+      },
+      staff: {
+        insight: "<strong>为什么主表看不到“员工工资”这一行？</strong>因为腾讯 119,398 名员工、Q3 共 <strong>325.85 亿</strong>雇员薪酬，已经按“岗位职责”拆进了<strong>收入成本、销售推广、一般及行政（其中研发员工 169.63 亿）</strong>三个科目里；外部外包团队不计入这 325.85 亿。",
+        leftTitle: "全集团自有员工薪酬 325.85 亿",
+        leftItems: [
+          { label: "119,398 名腾讯雇员", val: "325.85 亿", y: 78, h: 184, color: "#0052d9" }
+        ],
+        rightTitle: "按岗位拆入主表三大科目",
+        rightItems: [
+          { label: "① 收入成本（毛利之上）", val: "一线运维/交付/审核薪酬", sub: "相当于制造业车间工人工资", y: 58, h: 66, color: "#dc2626" },
+          { label: "② 销售推广（毛利之下）", val: "市场及销售人员薪酬", sub: "包含在 121.44 亿 S&M 内", y: 134, h: 56, color: "#f59e0b" },
+          { label: "③ 一般及行政（毛利之下）", val: "研发 169.63 亿 + 行政薪酬", sub: "包含在 440.77 亿 G&A 内", y: 200, h: 92, color: "#059669" }
+        ],
+        links: [
+          { from: 0, to: 0, w: 4, color: "#ef4444" },
+          { from: 0, to: 1, w: 3, color: "#f59e0b" },
+          { from: 0, to: 2, w: 6, color: "#10b981" }
+        ]
+      }
+    };
+
+    function renderFlow(mode) {
+      const cfg = flowConfigs[mode];
+      const svg = document.getElementById("flow-svg");
+      document.getElementById("flow-insight").innerHTML = cfg.insight;
+      svg.innerHTML = "";
+
+      svg.appendChild(el("text", { x: 110, y: 34, "text-anchor": "middle", fill: "#334155", "font-size": 12.5, "font-weight": 700 }, cfg.leftTitle));
+      svg.appendChild(el("text", { x: 425, y: 34, "text-anchor": "middle", fill: "#334155", "font-size": 12.5, "font-weight": 700 }, cfg.rightTitle));
+
+      // Draw curves first
+      cfg.links.forEach(lk => {
+        const a = cfg.leftItems[lk.from];
+        const b = cfg.rightItems[lk.to];
+        const x1 = 205, y1 = a.y + a.h / 2;
+        const x2 = 295, y2 = b.y + b.h / 2;
+        const cx = (x1 + x2) / 2;
+        svg.appendChild(el("path", {
+          d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+          fill: "none", stroke: lk.color, "stroke-width": lk.w, opacity: 0.35
+        }));
+      });
+
+      cfg.leftItems.forEach(it => {
+        const g = el("g");
+        g.appendChild(el("rect", { x: 16, y: it.y, width: 189, height: it.h, rx: 8, fill: it.color, opacity: 0.12, stroke: it.color, "stroke-width": 1.4 }));
+        g.appendChild(el("text", { x: 26, y: it.y + it.h / 2 - 4, fill: "#0f172a", "font-size": 12, "font-weight": 700 }, it.label));
+        g.appendChild(el("text", { x: 26, y: it.y + it.h / 2 + 14, fill: it.color, "font-size": 12, "font-weight": 700 }, it.val));
+        svg.appendChild(g);
+      });
+
+      cfg.rightItems.forEach(it => {
+        const g = el("g");
+        g.appendChild(el("rect", { x: 295, y: it.y, width: 250, height: it.h, rx: 8, fill: it.color, opacity: 0.10, stroke: it.color, "stroke-width": 1.4 }));
+        g.appendChild(el("text", { x: 306, y: it.y + 22, fill: "#0f172a", "font-size": 12, "font-weight": 700 }, it.label));
+        g.appendChild(el("text", { x: 306, y: it.y + 40, fill: it.color, "font-size": 12, "font-weight": 700 }, it.val));
+        g.appendChild(el("text", { x: 306, y: it.y + 57, fill: "#64748b", "font-size": 10.2 }, it.sub.slice(0, 26) + (it.sub.length > 26 ? "…" : "")));
+        attachHover(g, it.label, [
+          { label: "归属金额/内容", val: it.val },
+          { label: "明细", val: it.sub }
+        ]);
+        svg.appendChild(g);
+      });
+    }
+
+    document.getElementById("flow-tabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("tab-btn")) return;
+      document.querySelectorAll("#flow-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      renderFlow(e.target.dataset.mode);
+    });
+
+    // ================= 3. SEGMENT GROSS PROFIT CHART =================
+    function renderSegments() {
+      const svg = document.getElementById("seg-svg");
+      svg.innerHTML = "";
+      const segs = [
+        { name: "增值服务", sub: "游戏 + 社交", rev: 983.26, cost: 353.09, gp: 630.17, gm: "64%" },
+        { name: "金融科技及企业服务", sub: "支付 + 云", rev: 636.55, cost: 321.04, gp: 315.51, gm: "50%" },
+        { name: "营销服务", sub: "广告变现", rev: 430.49, cost: 204.71, gp: 225.78, gm: "52%" },
+        { name: "其他", sub: "影视授权等", rev: 23.06, cost: 35.41, gp: -12.35, gm: "(54%)" }
+      ];
+
+      const W = 560, H = 320;
+      const m = { top: 24, right: 64, bottom: 28, left: 136 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+      const maxX = 1100;
+      const xS = v => m.left + (v / maxX) * pw;
+
+      [0, 250, 500, 750, 1000].forEach(t => {
+        const x = xS(t);
+        svg.appendChild(el("line", { x1: x, y1: m.top, x2: x, y2: H - m.bottom, stroke: "#eef2f6" }));
+        svg.appendChild(el("text", { x, y: H - m.bottom + 16, "text-anchor": "middle", fill: "#64748b", "font-size": 10.5 }, t));
+      });
+      svg.appendChild(el("text", { x: W - m.right + 10, y: H - m.bottom + 16, fill: "#64748b", "font-size": 10.5 }, "亿元"));
+
+      const rowH = ph / segs.length;
+      const barH = 34;
+
+      segs.forEach((s, i) => {
+        const cy = m.top + rowH * (i + 0.5);
+        const y = cy - barH / 2;
+
+        svg.appendChild(el("text", { x: m.left - 10, y: cy - 3, "text-anchor": "end", fill: "#0f172a", "font-size": 12, "font-weight": 700 }, s.name));
+        svg.appendChild(el("text", { x: m.left - 10, y: cy + 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, s.sub));
+
+        const g = el("g");
+        if (s.gp >= 0) {
+          const wGp = xS(s.gp) - m.left;
+          const wCost = xS(s.rev) - xS(s.gp);
+          g.appendChild(el("rect", { x: m.left, y, width: wGp, height: barH, fill: "#059669", rx: 4 }));
+          g.appendChild(el("rect", { x: m.left + wGp + 1.5, y, width: wCost, height: barH, fill: "#cbd5e1", rx: 4 }));
+          if (wGp > 68) {
+            g.appendChild(el("text", { x: m.left + wGp / 2, y: cy + 4, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-weight": 700 }, `毛利 ${s.gp.toFixed(0)}亿`));
+          }
+          g.appendChild(el("text", { x: xS(s.rev) + 8, y: cy - 2, fill: "#0f172a", "font-size": 11.5, "font-weight": 700 }, `${s.rev.toFixed(1)}亿`));
+          g.appendChild(el("text", { x: xS(s.rev) + 8, y: cy + 12, fill: "#059669", "font-size": 11, "font-weight": 700 }, `毛利率 ${s.gm}`));
+        } else {
+          const wCost = xS(s.cost) - m.left;
+          g.appendChild(el("rect", { x: m.left, y, width: wCost, height: barH, fill: "#fecaca", stroke: "#dc2626", rx: 4 }));
+          g.appendChild(el("text", { x: xS(s.cost) + 8, y: cy - 2, fill: "#0f172a", "font-size": 11.5, "font-weight": 700 }, `收入 ${s.rev.toFixed(1)}亿 / 成本 ${s.cost.toFixed(1)}亿`));
+          g.appendChild(el("text", { x: xS(s.cost) + 8, y: cy + 12, fill: "#dc2626", "font-size": 11, "font-weight": 700 }, `毛亏 ${Math.abs(s.gp).toFixed(2)}亿 (${s.gm})`));
+        }
+
+        attachHover(g, s.name, [
+          { label: "板块收入", val: `${s.rev.toFixed(2)} 亿元` },
+          { label: "收入成本", val: `${s.cost.toFixed(2)} 亿元` },
+          { label: "板块毛利", val: `${s.gp.toFixed(2)} 亿元` },
+          { label: "毛利率", val: s.gm }
+        ]);
+        svg.appendChild(g);
+      });
+    }
+
+    renderWaterfall("rd");
+    renderFlow("da");
+    renderSegments();
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+> 工具链由维护人定期统一扫描，新增的中文文本会在下次扫描后进入翻译流程，无需开发/策划手动触发。
+
+---
+
+## §1 覆盖范围
+
+
+| 文本来源 | 策划侧操作 | 开发侧操作 |
+|---|---|---|
+| 配表本地化列（xlsx 中 Name / Description 等列） | 新增列须在 `config.xml` 登记 | 业务消费点包 `LOC()` |
+| Lua 源码中的中文字面量（如 `"未知道具"`） | — | 直接裸写中文，无需额外操作 |
+| 蓝图控件中的中文文本（TextBlock 等 FText） | 直接在控件中写中文，无需额外操作 | — |
+
+后续接入新的文本来源会在该表中追加。
+
+---
+
+## §2 须知
+
+### 规则 1：Lua 文本可以裸写，中文字符串拼接建议使用 `string.format` 而非 `..`
+
+```lua
+-- 直接写中文，工具扫描时自动替换
+local tip = "未知道具"
+
+
+-- 后面加--@noloc标记，跳过收集替换
+local tip = "不想本地化" --@noloc
+
+
+-- 不推荐：被扫为两条独立 key，目标语言语序可能错乱
+local msg = "还需要" .. count .. "个材料"
+
+-- 推荐：扫为一条带占位符的完整 key
+local msg = string.format("还需要%d个材料", count)
+```
+
+本地化扫描工具会统一处理这类字面量，替换为 `LOC(key)` 的形式。
+如需修改，可直接将 `LOC(key)` 换为所需文本，待下次扫描即可。
+如果不需要本地化，可以在行尾加上--@noloc
+
+---
+
+### 规则 2：配表本地化字段在消费点须包 `LOC()`
+
+```lua
+-- 反例：UI 会显示一串裸 key（如 "Item_Name_1001"）而非"金币"
+self.NameText:SetText(itemCfg.Name)
+
+-- 正例：包 LOC，显示预期文本
+self.NameText:SetText(LOC(itemCfg.Name))
+```
+
+无法判断是否为本地化字段时可直接包 `LOC()`，找不到 key 时会返回原字符串兜底，不会出错。
+
+字段范围以 `DesignConfig/Table/config/config.xml` 中对应 item 的 `<LocalizeCols>` 声明为准。
+
+---
+
+### 规则 3：配置表新增本地化列须在 `config.xml` 登记
+
+在 `DesignConfig/Table/config/config.xml` 中找到对应 item，将新列名加入 `<LocalizeCols>`：
+
+```xml
+<scheme name="LocalizeCols">Name|Description|NewColumn</scheme>
+```
+
+未登记的列工具不会扫描，列内中文不会进入翻译流程。
+
+---
+
+
+## §3 其它
+
+### 3.1 GM 切语言命令
+
+打开 GM 面板（分类：**本地化**），可用命令：
+
+| 命令 | 作用 |
+|---|---|
+| `switch_lang_zh` | 设置语言偏好为中文 |
+| `switch_lang_en` | 设置语言偏好为英文 |
+| `switch_lang_ru` | 设置语言偏好为俄文 |
+
+执行后偏好写入 `Saved/LanguagePref.txt`，**需重启游戏后生效**。
+
+### 3.2 编辑器下预览蓝图本地化须使用 Standalone Game 模式启动
+
+PIE 模式下 `FApp::IsGame()` 返回 false，蓝图本地化资源不会被切换。
+
+正确步骤：
+
+1. Play 按钮右侧下拉箭头 → Modes → 勾选 Standalone Game
+2. 点 Play，弹出独立窗口（非 PIE 视口）
+
+---
+
+### 3.3 翻译总表与字典文件位置
+
+```
+翻译总表（人工填译文）：     DesignConfig/Localization/translation.xlsx
+Lua 运行时字典（自动产物）： GoldenCity/Content/Script/Localization/LOC_Dict_<culture>.lua
+LOC 实现：                 GoldenCity/Content/Script/Managers/LocalizationManager.lua
+```
+
+不要手改字典文件。译文修改可直接编辑 `translation.xlsx`。
+
+** 翻译总表是唯一事实源**
+
+所有进入翻译流程的文本，最终都汇聚到 `DesignConfig/Localization/translation.xlsx`，按 key 一行一条，附中文原文与各语言译文列。
+
+---
+### 3.5 自查清单
+
+切到目标语言后，UI 表现 → 排查方向：
+
+| UI 表现 | 可能原因 | 处理方向 |
+|---|---|---|
+| 仍显示中文原文 | 该文本暂未翻译，或 key 未生成 | 等待下次扫描 / 联系维护人 |
+| 显示一串英文 key（如 `Item_Name_1001`） | 配表字段消费点漏包 `LOC()` | 开发自查并补包（参见规则 2） |
+| 蓝图文本未跟随切换 | 使用了 PIE 模式 | 改用 Standalone Game（参见 3.2） |
+| 新增列的中文未进翻译流程 | `config.xml` 未登记 | 补登记（参见规则 3） |
+
+仍无法定位时，联系本地化工具维护人。

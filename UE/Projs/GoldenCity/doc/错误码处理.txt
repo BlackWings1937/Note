@@ -1,0 +1,124 @@
+# 错误码处理模块机制与使用指南
+
+## 一、 错误码处理模块（ErrorManager）逻辑结构
+
+`ErrorManager` 是客户端统一接收和分发网络请求错误的中心枢纽。它的核心设计理念是：**通用 UI 提示与业务逻辑分离**。
+
+### 核心处理流程：
+1. **全局拦截**: `ErrorManager` 监听底层的通用错误协议回调（`NET_ON_ERROR_RSP`）。
+2. **构建统一错误结构**: 收到 `ErrorRsp` 后，提取关键信息并构造统一的 `errInfo` 对象：
+   - `MsgType`: 主协议类型（用于区分大业务模块，如 Login、Building、Score）。
+   - `SubMsgType`: 子协议类型（用于区分模块下的具体操作，如建筑升级、派驻劳工）。
+   - `ErrCode`: 错误码数值。
+   - `ErrMsg`: 服务端下发的兜底错误文本。
+3. **通用 UI 提示展示 (`_ShowErrorTip`)**: 
+   - 自动根据 `ErrCode` 读取本地配置表 `ErrorCodeCfg`。
+   - **命中配置**：按配置的 `ShowType` 决定是弹窗（`POPUP`）还是飘字（`TOAST`），展示配置设定的提示文本。
+   - **未命中配置**：使用服务端下发的 `ErrMsg` 作为兜底，强制进行弹窗提示。
+4. **分类事件派发通知业务层 (`_DispatchTypedError`)**: 
+   - 通过 `MsgTypeToErrorEvent` 映射表，将底层的 `MsgType` 转换成对应的全局事件枚举（如 `_GDC.EventEnum.NET_ON_ERROR_BUILDING`）。
+   - 向事件总线派发这个**分类错误事件**，并将 `errInfo` 传递给对应的业务 Model 进一步处理内部逻辑。
+
+---
+
+## 二、 在各种 Model 中监听请求错误码事件的规范
+
+以 `BuildingModel` 和 `ScoreModel` 为例，Model 层不需要关心报错弹窗和飘字怎么弹（这部分由 `ErrorManager` 接管了），Model 的核心诉求是：**捕获自己模块的失败请求，处理数据回滚（如取消乐观更新），并通知 UI 刷新异常状态**。
+
+### 典型用法与规范：
+1. **定义 Model 层向外暴露的失败事件**：
+   在 Model 的 `Events` 表中定义对应的失败事件，供 UI 层（View）监听。
+   ```lua
+   -- 例如 BuildingModel.lua
+   BuildingModel.Events = {
+       UPGRADE_FAILED = "BuildingModel_UpgradeFailed",
+       LABORER_FAILED = "BuildingModel_LaborerFailed",
+   }
+   ```
+2. **注册与注销全局分类错误事件**：
+   在 `BindAllNotify` 生命周期中向全局总线注册对应的分类错误事件，并在 `UnBindAllNotify` 中注销。
+   ```lua
+   function BuildingModel:BindAllNotify()
+       _GDC.EventManager:RegisterEvent(
+           _GDC.EventEnum.NET_ON_ERROR_BUILDING, self, self._OnBuildingError)
+   end
+   ```
+3. **编写分类错误拦截回调**：
+   在回调函数中，通过识别 `errInfo.SubMsgType` 来判断具体是哪个子请求失败了，从而派发具体的业务异常事件。
+   ```lua
+   function BuildingModel:_OnBuildingError(errInfo)
+       local subMsg = errInfo.SubMsgType
+       if subMsg == 1 then -- 假设 1 代表升级请求失败
+           -- TODO: 核心逻辑 -> 在此处回滚乐观更新的内存数据
+           self:DispatchEvent(self.Events.UPGRADE_FAILED, errInfo) -- 派发异常事件给 UI
+       elseif subMsg == 3 then -- 假设 3 代表劳工请求失败
+           self:DispatchEvent(self.Events.LABORER_FAILED, errInfo)
+       end
+   end
+   ```
+
+---
+
+## 三、 实战演练：如何新增错误码逻辑到某个 Model 中
+
+假设我们要为全新的业务 **任务系统 (`TaskModel`)** 新增完整的错误处理，按照以下 4 步进行：
+
+### 第一步：在 `ErrorManager` 中配置路由映射
+打开 `ErrorManager.lua`，在 `MsgTypeToErrorEvent` 字典中追加任务系统的 `MsgType` 映射路由：
+```lua
+local MsgTypeToErrorEvent = {
+    -- ... 现有代码 ...
+    [8]  = _GDC.EventEnum.NET_ON_ERROR_TASK,        -- 假设 8 是任务系统的主 MsgType 
+    ["MsgType_Task"] = _GDC.EventEnum.NET_ON_ERROR_TASK, -- proto3 字符串形式的兼容
+}
+```
+*(注意：需要在 EventEnum 定义文件中提前添加对应的 `NET_ON_ERROR_TASK` 常量)*
+
+### 第二步：在 `TaskModel` 中定义自身的错误事件
+打开 `TaskModel.lua`，在 `Events` 中增加具体操作失败时的枚举，方便后续 UI 监听：
+```lua
+TaskModel.Events = {
+    ACCEPT_TASK_FAILED = "TaskModel_AcceptTaskFailed",
+    SUBMIT_TASK_FAILED = "TaskModel_SubmitTaskFailed",
+}
+```
+
+### 第三步：在 `TaskModel` 中注册事件监听
+在 `TaskModel` 的事件绑定生命周期中进行监听与注销：
+```lua
+function TaskModel:BindAllNotify()
+    -- 监听任务大类的统一网络错误事件
+    _GDC.EventManager:RegisterEvent(
+        _GDC.EventEnum.NET_ON_ERROR_TASK, self, self._OnTaskError)
+end
+
+function TaskModel:UnBindAllNotify()
+    _GDC.EventManager:UnRegisterEvent(
+        _GDC.EventEnum.NET_ON_ERROR_TASK, self)
+end
+```
+
+### 第四步：在 `TaskModel` 中实现具体的错误处理回调
+拦截错误事件，根据 `SubMsgType` 进行分流处理和数据回滚：
+```lua
+--- 任务请求失败分类回调
+---@param errInfo table { MsgType, SubMsgType, ErrCode, ErrMsg }
+function TaskModel:_OnTaskError(errInfo)
+    _GDC.Logger.Log("TaskModel", "Task 请求报错了, ErrCode:", errInfo.ErrCode)
+
+    local subMsg = errInfo.SubMsgType
+    if subMsg == 1 then  -- 子类型 1: 接取任务
+        -- 【数据回滚操作】: 例如把提前变更为正在进行的任务状态改回未接取
+        self:DispatchEvent(self.Events.ACCEPT_TASK_FAILED, errInfo)
+        
+    elseif subMsg == 2 then -- 子类型 2: 提交任务
+        -- 【数据回滚操作】: 撤回本地乐观更新
+        self:DispatchEvent(self.Events.SUBMIT_TASK_FAILED, errInfo)
+    else
+        -- 兜底或其他未处理的子类型异常分发
+    end
+end
+```
+
+**后续 UI 层对接说明**：
+Model 层的改动完成后，UI 层的代码（View）只需要监听 `TaskModel.Events.ACCEPT_TASK_FAILED`，在回调中重置按钮状态（比如把置灰且 Loading 的按钮恢复为可点击状态）即可，**UI 飘字或弹窗行为已经被 `ErrorManager` 自动处理了，无需在 UI 逻辑里再写一次弹窗代码。**

@@ -1,0 +1,236 @@
+
+### 玩家数据的运行时 Model 结构
+
+```mermaid
+graph TB
+    subgraph "服务端下行"
+        LoginRsp["LoginRsp<br/>{Base, Score, Building}"]
+        ScoreRsp["ScoreRsp (推送)"]
+        BuildingRsp["BuildingRsp"]
+        HeartbeatRsp["HeartbeatRsp"]
+    end
+    
+    subgraph "Model 层 (新增)"
+        PM["PlayerModel<br/>角色基础信息<br/>RoleID, Name"]
+        SM["ScoreModel<br/>积分/资源数据<br/>map&lt;ScoreType, value&gt;"]
+        BM["BuildingModel<br/>建筑数据<br/>map&lt;ID, BuildingData&gt;"]
+        TM["TimeModel<br/>服务端时间同步"]
+    end
+    
+    subgraph "UI / 业务层 (使用方)"
+        UI1["建筑面板"]
+        UI2["资源HUD"]
+        UI3["玩家信息"]
+    end
+    
+    LoginRsp -->|OnLoginRsp| PM
+    LoginRsp -->|OnLoginRsp| SM
+    LoginRsp -->|OnLoginRsp| BM
+    ScoreRsp -->|NET_ON_SCORE_RSP| SM
+    BuildingRsp -->|NET_ON_BUILDING_RSP| BM
+    HeartbeatRsp -->|ServerTime| TM
+    
+    PM -->|DispatchEvent| UI3
+    SM -->|DispatchEvent| UI2
+    BM -->|DispatchEvent| UI1
+    
+    style PM fill:#1565c0,color:#fff
+    style SM fill:#2e7d32,color:#fff
+    style BM fill:#e65100,color:#fff
+    style TM fill:#6a1b9a,color:#fff
+```
+
+建议的目录结构：
+```
+Content/Script/
+  Model/
+    PlayerModel.lua      -- 角色基础信息
+    ScoreModel.lua       -- 积分/资源
+    BuildingModel.lua    -- 建筑
+```
+
+**每个 Model 的职责和结构（以 `BuildingModel` 为例）：**
+
+```lua
+-- BuildingModel.lua
+local BuildingModel = _GDC.Class("BuildingModel", _GDC.BaseModel)
+
+-- ========== 事件名常量 ==========
+BuildingModel.Events = {
+    BUILDING_DATA_INIT     = "BuildingModel_DataInit",      -- 全量数据初始化完成
+    BUILDING_UPGRADED      = "BuildingModel_Upgraded",      -- 单个建筑升级
+    BUILDING_UPDATED       = "BuildingModel_Updated",       -- 单个建筑等级变化
+    BUILDING_LABORER_CHANGED = "BuildingModel_LaborerChanged", -- 劳工变化
+}
+
+function BuildingModel:OnInit()
+    self._BuildingMap = {}  -- map<ID, BuildingData>
+end
+
+-- 全量初始化（LoginRsp 下发）
+function BuildingModel:InitFromLoginData(buildingData)
+    self._BuildingMap = {}
+    if buildingData and buildingData.Building then
+        for id, data in pairs(buildingData.Building) do
+            self._BuildingMap[id] = data
+        end
+    end
+    self:DispatchEvent(self.Events.BUILDING_DATA_INIT)
+end
+
+-- 增量更新（BuildingRsp 下发）
+function BuildingModel:OnBuildingUpgradeRsp(rsp)
+    local id = rsp.ID
+    local existing = self._BuildingMap[id] or {}
+    existing.Level = rsp.Level
+    existing.CurrUpgradeSec = rsp.UpgradeSec
+    self._BuildingMap[id] = existing
+    self:DispatchEvent(self.Events.BUILDING_UPGRADED, id, existing)
+end
+
+-- 查询接口
+function BuildingModel:GetBuildingData(id)
+    return self._BuildingMap[id]
+end
+
+function BuildingModel:GetAllBuildings()
+    return self._BuildingMap
+end
+```
+
+**在 `BaseModelConfig` 中注册：**
+
+```lua
+function BaseModelConfig.ClientAndServer()
+    _GDC.ModelManager = require("Managers.ModelManager")
+    _GDC.ModelManager:PreAdd("PlayerModel",   "Model.PlayerModel")
+    _GDC.ModelManager:PreAdd("ScoreModel",    "Model.ScoreModel")
+    _GDC.ModelManager:PreAdd("BuildingModel", "Model.BuildingModel")
+end
+```
+
+**数据流向：**
+
+1. `ConnectionService` 收到 `LoginRsp` 事件后，将数据分发给各 Model 做初始化：
+   ```lua
+   function ConnectionService:OnLoginRsp(rsp)
+       _GDC.Models.PlayerModel:InitFromLoginData(rsp.Base)
+       _GDC.Models.ScoreModel:InitFromLoginData(rsp.Score)
+       _GDC.Models.BuildingModel:InitFromLoginData(rsp.Building)
+       -- 标记已登录
+       self._state = State.LoggedIn
+       _GDC.EventManager:DispatchEvent("SESSION_LOGGED_IN")
+   end
+   ```
+
+2. 后续增量推送（如 `BuildingRsp`、`ScoreRsp`）由各 Model 自己监听并更新：
+   ```lua
+   function BuildingModel:BindAllNotify()
+       self:AddListener(_GDC.EventEnum.NET_ON_BUILDING_RSP, self, self.OnBuildingRsp)
+   end
+   ```
+
+3. UI 层只监听 Model 事件，不直接处理网络协议：
+   ```lua
+   function BuildingPanel:OnOpen()
+       _GDC.Models.BuildingModel:AddListener(
+           BuildingModel.Events.BUILDING_UPGRADED, self, self.OnBuildingUpgraded)
+       self:RefreshAll(_GDC.Models.BuildingModel:GetAllBuildings())
+   end
+   ```
+
+---
+
+#### 与现有本地存档系统的关系
+
+当前 `GameInstance.lua` 中有一套基于 `BP_SaveGM` + `SaveGameToSlot` 的本地存档系统。在纯 CS 架构下：
+| 方案 | 说明 |
+|:-----|:-----|
+| **方案：服务端为权威，本地做缓存** | `LoginRsp` 数据写入本地缓存（SaveGame 或简单 JSON），断网时用于展示上次数据（但不可操作）。适合需要离线浏览的场景 |
+
+---
+
+### 三、以 `FirstWindow.lua` 为例子如何使用Model
+
+```lua
+-- 改造后的 FirstWindow.lua（示意）
+local FirstWindow = UnLua.Class("Core.UI.BaseViewClass")
+
+function FirstWindow:OnOpen(Data)
+    FirstWindow.Super.OnOpen(self)
+    self:InitUI()
+end
+
+function FirstWindow:InitUI()
+    -- 纯 UI 逻辑：显示、刷新
+    self:RefreshPlayerInfo()
+    self:RefreshBuildings()
+    
+    -- 监听 Model 数据变化
+    _GDC.Models.BuildingModel:AddListener(
+        "BuildingModel_DataInit", self, self.RefreshBuildings)
+    _GDC.Models.ScoreModel:AddListener(
+        "ScoreModel_DataInit", self, self.RefreshResources)
+end
+
+function FirstWindow:RefreshPlayerInfo()
+    local playerData = _GDC.Models.PlayerModel:GetPlayerData()
+    if playerData then
+        self.TextBlock:SetText("玩家: " .. playerData.Name)
+    end
+end
+
+-- ... 不再有任何网络连接、心跳、登录的代码
+```
+
+网络连接完全由 `ConnectionService` 管理，UI 只关心数据展示。
+
+---
+
+### 四、整体改造清单
+
+```mermaid
+graph LR
+    subgraph "Step 1: 连接管理"
+        A1["新建 ConnectionService.lua<br/>（继承 BaseManager）"]
+        A2["从 FirstWindow 迁移<br/>连接/认证/心跳/重连逻辑"]
+        A3["在 BaseManagerConfig 注册"]
+    end
+    
+    subgraph "Step 2: 数据 Model"
+        B1["新建 PlayerModel.lua"]
+        B2["新建 ScoreModel.lua"]
+        B3["新建 BuildingModel.lua"]
+        B4["在 BaseModelConfig 注册"]
+    end
+    
+    subgraph "Step 3: 打通数据流"
+        C1["ConnectionService 监听 LoginRsp<br/>分发数据到各 Model"]
+        C2["各 Model 监听增量 Rsp<br/>自动更新内部数据"]
+        C3["NetworkManager 补充<br/>BindNotify/UnbindNotify"]
+    end
+    
+    subgraph "Step 4: UI 使用案例"
+        D1["FirstWindow 移除网络代码<br/>改为监听 Model 事件"]
+        D2["新建正式 UI 面板<br/>只与 Model 交互"]
+    end
+    
+    A1 --> A2 --> A3
+    B1 --> B4
+    B2 --> B4
+    B3 --> B4
+    A3 --> C1
+    B4 --> C2
+    C1 --> C3 --> D1 --> D2
+    
+    style A1 fill:#1565c0,color:#fff
+    style B1 fill:#2e7d32,color:#fff
+    style B2 fill:#2e7d32,color:#fff
+    style B3 fill:#2e7d32,color:#fff
+    style C1 fill:#e65100,color:#fff
+    style D1 fill:#6a1b9a,color:#fff
+```
+
+
+---
+

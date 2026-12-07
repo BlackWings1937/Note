@@ -1,0 +1,46 @@
+你的理解**大方向对，但有两处需要修正**，否则容易在别的场景踩坑。逐条对一下：
+
+## ✅ 对的部分
+
+"BattleGlobalAssetUtil 的关键是确保持有的蓝图资源不进入失效/被删状态" —— 对。更精确地说：它通过 `UPROPERTY` 强引用让资源始终 **reachable（可达）**，GC 永远不会把它标记为 Unreachable → PendingKill → 销毁。正常游戏生命周期内，这就是"不会失效、不会被删"。
+
+"对象进入失效状态后，UnLua 的引用/userdata/缓存就丢了，导致 Lua 侧引用不到" —— 对，这是**后果**的描述。
+
+## ⚠️ 修正 1：因果方向反了，这才是关键
+
+不是"对象失效 → Lua 引用丢"这么简单，真正的重点是：
+
+> **Lua 侧的任何引用（变量、userdata、缓存）对 UE GC 都是不可见的，它们本身根本拦不住对象失效。**
+
+也就是说，`ghostClassCache` 那个模块级变量"引用着" UClass，对 UE GC 来说等于不存在——GC 该回收还是回收，回收完再回头碰这个 Lua 引用，就已经是失效的 wrapper 了。
+
+所以单靠"Lua 侧引用着"是**保不住**对象的，必须把引用落进 UE 看得见的地方（UPROPERTY / AddToRoot / UnLua.Ref）。这正是 BattleGlobalAssetUtil 存在的意义：**引用责任从 Lua 侧转移到 C++ UPROPERTY 侧**。
+
+## ⚠️ 修正 2：即使对象还活着，UnLua 也可能释放 Lua 绑定
+
+这是最容易漏的一点：项目的"UnLua 跨场景释放"问题意味着——
+
+> **切场景等时机，UnLua 可能在 UE 对象还活得好好的时候，就把 Lua 侧那个绑定标记失效。**
+
+这种情况下，对象没死，但你 Lua 里缓存的那个 wrapper 已经不能用了。所以"只要让对象不死，Lua 引用就安全"这个推论**不成立**。
+
+正因如此，正确姿势是**双保险**，缺一不可：
+
+| 层面 | 手段 | 防的是什么 |
+|---|---|---|
+| UE 侧 | UPROPERTY 强引用（类 + Package 双引用） | 对象被 GC / 包被卸载 |
+| Lua 侧 | 不缓存 wrapper，每次 `GetAsset` / `UClass.Load` 现取 | UnLua 跨场景释放旧绑定 |
+
+`GameInstance.lua` 那行注释就是这个双保险的浓缩版：
+
+```225:228:f:\UEProj\GDC\GoldenCityDevelop\GoldenCity\Content\Script\StartUp\GameInstance.lua
+    -- 每次现取 UClass：UE 端由 UGDCGlobalAssetManager 强引用，Lua 端每次拿到的都是新鲜 wrapper
+    local globalAssetMgr = self:_GetGlobalAssetManager()
+    local widgetClass = globalAssetMgr and globalAssetMgr:GetAsset(TRANSITION_WIDGET_ASSET_PATH, true) or nil
+```
+
+## 📌 一句话精确版总结
+
+> BattleGlobalAssetUtil 的关键是**两头都不赌运气**：UE 侧用 UPROPERTY 把 UClass 和 Package 钉住（对象永不失活）；Lua 侧每次现取新 wrapper（不依赖任何旧缓存）。Lua 引用对 GC 不可见、且 UnLua 可能跨场景释放绑定，所以"只靠 Lua 缓存"必然在某一天失效——这正是 `_GetGhostClass` 原来写法会炸的根本原因。
+
+你的理解补上"引用责任在 UE 侧，Lua 侧不缓存、只现取"这两点，就完全正确了。

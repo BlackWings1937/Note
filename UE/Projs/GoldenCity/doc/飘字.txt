@@ -1,0 +1,158 @@
+# 通用飘字模块设计文档
+
+## 1. 概述
+
+通用飘字模块为游戏提供统一的飘字功能，支持多种飘字类型（纯文本、图标+文本等），通过配置表驱动，业务方只需一行代码即可触发飘字。
+
+**核心特点：**
+- 世界坐标输入，模块内部自动转屏幕坐标 + 视口裁切
+- 配置表驱动：飘字蓝图、曲线资源、随机散开等均可配置
+- 对象池复用，按蓝图类型分池
+- 集中 Tick 驱动动画，Widget 本身无 Tick 逻辑
+- 同屏飘字数量上限控制
+
+## 2. 文件结构
+
+```text
+Script/
+├── Config/
+│   └── FloatingTextConfig.lua    -- 飘字类型配置表
+├── Managers/
+│   └── FloatingTextManager.lua   -- 飘字管理器
+└── Doc/
+    └── 飘字模块.md               -- 本文档
+```
+
+**UE 侧资产（需在编辑器中创建）：**
+```text
+Content/UI/3DUI/FT/
+├── FT_One.uasset                -- 纯文本飘字蓝图示例（含 TextBlock）
+└── ...                           -- 其他飘字类型蓝图
+
+Content/UI/3DUI/FT_Curve/
+├── CV_FT_One.uasset             -- 飘字轨迹曲线示例 (CurveVector)
+└── ...                           -- 其他曲线资源
+```
+
+## 3. 架构设计
+
+### 3.1 数据流
+
+```text
+业务逻辑 → SpawnFloatingText(configId, worldPos, params)
+                │
+                ├── 查配置表 → FloatingTextConfig.Configs[configId]
+                ├── 同屏数量上限检查 → 超过 MaxActiveCount 则丢弃
+                ├── 快速裁切 → worldPos 不在屏幕内则不创建
+                ├── 对象池获取 Widget → 按 WidgetBPPath 分池复用
+                ├── Widget:OnSetup(params) → 蓝图初始化显示内容
+                └── 加入 ActiveTexts 活跃列表
+                        │
+                        ↓ (每帧 OnUpdate)
+                ├── 世界坐标 → 屏幕坐标
+                ├── 视口裁切（不在屏幕内则 Collapsed）
+                ├── 采样曲线（轨迹/缩放/透明度）
+                ├── SetRenderTranslation / Scale / Opacity
+                └── 生命周期结束 → 回收到对象池
+```
+
+### 3.2 性能优化策略
+
+1. **对象池复用**：避免频繁创建/销毁 Widget（GC 压力）
+2. **RenderTranslation 定位**：不改 Slot Position，避免触发 Layout Rebuild
+3. **双重裁切**：Spawn 时快速裁切 + Tick 中持续裁切
+4. **同屏上限**：超过 MaxActiveCount 直接丢弃新飘字
+5. **曲线懒加载**：首次使用某类飘字时才加载对应曲线资源
+6. **Widget Class 缓存**：蓝图 Class 只加载一次
+
+## 4. 配置表说明
+
+### 4.1 FloatingTextConfig.lua
+
+```lua
+FloatingTextConfig.MaxActiveCount = 50  -- 同屏飘字最大数量
+
+FloatingTextConfig.Configs = {
+    ["FT_One"] = {
+        Duration            = 10.0,                   -- 持续时间（秒）
+        WidgetBPPath        = "/Game/UI/3DUI/FT/FT_One.FT_One_C",  -- 表现蓝图路径
+        TrajectoryCurvePath = "CurveVector'/Game/UI/3DUI/FT_Curve/CV_FT_One.CV_FT_One'", -- 轨迹曲线
+        ScaleCurvePath      = nil,                    -- 缩放曲线（可选）
+        AlphaCurvePath      = nil,                    -- 透明度曲线（可选）
+        TrajectoryRate      = 100,                    -- 曲线1单位 = 100像素
+        RandomSpreadX       = 0,                      -- 水平随机散开（像素）
+        RandomSpreadY       = 0,                      -- 垂直随机散开（像素）
+    },
+}
+```
+
+### 4.2 配置项详解
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| Duration | number | ✅ | 飘字存活时间（秒） |
+| WidgetBPPath | string | ✅ | 飘字表现蓝图路径（带 `_C` 后缀） |
+| TrajectoryCurvePath | string\|nil | ❌ | 轨迹曲线（CurveVector），X/Y 为屏幕偏移（实际像素 = 曲线值 × TrajectoryRate） |
+| ScaleCurvePath | string\|nil | ❌ | 缩放曲线（CurveFloat），nil 则保持 1.0 |
+| AlphaCurvePath | string\|nil | ❌ | 透明度曲线（CurveFloat），nil 则保持 1.0 |
+| TrajectoryRate | number | ❌ | 轨迹曲线纵轴映射倍率：曲线 1 单位 = Rate 个像素，默认 `1` |
+| RandomSpreadX | number | ❌ | 同一点多个飘字的水平随机散开范围（像素），默认 0 |
+| RandomSpreadY | number | ❌ | 同一点多个飘字的垂直随机散开范围（像素），默认 0 |
+
+### 4.3 曲线资源约定
+
+- **轨迹曲线（CurveVector）**：时间轴 `0.0 ~ 1.0`（归一化），X/Y 值为屏幕像素偏移，Z 未使用
+- **缩放曲线（CurveFloat）**：时间轴 `0.0 ~ 1.0`，值为缩放倍数（1.0 = 原始大小）
+- **透明度曲线（CurveFloat）**：时间轴 `0.0 ~ 1.0`，值为不透明度（1.0 = 完全不透明，0.0 = 完全透明）
+
+## 5. 飘字蓝图制作规范
+
+### 5.1 蓝图要求
+
+每个飘字蓝图（UMG Widget Blueprint）需要：
+
+1. 在 UMG 中布局好 UI 元素（TextBlock、Image 等）
+2. **实现 `OnSetup(params)` 方法**：接收业务参数，设置显示内容
+
+### 5.2 示例：纯文本飘字蓝图 UnLua 脚本
+
+```lua
+-- FT_One.lua
+local FT_One = UnLua.Class()
+
+--- 由 FloatingTextManager 在 Spawn 时调用
+---@param params table { Text = string }
+function FT_One:OnSetup(params)
+    if self.Txt and params.Text then
+        self.Txt:SetText(params.Text)
+    end
+end
+
+return FT_One
+```
+
+## 6. 业务调用示例
+
+```lua
+-- 业务代码中直接调用 Manager 接口：
+_GDC.FloatingTextManager:SpawnFloatingText(
+    "FT_One", 
+    worldPos, 
+    { Text = "Hello" }
+)
+```
+
+**GM 测试指令支持：**
+在游戏中可以使用 GM 指令测试飘字：
+`spawn_ft <x> <y> <z> [text]`
+例如：`spawn_ft 100 200 300 暴击-999`
+
+## 7. 注意事项
+
+1. **Manager 注册时机**：`FloatingTextManager.New()` 在 require 时执行，自动注册到 `ManagerManager`。FX 层 Panel 采用懒加载，不依赖 UIManager 初始化顺序。
+
+2. **ProjectWorldToScreen 返回值**：UnLua 中 `UGameplayStatics.ProjectWorldToScreen` 的签名是传入 `(PC, WorldPos, ScreenPos, bPlayerViewportRelative)`，其中 ScreenPos 是通过 out 参数 `FVector2D()` 接收的，并返回 bool 表示是否在屏幕内。
+
+3. **同屏上限策略**：当前采用简单丢弃策略（超过上限不创建）。如需更精细的控制（如按优先级淘汰），可扩展配置表增加 Priority 字段。
+
+4. **对象池上限**：当前对象池无上限。如果某种飘字一次性大量创建后再也不用，池中可能残留较多 Widget。后续如有需要可增加每个池的最大容量。

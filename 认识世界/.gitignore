@@ -1,0 +1,26 @@
+# Filing tracker runtime state, virtual environment & logs
+.filing-tracker/state.db
+.filing-tracker/state.db-journal
+.filing-tracker/state.db-wal
+.filing-tracker/logs/
+.filing-tracker/.venv/
+.filing-tracker/__pycache__/
+.filing-tracker/**/__pycache__/
+
+# Large raw filing downloads
+*/原始报表/*.pdf
+*/原始报表/*.PDF
+*/原始报表/*.htm
+*/原始报表/*.html
+宏观与财政/*/原始附件/*.pdf
+宏观与财政/*/原始附件/*.PDF
+宏观与财政/*/原始附件/*.xls
+宏观与财政/*/原始附件/*.xlsx
+宏观与财政/*/原始附件/*.doc
+宏观与财政/*/原始附件/*.docx
+宏观与财政/*/原始附件/*.zip
+宏观与财政/*/原始附件/*.png
+宏观与财政/*/原始附件/*.jpg
+宏观与财政/*/原始附件/*.jpeg
+宏观与财政/*/原始附件/*.gif
+宏观与财政/*/原始附件/*.webp

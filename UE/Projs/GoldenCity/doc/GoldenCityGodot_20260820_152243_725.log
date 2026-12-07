@@ -1,0 +1,398 @@
+[15:22:11:666:0] 日志系统已启动，文件: E:\steam\steamapps\common\GoldenCity\UEPackage\GoldenCity\Saved\Logs\GoldenCityGodot.log
+[15:22:11:682:0] ================ Steam 初始化开始 ================
+[15:22:11:682:0] [Steam] AppId=4220280, Shipping=False, Platform=Windows
+[15:22:11:682:0] [Steam] 可执行目录: E:\steam\steamapps\common\GoldenCity\
+[15:22:11:682:0] [Steam] 工作目录: E:\steam\steamapps\common\GoldenCity
+[15:22:11:682:0] [Steam] 命令行: 
+[15:22:11:682:0] [Steam] steam_appid.txt 存在: False (路径: E:\steam\steamapps\common\GoldenCity\steam_appid.txt)
+[15:22:11:682:0] [Steam] steam_api64.dll 存在: True (路径: E:\steam\steamapps\common\GoldenCity\steam_api64.dll)
+[15:22:11:687:0] [Steam] 步骤1: 检查 RestartAppIfNecessary...
+[15:22:11:687:0] [Steam] 非 Shipping 构建，跳过 RestartAppIfNecessary 检查
+[15:22:11:687:0] [Steam] 步骤2: 调用 SteamClient.Init(4220280)...
+[15:22:11:975:0] [Steam] SteamClient.Init 返回，IsValid=True
+[15:22:11:975:0] ✅ Steam 初始化成功！SteamId=76561198405709927, Name=memehenshuai
+[15:22:11:977:0] [Localization] 首屏语言决策 lang=zh-Hans source=steam
+[15:22:12:077:0] [AutoStartPrefs] SyncFromRegistry → 开机自启状态: False
+[15:22:12:080:0] [Config] 已加载 config.json | remote=wss://goldencity-ws-cn.qq.com:443 | localPort=8181 | debug=True
+[15:22:12:080:0] [AppRunMode] 运行模式 = DEBUG (feature=False, override='')
+[15:22:12:167:0] [RemoteReconnect] 已就绪（登录成功后激活）
+[15:22:12:167:0] [Config] 已注册 112 个配置表消息类型
+[15:22:12:173:0] ✅ [GameInfrastructure] 基础能力已初始化
+[15:22:12:173:0] [Config] 已加载 TechTreeUICfg: 23 条记录 (res.TechTreeUICfg)
+[15:22:12:173:0] [Config] 已加载 TechTreeSuccessorCfg: 23 条记录 (res.TechTreeSuccessorCfg)
+[15:22:12:173:0] [Config] 已加载 TechTreeUpgradeCfg: 63 条记录 (res.TechTreeUpgradeCfg)
+[15:22:12:174:0] [TechTreeModel] _LoadFromConfig → 节点数=23
+[15:22:12:174:0] [MiniGuide] GuideManager.Init 进入
+[15:22:12:174:0] [Config] 已加载 MiniGuideGroupCfg: 2 条记录 (res.GuideGroupCfg)
+[15:22:12:174:0] [Config] 已加载 MiniGuideConditionCfg: 10 条记录 (res.GuideConditionCfg)
+[15:22:12:175:0] [Config] 已加载 MiniGuideControlCfg: 3 条记录 (res.GuideControlCfg)
+[15:22:12:175:0] [Config] 已加载 MiniGuidePopupCfg: 2 条记录 (res.GuidePopupCfg)
+[15:22:12:183:0] [Config] 已加载 ShopBuyCostCfg: 4 条记录 (res.ShopBuyCostCfg)
+[15:22:12:183:0] [Config] 已加载 ConstCfg: 65 条记录 (res.ConstCfg)
+[15:22:12:184:0] [ShopManager] 兜底金价加载: 1金币=11.2100元 (ConstCfg Value[0]=112100)
+[15:22:12:184:0] [MiniGuide] GuideManager.Start 进入，组数=2, 控件项=3, 弹窗项=2
+[15:22:12:184:0] [MiniGuide] 引导组 1 未开启(IsOn=0)，跳过
+[15:22:12:184:0] [MiniGuide] 引导组 2 未开启(IsOn=0)，跳过
+[15:22:12:184:0] [MiniGuide] 全部引导组完成
+[15:22:12:185:0] --------------------------------------------------
+[15:22:12:185:0] 测试指南 (请按键盘数字键)：
+[15:22:12:185:0] [1] 打印玩家信息
+[15:22:12:185:0] [2] 获取 Steam 物品库存
+[15:22:12:185:0] [3] 用 Steam 覆盖层打开内部浏览器
+[15:22:12:185:0] [4] 用系统默认浏览器打开市场 (推荐宠物挂件使用)
+[15:22:12:185:0] [5] 打开库存页面
+[15:22:12:185:0] [6] 测试读取配置表
+[15:22:12:185:0] --------------------------------------------------
+[15:22:12:193:0] [GameMode] LoginGameMode 关卡开始
+[15:22:12:245:0] [ServerList] 开始读取服务器配置表: res://assets/Config/ServerListCfg.bin
+[15:22:12:245:0] [Config] 已加载 ServerListCfg: 9 条记录 (res.ServerListCfg)
+[15:22:12:245:0] [ServerList] 配置表读取成功: 9 条记录
+[15:22:12:245:0] [ServerList] 有效行: ID=1, Name=apollochen, Url=ws://9.134.4.24:10001
+[15:22:12:245:0] [ServerList] 有效行: ID=2, Name=willianyang, Url=ws://9.134.133.226:10001
+[15:22:12:245:0] [ServerList] 有效行: ID=3, Name=zhihonglin, Url=ws://21.6.243.62:10001
+[15:22:12:245:0] [ServerList] 有效行: ID=4, Name=orsonhe, Url=ws://21.214.44.162:10001
+[15:22:12:245:0] [ServerList] 有效行: ID=5, Name=dreamxwang, Url=ws://9.135.100.13:10001
+[15:22:12:245:0] [ServerList] 有效行: ID=6, Name=IDC(master内网), Url=ws://21.200.250.13:8080
+[15:22:12:246:0] [ServerList] 有效行: ID=7, Name=每日构建(master公网), Url=ws://1.13.121.184:30011
+[15:22:12:246:0] [ServerList] 有效行: ID=8, Name=WSS(master公网), Url=wss://goldencity-ws-cn.qq.com:443
+[15:22:12:246:0] [ServerList] 有效行: ID=9, Name=WSS(master海外), Url=wss://ws-pro.goldencityhw.com
+[15:22:12:246:0] [ServerList] 配置表生效: 9 个服务器（跳过 0 个无效行） -> apollochen(ws://9.134.4.24:10001), willianyang(ws://9.134.133.226:10001), zhihonglin(ws://21.6.243.62:10001), orsonhe(ws://21.214.44.162:10001), dreamxwang(ws://9.135.100.13:10001), IDC(master内网)(ws://21.200.250.13:8080), 每日构建(master公网)(ws://1.13.121.184:30011), WSS(master公网)(wss://goldencity-ws-cn.qq.com:443), WSS(master海外)(wss://ws-pro.goldencityhw.com)
+[15:22:12:254:0] [DebugLoginPanel] 已加载上次保存的偏好
+[15:22:12:254:0] [LoginGameMode] 登录场景初始化完成（DEBUG 面板）
+[15:22:12:254:0] [GameLevel] LoginGameLevel 进入
+[15:22:12:254:0] ✅ 伴生程序核心模块已启动
+[15:22:12:264:0] [DebugLoginPanel] 登录窗口已适配：800x630 @ (1520, 717)（面板最小 (440, 361)）
+[15:22:12:264:0] [Registry] 协议表就绪：32 条，已解析消息 402 个
+[15:22:12:264:0] [Local] Fleck 监听中: ws://127.0.0.1:8181
+[15:22:12:264:0] [Lifecycle] 看门狗已启动：握手超时=90s，静默超时=30s，引导壳宽限=5s
+[15:22:12:264:0] [Lifecycle] 本地 Server 已启动，等待 Godot 端登录
+[15:22:15:650:203] 
+[15:22:15:650:203] 尝试呼出 Steam 覆盖层并打开网址: https://steamcommunity.com/market/search?appid=4220280
+[15:22:22:833:634] [DebugLoginPanel] 选择服务器[1]: willianyang -> ws://9.134.133.226:10001
+[15:22:22:833:634] [DebugLoginPanel] 偏好已保存: SteamID=765622311113, SteamName=memehenshuai
+[15:22:22:842:635] [Gateway] Debug 登录：steamId=765622311113, name=memehenshuai, url=ws://9.134.133.226:10001
+[15:22:22:842:635] [Remote] 正在连接服务器: ws://9.134.133.226:10001/
+[15:22:22:916:640] [Remote] 服务器连接成功
+[15:22:22:916:640] [Remote] 已发送 LoginReq, Name=memehenshuai
+[15:22:23:099:651] [Net] Rsp Building (7/2) => BuildingRsp
+[15:22:23:099:651] [Net] 建筑更新 ID=1 Lv=0 Sec=0
+[15:22:23:099:651] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=2 (Building)
+[15:22:23:116:652] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:116:652] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:116:652] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:133:653] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:133:653] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:133:653] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:166:655] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:166:655] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:166:655] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:182:656] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:182:656] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:183:656] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:199:657] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:199:657] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:199:657] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:232:659] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:232:659] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:232:659] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:249:660] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:249:660] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:249:660] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:266:661] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:266:661] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:266:661] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:299:663] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:299:663] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:299:663] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:316:664] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:316:664] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:316:664] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:332:665] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:332:665] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:332:665] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:366:667] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:366:667] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:366:667] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:382:668] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:382:668] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:382:668] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:399:669] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:399:669] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:399:669] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:417:670] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:417:670] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:417:670] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:449:672] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:449:672] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:449:672] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:466:673] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:466:673] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:466:673] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:483:674] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:483:674] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:483:674] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:516:676] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:516:676] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:516:676] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:533:677] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:533:677] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:533:677] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:549:678] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:549:678] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:549:678] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:582:680] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:582:680] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:582:680] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:599:681] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:599:681] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:599:681] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:616:682] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:616:682] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:616:682] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:632:683] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:632:683] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:632:683] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:666:685] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:666:685] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:666:685] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:682:686] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:682:686] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:682:686] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:699:687] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:699:687] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:699:687] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:732:689] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:732:689] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:732:689] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:749:690] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:749:690] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:749:690] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:766:691] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:766:691] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:766:691] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:782:692] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:782:692] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:782:692] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:816:694] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:816:694] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:816:694] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:832:695] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:832:695] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:832:695] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:849:696] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:849:696] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:849:696] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:882:698] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:882:698] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:882:698] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:899:699] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:899:699] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:899:699] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:916:700] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:916:700] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:916:700] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:949:702] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:949:702] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:949:702] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:966:703] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:966:703] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:966:703] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:982:704] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:982:704] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:982:704] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:23:999:705] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:23:999:705] [Net] 任务变更 Update[1] Removed[0]
+[15:22:23:999:705] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:032:707] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:032:707] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:032:707] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:049:708] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:049:708] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:049:708] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:066:709] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:066:709] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:066:709] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:099:711] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:099:711] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:099:711] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:116:712] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:116:712] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:116:712] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:132:713] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:132:713] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:132:713] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:166:715] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:166:715] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:166:715] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:182:716] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:182:716] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:182:716] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:199:717] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:199:717] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:199:717] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:232:719] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:232:719] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:232:719] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:249:720] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:249:720] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:249:720] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:266:721] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:266:721] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:266:721] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:299:723] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:299:723] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:299:723] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:316:724] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:316:724] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:316:724] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:332:725] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:332:725] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:332:725] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:349:726] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:349:726] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:349:726] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:382:728] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:382:728] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:382:728] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:399:729] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:399:729] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:399:729] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:416:730] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:416:730] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:416:730] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:449:732] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:449:732] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:449:732] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:466:733] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:466:733] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:466:733] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:499:735] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:499:735] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:499:735] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:532:737] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:532:737] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:532:737] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:566:739] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:566:739] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:566:739] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:599:741] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:599:741] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:599:741] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:632:743] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:632:743] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:632:743] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:682:746] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:682:746] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:682:746] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:716:748] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:716:748] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:716:748] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:749:750] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:749:750] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:749:750] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:782:752] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:782:752] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:782:752] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:816:754] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:816:754] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:816:754] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:849:756] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:849:756] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:849:756] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:882:758] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:882:758] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:882:758] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:916:760] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:916:760] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:916:760] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:949:762] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:949:762] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:949:762] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:24:982:764] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:24:982:764] [Net] 任务变更 Update[1] Removed[0]
+[15:22:24:982:764] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:032:767] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:032:767] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:032:767] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:066:769] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:066:769] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:066:769] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:099:771] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:099:771] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:099:771] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:132:773] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:132:773] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:132:773] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:166:775] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:166:775] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:166:775] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:199:777] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:199:777] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:199:777] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:232:779] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:232:779] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:232:779] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:265:781] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:266:781] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:266:781] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:299:783] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:299:783] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:299:783] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:332:785] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:332:785] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:332:785] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:382:788] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:382:788] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:382:788] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:416:790] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:416:790] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:416:790] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:449:792] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:449:792] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:449:792] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:485:794] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:485:794] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:485:794] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:515:796] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:516:796] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:516:796] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:549:798] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:549:798] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:549:798] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:582:800] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:582:800] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:582:800] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:616:802] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:616:802] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:616:802] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:649:804] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:649:804] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:649:804] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:699:807] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:699:807] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:699:807] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:732:809] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:732:809] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:732:809] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:766:811] [Net] Rsp Quest (20/0) => QuestRsp
+[15:22:25:766:811] [Net] 任务变更 Update[1] Removed[0]
+[15:22:25:766:811] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[15:22:25:816:814] [Net] Rsp Mail (29/7) => MailRsp
+[15:22:25:816:814] [Net] 邮件通知 新增/变更1封 移除0封
+[15:22:25:816:814] [Dispatcher][DEBUG] 下行帧 PT=29 SPT=7 (Mail)
+[15:22:25:832:815] [Net] Rsp Mail (29/7) => MailRsp
+[15:22:25:832:815] [Net] 邮件通知 新增/变更1封 移除0封
+[15:22:25:832:815] [Dispatcher][DEBUG] 下行帧 PT=29 SPT=7 (Mail)
+[15:22:25:966:823] [Net] Rsp Err (99/0) => ErrorRsp
+[15:22:25:966:823] [Config] 已加载 ErrorCodeCfg: 40 条记录 (res.ErrorCodeCfg)
+[15:22:25:966:823] [ErrorTextResolver] ErrCode=-1 配表未命中，兜底使用 ErrMsg → type:framework, code:101, msg:tcp client transport ReadFrame, cost: 3.000875645s, caused by read tcp 9.134.133.226:48822->9.134.133.226:9002: i/o timeout
+[15:22:25:967:823] [Config] 已加载 LangTextCfg: 234 条记录 (res.LangTextCfg)
+[15:22:25:967:823] [Net] 服务器错误 MsgType=Login Sub=0 Code=-1 Msg=type:framework, code:101, msg:tcp client transport ReadFrame, cost: 3.000875645s, caused by read tcp 9.134.133.226:48822->9.134.133.226:9002: i/o timeout Params=[]
+[15:22:25:967:823] [Dispatcher][DEBUG] 下行帧 PT=99 SPT=0 (Err)
+[15:22:28:532:976] [RemoteReconnect] 已停止
+[15:22:28:532:976] [GameMode] LoginGameMode 关卡结束
+[15:22:28:532:976] [LoginGameMode] 登录场景已清理
+[15:22:28:532:976] [GameLevel] LoginGameLevel 离开
+[15:22:28:533:976] [GameInfrastructure] 基础能力已逆序销毁
+[15:22:28:533:976] 伴生程序核心模块已关闭。
+[15:22:28:535:976] Steam 客户端已安全关闭。

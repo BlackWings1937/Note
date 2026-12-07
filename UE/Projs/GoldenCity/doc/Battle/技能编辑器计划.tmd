@@ -1,0 +1,2169 @@
+**Clarifying Implementation Details**
+
+I'm focusing on the technical specifics for the user's chosen approach (Editor Utility Widget drag-and-drop with Lua runtime and JSON config). My next steps involve detailing the implementation, aiming to provide robust architectural guidance.
+
+**Designing Implementation Strategy**
+
+I'm now delving into the granular details of the chosen B plan. My focus is on defining the data format, specifically recommending "seconds" as the base unit for the JSON structure to ensure frame-rate independence and smooth interpolation. I'll then outline the Editor Utility Widget development for a lightweight timeline, alongside specifications for Lua performance atoms and their dynamic loading. This will include designing the state machine and tick-driven logic for runtime, addressing aspects like speed control, pausing, and interruption. Finally, I'll propose a concrete development roadmap and seek your expert input.
+
+**Defining Atomic Behaviors**
+
+I'm currently defining the core "atoms" – the fundamental actions our system will perform, such as camera movements or material property changes. My focus is on establishing a clear specification for these, ensuring they are modular and easily extensible within the Lua runtime.
+
+**Defining Runtime Behaviors**
+
+I'm now defining the essential runtime controls: speed rate, interruption, pausing, and completion callbacks. I'm considering how external effects like hit-stop should influence the timeline's behavior and how to handle mid-animation stuns by cleanly exiting atomic calls. I'll then formalize this into an engineering-ready design document with class and module flow diagrams.
+
+**Structuring System Components**
+
+I'm now visualizing the system's architecture, mapping out the interactions between the Editor Utility Widget, Lua runtime, and configuration data. My focus is on defining how the Editor Utility Widget will interface with Lua to scan available atoms and their schemas, and how the Skill Timeline Runner will manage atomic execution within the Battle Skill Manager.
+
+
+要实现一套高品质的、完全自主掌控的 **基于 JSON + Lua 驱动的原子技能表现系统（B方案）**，我们需要解决**“配置规范、编辑器拖拽、反射属性面板、运行时高性能驱动、以及战斗控制（倍速/打断/暂停）”**这五大核心问题。
+
+以下是为你量身定制的完整架构设计与具体落地指南：
+
+---
+
+### 一、 核心模块设计与数据流向
+
+整个系统的运行核心是由 Lua 提供**原子元数据（Meta Schema）和运行时驱动**，由 UE 的 **Editor Utility Widget (EUW)** 提供**可视化拖拽界面和 JSON 序列化**：
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor 策划 as Designer
+    participant EUW as UE 轨道编辑器 (EUW)
+    participant Bridge as LuaBridge (编辑器桥接)
+    participant Cfg as 技能配置 (JSON)
+    participant Runner as SkillTimelineRunner (运行时)
+
+    Note over EUW, Bridge: 编辑器启动阶段
+    EUW->>Bridge: 请求所有 Lua 表现原子定义 (ScanAllAtoms)
+    Bridge-->>EUW: 返回原子名录及每个原子的参数 Schema (类型/默认值/范围)
+    
+    Note over 策划, EUW: 编辑与导出阶段
+    策划->>EUW: 拖拽原子到时间轴轨道, 编辑参数并保存
+    EUW->>Cfg: 序列化为 Skill_1001.json
+    
+    Note over Cfg, Runner: 游戏战斗阶段
+    Runner->>Cfg: 触发技能, 加载 JSON 表现时间轴
+    loop 每帧 Tick (考虑倍速/暂停/打断)
+        Runner->>Runner: 累加 currentTime += dt * speedRate
+        Runner->>Runner: 检查并实例化到点的 Lua 原子
+        Runner->>Runner: 驱动运行中原子的 OnTick(dt)
+    end
+```
+
+---
+
+### 二、 数据结构规范 (SkillTimeline.json)
+
+在设计表现时间轴时，建议使用**秒 (float)** 作为基础时间单位（而非帧），这样能完美支持不同客户端帧率的平滑插值以及**倍速/顿帧**效果。
+
+```json
+{
+  "SkillID": 10001,
+  "SkillName": "烈焰旋风斩",
+  "Duration": 2.5,
+  "Tracks": [
+    {
+      "TrackName": "动画轨道",
+      "TrackType": "Animation",
+      "Events": [
+        {
+          "Time": 0.0,
+          "Duration": 1.5,
+          "AtomClass": "PlayAnimAtom",
+          "Params": {
+            "AnimAssetPath": "/Game/Characters/Hero/Animations/AM_SpinAttack",
+            "PlayRate": 1.0,
+            "Loop": false
+          }
+        }
+      ]
+    },
+    {
+      "TrackName": "特效轨道",
+      "TrackType": "VFX",
+      "Events": [
+        {
+          "Time": 0.3,
+          "Duration": 1.2,
+          "AtomClass": "SpawnVFXAtom",
+          "Params": {
+            "VFXPath": "/Game/Effects/Niagara/NS_Fire_Spin",
+            "SocketName": "Root",
+            "RelativeLocation": [0.0, 0.0, 0.0],
+            "RelativeRotation": [0.0, 0.0, 0.0],
+            "RelativeScale": [1.0, 1.0, 1.0],
+            "Follow": true
+          }
+        }
+      ]
+    },
+    {
+      "TrackName": "逻辑判定轨道",
+      "TrackType": "Gameplay",
+      "Events": [
+        {
+          "Time": 0.3,
+          "Duration": 1.0,
+          "AtomClass": "CollisionDetectAtom",
+          "Params": {
+            "DetectShape": "Cylinder",
+            "Radius": 250.0,
+            "Height": 100.0,
+            "Interval": 0.2,
+            "MaxHits": 5
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+### 三、 Lua 表现原子协议 (BaseSkillAtom)
+
+为了让编辑器能够**动态识别你写好的 Lua 原子，并渲染出相应的参数输入面板**，我们需要在 Lua 侧建立一套“自描述（Self-Describing）”的原子基类协议：
+
+```lua
+-- --- BaseSkillAtom.lua ---
+local BaseSkillAtom = {}
+BaseSkillAtom.__index = BaseSkillAtom
+
+-- 1. 创建实例
+function BaseSkillAtom.New(caster, params)
+    local self = setmetatable({}, BaseSkillAtom)
+    self.Caster = caster
+    self.Params = params or {}
+    self.IsFinished = false
+    return self
+end
+
+-- 2. 编辑器所需的元数据声明（核心反射机制！）
+-- 编辑器读取该配置，并在 UI 细节面板动态生成属性输入框
+function BaseSkillAtom.GetMeta()
+    return {
+        ClassName = "BaseSkillAtom",
+        DisplayName = "表现原子基类",
+        Category = "Common",
+        Params = {
+            -- 属性名、显示名、数据类型、默认值、附加描述(如滑块范围等)
+            { Name = "FadeOutTime", DisplayName = "淡出时间", Type = "Float", Default = 0.5 },
+        }
+    }
+end
+
+-- 3. 运行生命周期
+function BaseSkillAtom:OnEnter()
+    -- 进入时执行
+end
+
+function BaseSkillAtom:OnTick(deltaTime)
+    -- 持续性原子在 Tick 里更新
+end
+
+function BaseSkillAtom:OnExit()
+    -- 退出或打断时清理
+end
+
+return BaseSkillAtom
+```
+
+**我们写一个具体的子类实现：`SpawnVFXAtom.lua` (播放粒子特效原子)**
+
+```lua
+-- --- SpawnVFXAtom.lua ---
+local BaseSkillAtom = require("Battle.SkillAtoms.BaseSkillAtom")
+local SpawnVFXAtom = setmetatable({}, { __index = BaseSkillAtom })
+SpawnVFXAtom.__index = SpawnVFXAtom
+
+function SpawnVFXAtom.GetMeta()
+    return {
+        ClassName = "SpawnVFXAtom",
+        DisplayName = "生成特效",
+        Category = "VFX",
+        Params = {
+            { Name = "VFXPath", DisplayName = "特效路径", Type = "AssetPath", Default = "", Filter = "NiagaraSystem,ParticleSystem" },
+            { Name = "SocketName", DisplayName = "挂接插槽", Type = "String", Default = "Root" },
+            { Name = "Scale", DisplayName = "缩放", Type = "Vector3D", Default = {1, 1, 1} },
+            { Name = "Follow", DisplayName = "随单位移动", Type = "Bool", Default = true }
+        }
+    }
+end
+
+function SpawnVFXAtom:OnEnter()
+    local path = self.Params.VFXPath
+    if not path or path == "" then return end
+    
+    -- 通过 UE 路径加载 Niagara/Cascade 资源 (这里假设你有资源加载工具类)
+    local vfxAsset = UE.UObject.Load(path)
+    if not vfxAsset then return end
+
+    -- 假设挂接到角色的 Mesh 或者是 Root 节点上
+    local mesh = self.Caster:GetComponentByClass(UE.USkeletalMeshComponent)
+    if not mesh then return end
+
+    -- 执行 UE API 创建特效实例
+    local socket = UE.FName(self.Params.SocketName)
+    local location = UE.FVector(0,0,0)
+    local rotation = UE.FRotator(0,0,0)
+    local scale = UE.FVector(self.Params.Scale[1], self.Params.Scale[2], self.Params.Scale[3])
+    
+    local attachType = self.Params.Follow and UE.EAttachLocation.KeepRelativeOffset or UE.EAttachLocation.KeepWorldPosition
+    
+    -- 实例化 Niagara
+    self.VFXComponent = UE.UNiagaraFunctionLibrary.SpawnSystemAttached(
+        vfxAsset, mesh, socket, location, rotation, scale, attachType, true, UE.ENCPoolMethod.None, true
+    )
+end
+
+function SpawnVFXAtom:OnExit()
+    -- 离开时自动销毁特效
+    if self.VFXComponent and self.VFXComponent:IsValid() then
+        self.VFXComponent:Deactivate()
+        self.VFXComponent = nil
+    end
+end
+
+return SpawnVFXAtom
+```
+
+---
+
+### 四、 UE 轨道编辑器设计 (Editor Utility Widget)
+
+在 Unity 中，大家习惯于继承 `EditorWindow` 在 C# 里用 IMGUI 画 Timeline。
+在 UE5 中，我们可以在 **Editor Utility Widget (EUW)** 中使用 **UMG（拼图式 UI）** 快速、低成本地开发出漂亮的 Timeline 轨道。
+
+```
++-----------------------------------------------------------------------------+
+|  [ 技能编辑器 ]   当前技能: 10001 (烈焰旋风斩)          [ 保存 ] [ 加载 ] [ 预览 ] |
++-----------------------------------------------------------------------------+
+| [ 原子库 (拖拽) ]  |  时间轴区域 (1px = 0.01秒)                             |
+|  - 播放动画原子    |  0.0s       0.5s       1.0s       1.5s       2.0s  (刻度尺) |
+|  - 生成特效原子    |  |----------|----------|----------|----------|---------  |
+|  - 逻辑检测原子    |  [ 轨道1: 动画 ]                                         |
+|  - 播放声音原子    |  |==[ PlayAnimAtom ]========|                           |
+|                    |  [ 轨道2: 特效 ]                                         |
+|                    |        |====[ SpawnVFXAtom ]===================|        |
+|                    |  [ 轨道3: 逻辑 ]                                         |
+|                    |        |===[ CollisionDetect ]===|                      |
++--------------------+--------------------------------------------------------+
+| [ 属性细节面板 ]                                                             |
+|  选中的原子: SpawnVFXAtom                                                    |
+|  - 特效路径: [ /Game/Effects/NS_Fire_Spin             ] [ 浏览 ]             |
+|  - 挂接插槽: [ Root       ]                                                  |
+|  - 缩放:    X [ 1.0 ] Y [ 1.0 ] Z [ 1.0 ]                                    |
++-----------------------------------------------------------------------------+
+```
+
+#### 1. UMG 控件分层
+- **MainEditor (EUW)**: 主窗口，包含左边栏（原子列表）、右侧（参数详情）、中间（Timeline 区域）。
+- **TrackWidget (UMG)**: 代表一条轨道，使用 `CanvasPanel` 作为内容区域。
+- **KeyframeWidget (UMG)**: 代表一个事件块。
+  - 将它的 `CanvasPanelSlot` 的 X 坐标设置为 `Time * PixelScale`。
+  - 将其 Width（宽度）设置为 `Duration * PixelScale`（如果是瞬时原子，则固定 20px 宽度）。
+  - 支持 **UMG OnMouseButtonDown** 检测拖拽：当按住左右边缘时拉伸宽度（改变持续时间），按住中心时改变 X 轴位置（改变触发时间）。
+
+#### 2. UMG 反射动态细节面板 (Details Panel)
+这是最巧妙的一点。如何让选中的 Keyframe 动态生成属性面板？
+- 每一个 Keyframe 记录其 `AtomClass`（如 `"SpawnVFXAtom"`）。
+- 当选中 Keyframe 时，通过 UnLua 调取该 Class 的 `GetMeta()`。
+- UMG 面板中的 Details 区域是一个 `VerticalBox`。
+- 遍历 Meta 中的 `Params`：
+  - 如果 `Type == "Float"` -> 动态实例化一个包含 `TextBox` 的属性子 Widget，填入默认值或已配值。
+  - 如果 `Type == "AssetPath"` -> 动态生成一个支持“拖入资源”的资产选择器 Widget。
+- 当输入框发生 `OnTextChanged` 时，同步更新该 Keyframe 的临时数据。
+- 点击**保存**时，EUW 会遍历所有 Track 里的 KeyframeWidget 数据，直接打包成 Lua Table 并调用 Lua 侧工具将其导出为 `.json` 文件。
+
+---
+
+### 五、 运行时管理器与播放器 (Runtime Player)
+
+在游戏运行期间，我们需要一个能处理高频战斗事件的播放器，它必须支持：
+1. **多技能共存 / 驱动**。
+2. **播放速率 Rate**（支持技能加速、或者是受击时的极短顿帧（HitStop）变慢）。
+3. **彻底打断**（在施法中途被击晕、击飞、强制中断，要完美调用所有运行中原子的 `OnExit` 进行资源回收，避免残留穿模特效）。
+
+#### 1. 运行时 Timeline 播放器 (SkillTimelineRunner.lua)
+
+```lua
+-- --- SkillTimelineRunner.lua ---
+local SkillTimelineRunner = {}
+SkillTimelineRunner.__index = SkillTimelineRunner
+
+function SkillTimelineRunner.New(caster, skillCfg, onCompleteCallback)
+    local self = setmetatable({}, SkillTimelineRunner)
+    self.Caster = caster
+    self.Config = skillCfg
+    self.OnComplete = onCompleteCallback
+    
+    self.CurrentTime = 0
+    self.Duration = skillCfg.Duration or 1.0
+    self.SpeedRate = 1.0       -- 技能播放倍数 (支持加速、顿帧)
+    self.IsPaused = false      -- 暂停状态
+    
+    self.RunningAtoms = {}     -- 存储当前正在 Tick 的持续性原子实例
+    self.HasTriggered = {}     -- 标记该原子事件是否已经触发（防重复触发）
+    
+    -- 扁平化所有事件，按触发时间升序排列以实现高效检索
+    self.Events = {}
+    for _, track in ipairs(skillCfg.Tracks) do
+        for _, event in ipairs(track.Events) do
+            table.insert(self.Events, event)
+        end
+    end
+    table.sort(self.Events, function(a, b) return a.Time < b.Time end)
+    self.NextEventIndex = 1
+    
+    return self
+end
+
+-- 帧 Tick 驱动入口
+function SkillTimelineRunner:Tick(deltaTime)
+    if self.IsPaused then return end
+    
+    -- 考虑播放倍率 (如果处于顿帧状态，deltaTime 会变极小或为 0)
+    local actualDt = deltaTime * self.SpeedRate
+    self.CurrentTime = self.CurrentTime + actualDt
+    
+    -- 1. 触发到时间的事件
+    while self.NextEventIndex <= #self.Events do
+        local event = self.Events[self.NextEventIndex]
+        if self.CurrentTime >= event.Time then
+            self:TriggerEvent(event)
+            self.NextEventIndex = self.NextEventIndex + 1
+        else
+            break
+        end
+    end
+    
+    -- 2. 驱动正在运行的持续性表现原子 (OnTick) 并处理退出
+    for i = #self.RunningAtoms, 1, -1 do
+        local running = self.RunningAtoms[i]
+        if self.CurrentTime >= running.ExitTime then
+            -- 达到持续时间，执行 Exit
+            running.Atom:OnExit()
+            table.remove(self.RunningAtoms, i)
+        else
+            -- 持续执行 Tick
+            if running.Atom.OnTick then
+                running.Atom:OnTick(actualDt)
+            end
+        end
+    end
+    
+    -- 3. 判断技能时间轴结束
+    if self.CurrentTime >= self.Duration and #self.RunningAtoms == 0 then
+        self:Complete()
+    end
+end
+
+-- 实例化并触发原子
+function SkillTimelineRunner:TriggerEvent(event)
+    -- 通过反射机制动态加载对应的 Lua 表现原子
+    local ok, AtomClass = pcall(require, "Battle.SkillAtoms." .. event.AtomClass)
+    if not ok or not AtomClass then
+        print("[SkillTimelineRunner] 找不到表现原子: " .. tostring(event.AtomClass))
+        return
+    end
+    
+    -- 实例化
+    local atomInst = AtomClass.New(self.Caster, event.Params)
+    atomInst:OnEnter()
+    
+    -- 如果有持续时间，则放入正在运行的原子队列
+    if event.Duration and event.Duration > 0 then
+        table.insert(self.RunningAtoms, {
+            Atom = atomInst,
+            ExitTime = event.Time + event.Duration
+        })
+    end
+end
+
+-- 核心方法：强行打断技能表现 (极其重要)
+function SkillTimelineRunner:Interrupt()
+    -- 清理并退出所有正在执行的原子（用于关闭持续特效、声音、逻辑等）
+    for _, running in ipairs(self.RunningAtoms) do
+        if running.Atom then
+            running.Atom:OnExit()
+        end
+    end
+    self.RunningAtoms = {}
+    self.NextEventIndex = #self.Events + 1
+    self.IsPaused = true
+    print("[SkillTimelineRunner] 技能时间轴被打断！")
+end
+
+-- 正常播放完成
+function SkillTimelineRunner:Complete()
+    if self.OnComplete then
+        self.OnComplete()
+    end
+end
+
+return SkillTimelineRunner
+```
+
+#### 2. 战斗技能管理器挂接 (BattleSkillManager.lua)
+
+你之前展示的 `BattleSkillManager.lua` 负责管理单位的所有技能 CD 和状态。我们可以把这套播放器无缝缝合进去：
+
+```lua
+-- --- BattleSkillManager.lua 扩展设计 ---
+
+-- 玩家释放技能入口
+function BattleSkillManager:CastSkill(actor, skillId)
+    -- 1. 获取技能配置 (这里我们可以从 json 缓存或者 protobuf 表里加载)
+    local skillCfg = self:GetSkillTimelineConfig(skillId)
+    
+    -- 2. 打断当前角色正在播放的技能
+    self:InterruptActiveSkill(actor)
+    
+    -- 3. 实例化 Timeline 播放器
+    local runner = SkillTimelineRunner.New(actor, skillCfg, function()
+        -- 技能播放完毕回调
+        self:OnSkillPlaybackComplete(actor, skillId)
+    end)
+    
+    -- 4. 存入活跃时间轴队列
+    self._ActiveRunners[actor] = runner
+end
+
+-- 由 BattleSkillManager 的统一全局 Tick 驱动
+function BattleSkillManager:Tick(deltaTime)
+    for actor, runner in pairs(self._ActiveRunners) do
+        if runner then
+            runner:Tick(deltaTime)
+        end
+    end
+end
+
+-- 受击或闪避打断
+function BattleSkillManager:InterruptActiveSkill(actor)
+    local runner = self._ActiveRunners[actor]
+    if runner then
+        runner:Interrupt()
+        self._ActiveRunners[actor] = nil
+    end
+end
+```
+
+---
+
+### 六、 推荐的分步研发与落地计划
+
+这个系统由于完全自主实现，建议通过以下 3 步敏捷开发，避免摊子铺得太大陷入死胡同：
+
+* **第 1 步 (打通运行时核心, 约 1-2 天)**：
+  先不写编辑器。手动拼写一个简易的 `Skill_Test.json` 文件。手写 `SkillTimelineRunner.lua` 并让 `BattleSkillManager` 去 Tick 驱动它。写 1 个最简单的 `PlayAnimAtom` 和 `SpawnVFXAtom`，看技能触发时能不能把动画和特效在正确的秒数放出来。
+* **第 2 步 (编辑器动态反射对接, 约 2 天)**：
+  新建一个 **Editor Utility Widget**。通过 UnLua 调取 Lua 并调用 Lua 原子的 `GetMeta()`，在面板中用 UMG 把这套原子的名字和它们所要的属性列表打印渲染在 UI 界面上，确保 UE 蓝图侧能完全识别到你写的任何 Lua 表现原子的所有字段。
+* **第 3 步 (完善轨道操作与 JSON 导出, 约 3-4 天)**：
+  拼装 Timeline 轨道 UI，支持拖拽创建 Keyframe、调节时长与位置、编辑右侧参数，最后实现点击按钮能把当前内存中的 Timeline 数据完美序列化为 JSON 写入磁盘，并能重新加载。
+
+这套方案不仅能完全在 Lua 侧平滑运行，最主要的是**完美避开了 UE 繁重的 C++ Slate 编写**，所有编辑器界面用可视化的 UMG 蓝图一、两天就能堆出来，非常贴合你目前 UE + UnLua 团队的高效迭代模式。
+
+你目前项目的表现原子（比如特效、音效、顿帧、震屏）里，哪些是你最迫切希望能优先编辑的？我们可以先根据你具体的原子需求，设计它们的参数 Schema 结构。
+
+
+The user wants me to implement Step 1 of the plan. Let me break down what they're asking:
+
+1. **Disable auto-cast skill logic** in `BattleManager.lua` and `BattleSkillManager.lua`
+2. **Add a GM command** in `BattleGMCmd.lua` to let a specific lord cast a specific skill
+3. **Generate skill atoms** based on what's referenced in `UnitSkillCfg.json`
+4. **Create a test skill JSON config**
+5. **Hook up the GM command** to load the JSON config and let the lord cast the skill
+
+Let me first read all the relevant files to understand the current state.
+好的，让我先全面了解当前项目的战斗系统现状，然后逐步实施第1步。
+I have three skill configurations from `UnitSkillCfg.json`:
+1. **SkillID 1020001** - "处决序曲" (Execution Prelude) - Has: AnimKey, PreDelay(0.4), CastVFX, ProjectileVFX, HitVFX, HitCount(6), HitInterval(0.167), PostDelay(0.3), etc.
+2. **SkillID 1020002** - "谢幕之雨" (Curtain Call Rain) - Has: AnimKey, PreDelay(0.4), CastVFX, AoePersistVFX, HitVFX, HitCount(6), HitInterval(0.5), AoeRadius(200), PostDelay(0.3), etc.
+3. **SkillID 1020003** - "守护意志" (Guardian Will) - Has: AnimKey, PreDelay(0.3), PostDelay(0.2), HitCount(1), etc.
+
+Now let me read BattleManager.lua and BattleSkillManager.lua and BattleGMCmd.lua to understand the current auto-cast logic and GM command structure.
+Now let me understand the full picture. Let me also read the BattleSkillConfig.lua and the existing skill script to understand the current skill configuration structure.
+Let me also read the key config files and the existing skill script to fully understand the current system.
+Now let me also look at how the units are registered with skills in BattleManager to understand the registration flow.
+Now let me look at how the lord is registered with skills, and also see the lord BP_BattleLord.lua to understand how skill registration works.
+Let me search for _SpawnLord in BattleManager.lua directly and also look at BP_BattleLord for how skills are registered.
+Now I have a very clear picture. Let me also look at where unit skill registration happens - the `_SpawnLord` function in BattleManager and where skills are registered.
+Let me also look at the spawn function in BattleManager directly.
+It seems the search isn't finding the function. Let me try a broader search in BattleManager.lua.
+Let me search for where the lord spawn happens. It's likely deep in BattleManager. Let me search for the function directly.
+Let me search for the actual spawn function name more broadly.
+Let me search for the spawn lord function more broadly in the BattleManager file.
+Hmm, the search_content is not finding things. Maybe it's using a different form or the files are outside the workspace root. Let me directly look at the spawn lines in BattleManager.lua.
+Now I have a good picture. Let me also check how _RegisterUnitSkills works, and find the existing skill manager's methods we need to modify:
+The search_content isn't finding things again. Let me try broader searches.
+Now I have a very comprehensive picture. Let me also find the _RegisterUnitSkills method and the GetSkillManager/GetBuffManager methods:
+I need to find _RegisterUnitSkills. Let me search more precisely.
+Let me find _RegisterUnitSkills. I know it exists from the _SpawnLord call at line 1034.
+The search tool seems to have issues finding content in Lua files. Let me try a different approach.
+I need to find the _RegisterUnitSkills function. Let me search more broadly.
+Let me search for _RegisterUnitSkills in the BattleManager file more directly. The search above seems not to work on this file, but let me read around the area before the _SpawnLord area.
+I found the end of the file. Now let me look for the _RegisterUnitSkills function. It should be somewhere in the spawn section. Let me search using a more specific pattern.
+Now I have a thorough understanding of the current system. Let me now also read the _RegisterUnitSkills function. I know it's called from _SpawnLord at line 1034 but I need its definition. Let me look between _SpawnLord and _SpawnAllies.
+OK, I now have a comprehensive picture. I've traced the _SpawnLord code and the skill registration flow. Let me now look at where `_RegisterUnitSkills` is defined. From the _SpawnLord code, I can see it's called at line 1034. The BattleManager.lua file is very large (probably 2300+ lines). The function must be somewhere after _SpawnAllies or after _SpawnEnemies. Let me check the area around the _SpawnHeroes area.
+
+Actually, I've already read through enough of the battle system to understand the architecture. Let me now formalize my plan and provide the complete implementation for Step 1.
+
+The current system:
+1. `BattleSkillManager` auto-casts skills on CD via `_TickUnit` which checks `_AutoCastDisabled`
+2. Skills are registered via `_RegisterUnitSkills` (defined in BattleManager), which reads from `BattleUnitConfig` skill IDs
+3. The lord has unitConfigId=3001, which maps to skills through BattleSkillConfig.GetSkill
+
+What I need to do:
+1. **Disable auto-casting**: In `BattleSkillManager.lua`, add a global flag to completely disable auto-casting. Also in `BattleManager.lua`, After spawning lord, ensure auto-cast is disabled by default.
+2. **GM command**: Add `cast_skill` GM command in `BattleGMCmd.lua`
+3. **Generate skill atoms**: Based on the current effects in `UnitSkillCfg.json`, create Lua atom classes
+4. **Create test skill JSON**: Create `Skill_Test_1020001.json`
+5. **Wire up**: GM triggers loading JSON and playing the skill
+
+Let me provide the complete implementation plan.
+现在我已经完全理解了当前战斗系统的架构。下面是我为**第1步**制定的详细实施方案。
+
+---
+
+## 第1步 实施计划
+
+### 涉及的文件及改动说明
+
+#### 1. `BattleSkillManager.lua` — 添加全局自动施法总开关
+
+在现有 `_AutoCastDisabled`（按阵营控制）基础上，新增一个**全局总开关** `_GlobalAutoCastEnabled`，默认设为 `false`（禁止自动施法）。所有技能Tick在检查阵营开关之前先检查全局开关。
+
+修改位置：在 `New` 函数和 `Tick`/`_TickUnit` 函数中。
+
+```lua
+-- 在 BattleSkillManager.New() 末尾添加：
+self._GlobalAutoCastEnabled = false  -- 全局自动施法总开关，默认关闭
+
+-- 新增公开方法
+function BattleSkillManager:SetGlobalAutoCast(enabled)
+    self._GlobalAutoCastEnabled = enabled
+end
+
+function BattleSkillManager:IsGlobalAutoCastEnabled()
+    return self._GlobalAutoCastEnabled
+end
+```
+
+在 `_TickUnit` 函数中，**在所有阵营检查之前**插入全局检查：
+
+```lua
+-- 在 _TickUnit 开头（instance检查之后，camp检查之前）插入：
+-- 全局自动施法总开关：关闭时冻结所有单位的CD
+if not self._GlobalAutoCastEnabled then
+    if instance.state == SkillState.Idle or instance.state == SkillState.Cooldown then
+        return  -- 冻结CD
+    end
+    -- 正在施法中的允许完成
+end
+```
+
+#### 2. `BattleSkillManager.lua` — 新增手动施法接口 `CastSkillManually`
+
+暴露一个新接口让 GM 命令能直接触发指定单位的指定技能（跳过索敌、直接释放）：
+
+```lua
+--- 手动释放技能（GM/调试用，跳过CD和索敌条件）
+---@param actor userdata 施法单位
+---@param skillId number 技能ID
+---@param target userdata|nil 目标（nil=自动索敌）
+---@return boolean 是否成功
+function BattleSkillManager:CastSkillManually(actor, skillId, target)
+    if not actor or not actor:IsValid() then return false end
+    if actor._BattleData and actor._BattleData.hp <= 0 then return false end
+    
+    local unitData = self._UnitSkills[actor]
+    if not unitData then
+        _GDC.Logger.LogWarning(TAG, "CastSkillManually → 单位未注册技能, actor:", actor:GetName())
+        return false
+    end
+    
+    -- 打断当前正在释放的技能
+    self:_InterruptCurrentSkill(actor, unitData)
+    
+    -- 查找技能配置
+    local cfg = BattleSkillConfig.GetSkill(skillId)
+    if not cfg then
+        _GDC.Logger.LogWarning(TAG, "CastSkillManually → 技能配置不存在, skillId:", skillId)
+        return false
+    end
+    
+    -- 构建技能实例
+    local instance = {
+        skillId      = skillId,
+        cfg          = cfg,
+        state        = SkillState.Idle,
+        cdTimer      = 0,
+        preTimer     = 0,
+        hitTimer     = 0,
+        postTimer    = 0,
+        hitsDone     = 0,
+        target       = target,
+        aoeCenter    = nil,
+    }
+    
+    -- 插入到技能实例列表（替换当前槽位）
+    unitData.skillInstances[unitData.currentIndex] = instance
+    
+    -- 设定目标
+    if not target then
+        if cfg.targetType == BattleSkillConfig.TargetType.Self then
+            instance.target = actor
+        else
+            local range = cfg.castRange
+            if range <= 0 and actor._BattleData then
+                range = actor._BattleData.atkRange or 300
+            end
+            instance.target = self:_FindTargetInRange(actor, range)
+        end
+    end
+    
+    -- 直接开始施法
+    self:_StartCast(actor, unitData, instance)
+    
+    _GDC.Logger.Log(TAG, "CastSkillManually → 手动释放技能, skillId:", skillId)
+    return true
+end
+
+--- 打断单位当前正在释放的技能
+function BattleSkillManager:_InterruptCurrentSkill(actor, unitData)
+    local instance = unitData.skillInstances[unitData.currentIndex]
+    if not instance then return end
+    
+    if instance.state == SkillState.PreDelay 
+        or instance.state == SkillState.Hitting 
+        or instance.state == SkillState.PostDelay then
+        -- 通知单位技能结束
+        if actor._OnSkillCastEnd then
+            actor:_OnSkillCastEnd(instance.skillId)
+        end
+    end
+end
+```
+
+#### 3. `BattleManager.lua` — 战斗开始时默认禁用自动施法
+
+在 `_SpawnLord` 中注册技能后，默认关闭全局自动施法：
+
+```lua
+-- 在 _SpawnLord 末尾 _SpawnLordAIController 之前添加：
+-- ★ 默认关闭自动施法（由GM命令手动控制释放）
+self._SkillManager:SetGlobalAutoCast(false)
+```
+
+同样在 `_ExecuteDebugBattlePrepare` 中也确保领主技能注册后关闭自动施法。
+
+#### 4. `BattleGMCmd.lua` — 新增 GM 命令
+
+新增三个 GM 命令：
+
+```lua
+-- ============================================================
+-- cast_skill: 让领主释放指定技能（手动测试用）
+-- ============================================================
+BattleGMCmd.commands["cast_skill"] = {
+    desc       = "让领主手动释放指定技能。用法: cast_skill <skillId>",
+    formatName = "释放技能",
+    privileged = true,
+    params     = {
+        { name = "skillId", type = "number", desc = "技能ID（必填，如1020001）", optional = false },
+    },
+    handler    = function(parts)
+        if not _GDC or not _GDC.BattleManager then
+            return "BattleManager 未初始化"
+        end
+        local skillId = tonumber(parts[2])
+        if not skillId then
+            return "请输入技能ID\n示例: cast_skill 1020001"
+        end
+        
+        local skillMgr = _GDC.BattleManager:GetSkillManager()
+        if not skillMgr then
+            return "SkillManager 未初始化，请先开始战斗"
+        end
+        
+        local lordActor = _GDC.BattleManager:GetLordActor()
+        if not lordActor or not lordActor:IsValid() then
+            return "领主不存在，请先开始战斗"
+        end
+        
+        local ok = skillMgr:CastSkillManually(lordActor, skillId, nil)
+        if ok then
+            local cfg = require("Battle.BattleSkillConfig").GetSkill(skillId)
+            local name = cfg and cfg.name or "未知"
+            return string.format("领主释放技能: %s (ID:%d)", name, skillId)
+        else
+            return string.format("释放技能失败, skillId: %d", skillId)
+        end
+    end,
+}
+
+-- ============================================================
+-- skill_auto_all: 全局自动施法总开关
+-- ============================================================
+BattleGMCmd.commands["skill_auto_all"] = {
+    desc       = "控制全局自动施法总开关。用法: skill_auto_all <on/off>",
+    formatName = "全局自动施法",
+    privileged = true,
+    params     = {
+        { name = "action", type = "string", desc = "on(开启)/off(关闭)", optional = false },
+    },
+    handler    = function(parts)
+        if not _GDC or not _GDC.BattleManager then
+            return "BattleManager 未初始化"
+        end
+        local actionStr = tostring(parts[2] or ""):lower()
+        local enabled = nil
+        if actionStr == "on" then
+            enabled = true
+        elseif actionStr == "off" then
+            enabled = false
+        else
+            return "参数无效，可选: on / off"
+        end
+        
+        local skillMgr = _GDC.BattleManager:GetSkillManager()
+        if not skillMgr then
+            return "SkillManager 未初始化，请先开始战斗"
+        end
+        
+        skillMgr:SetGlobalAutoCast(enabled)
+        return string.format("全局自动施法已%s", enabled and "开启" or "关闭")
+    end,
+}
+```
+
+#### 5. 方案选择：纯JSON驱动 vs 复用现有SkillConfig
+
+由于第1步的目标是**快速打通运行时链路**，我建议暂时**不创建完整的SkillTimelineRunner**（那属于完整B方案的运行时），而是采取一个**渐进策略**：
+
+- **第1步**：用现有的 `BattleSkillConfig`（硬编码或Excel导出的配置）+ 手动施法GM，验证技能触发链路
+- **第1.5步**：创建基础Lua表现原子（PlayAnimAtom, SpawnVFXAtom, HitDetectAtom），在此基础上建立 `SkillTimelineRunner`
+- **第2步**：编辑器对接
+
+如果要在第1步就引入纯JSON驱动，我们需要的文件包括：
+
+##### 5a. 基础表现原子协议 `BaseSkillAtom.lua`
+
+```lua
+-- Script/Battle/SkillAtoms/BaseSkillAtom.lua
+local BaseSkillAtom = {}
+BaseSkillAtom.__index = BaseSkillAtom
+
+-- 编辑器元数据（第2步用）
+function BaseSkillAtom.GetMeta()
+    return {
+        ClassName = "BaseSkillAtom",
+        DisplayName = "表现原子基类",
+        Category = "Common",
+        Params = {},
+    }
+end
+
+function BaseSkillAtom.New(caster, params)
+    local self = setmetatable({}, BaseSkillAtom)
+    self.Caster = caster
+    self.Params = params or {}
+    self.IsFinished = false
+    return self
+end
+
+function BaseSkillAtom:OnEnter() end
+function BaseSkillAtom:OnTick(dt) end
+function BaseSkillAtom:OnExit() end
+
+return BaseSkillAtom
+```
+
+##### 5b. 具体表现原子实现
+
+根据 `UnitSkillCfg.json` 中已有的特效字段，我们需要以下原子：
+
+| 原字段 | 对应原子 | 说明 |
+|:---|:---|:---|
+| `AnimKey` | `PlayAnimAtom` | 播放技能动画 |
+| `CastVFX` | `SpawnAttachedVFXAtom` | 在施法者身上播放施法特效 |
+| `ProjectileVFX` | `SpawnProjectileAtom` | 发射投射物 |
+| `HitVFX` | `SpawnHitVFXAtom` | 播放命中特效 |
+| `AoePersistVFX` | `SpawnAoePersistVFXAtom` | AOE持续范围特效 |
+| `HitCount/HitInterval` | `CollisionDetectAtom` | 碰撞检测(周期性命中判定) |
+
+##### 5c. 测试技能JSON配置 `Skill_Test_1020001.json`
+
+基于 `UnitSkillCfg.json` 中 SkillID=1020001 "处决序曲" 的数据生成：
+
+```json
+{
+  "SkillID": 1020001,
+  "SkillName": "处决序曲 [测试]",
+  "Duration": 2.0,
+  "Tracks": [
+    {
+      "TrackName": "动画轨道",
+      "TrackType": "Animation",
+      "Events": [
+        {
+          "Time": 0.0,
+          "Duration": 1.6,
+          "AtomClass": "PlayAnimAtom",
+          "Params": {
+            "AnimAssetPath": "/Game/Characters/Animations/CH_Lord_001/A_CH_Lord_001_Battle_Skill_001.A_CH_Lord_001_Battle_Skill_001",
+            "PlayRate": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "TrackName": "施法特效轨道",
+      "TrackType": "VFX",
+      "Events": [
+        {
+          "Time": 0.0,
+          "Duration": 0.8,
+          "AtomClass": "SpawnAttachedVFXAtom",
+          "Params": {
+            "VFXPath": "/Game/VFX/Niagara_VFX/NiagaraCharacterskill/Lord/NS_Lord_ContinuousFiringSkill01_002.NS_Lord_ContinuousFiringSkill01_002",
+            "SocketName": "fire",
+            "Scale": [1.0, 1.0, 1.0],
+            "Follow": true
+          }
+        }
+      ]
+    },
+    {
+      "TrackName": "命中检测轨道",
+      "TrackType": "Gameplay",
+      "Events": [
+        {
+          "Time": 0.4,
+          "Duration": 0.835,
+          "AtomClass": "CollisionDetectAtom",
+          "Params": {
+            "HitCount": 6,
+            "HitInterval": 0.167,
+            "DamageRate": 1.2,
+            "TargetType": 2,
+            "AoeRadius": 0,
+            "ProjectileVFX": "/Game/VFX/Niagara_VFX/NiagaraCharacterskill/Lord/NS_Lord_ContinuousFiringSkill01_001.NS_Lord_ContinuousFiringSkill01_001",
+            "HitVFX": "/Game/VFX/Niagara_VFX/NiagaraCharacterskill/Lord/NS_Lord_ContinuousFiringSkill01_003.NS_Lord_ContinuousFiringSkill01_003"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+##### 5d. 运行时播放器 `SkillTimelineRunner.lua`
+
+```lua
+-- Script/Battle/SkillTimelineRunner.lua
+local SkillTimelineRunner = {}
+SkillTimelineRunner.__index = SkillTimelineRunner
+
+function SkillTimelineRunner.New(caster, skillCfg, onComplete)
+    local self = setmetatable({}, SkillTimelineRunner)
+    self.Caster = caster
+    self.Config = skillCfg
+    self.OnComplete = onComplete
+    self.CurrentTime = 0
+    self.Duration = skillCfg.Duration or 1.0
+    self.SpeedRate = 1.0
+    self.IsFinished = false
+    self.RunningAtoms = {}
+    
+    -- 扁平化 + 排序
+    self.Events = {}
+    for _, track in ipairs(skillCfg.Tracks or {}) do
+        for _, event in ipairs(track.Events or {}) do
+            table.insert(self.Events, event)
+        end
+    end
+    table.sort(self.Events, function(a, b) return a.Time < b.Time end)
+    self.NextEventIndex = 1
+    
+    return self
+end
+
+function SkillTimelineRunner:Tick(dt)
+    if self.IsFinished then return end
+    local actualDt = dt * self.SpeedRate
+    self.CurrentTime = self.CurrentTime + actualDt
+    
+    -- 触发事件
+    while self.NextEventIndex <= #self.Events do
+        local event = self.Events[self.NextEventIndex]
+        if self.CurrentTime >= event.Time then
+            self:TriggerEvent(event)
+            self.NextEventIndex = self.NextEventIndex + 1
+        else
+            break
+        end
+    end
+    
+    -- Tick运行中的持续性原子
+    for i = #self.RunningAtoms, 1, -1 do
+        local running = self.RunningAtoms[i]
+        if self.CurrentTime >= running.ExitTime then
+            running.Atom:OnExit()
+            table.remove(self.RunningAtoms, i)
+        else
+            if running.Atom.OnTick then
+                running.Atom:OnTick(actualDt)
+            end
+        end
+    end
+    
+    -- 结束判定
+    if self.CurrentTime >= self.Duration and #self.RunningAtoms == 0 then
+        self:Complete()
+    end
+end
+
+function SkillTimelineRunner:TriggerEvent(event)
+    local ok, AtomClass = pcall(require, "Battle.SkillAtoms." .. event.AtomClass)
+    if not ok or not AtomClass then
+        print("[SkillTimelineRunner] 找不到原子: " .. tostring(event.AtomClass))
+        return
+    end
+    
+    local atom = AtomClass.New(self.Caster, event.Params)
+    atom:OnEnter()
+    
+    if event.Duration and event.Duration > 0 then
+        table.insert(self.RunningAtoms, {
+            Atom = atom,
+            ExitTime = event.Time + event.Duration
+        })
+    end
+end
+
+function SkillTimelineRunner:Interrupt()
+    for _, running in ipairs(self.RunningAtoms) do
+        running.Atom:OnExit()
+    end
+    self.RunningAtoms = {}
+    self.IsFinished = true
+end
+
+function SkillTimelineRunner:Complete()
+    self.IsFinished = true
+    if self.OnComplete then self.OnComplete() end
+end
+
+return SkillTimelineRunner
+```
+
+##### 5e. `BattleSkillManager.lua` — 新增 `CastSkillByJson` 方法
+
+```lua
+-- 需要在文件头部添加:
+local SkillTimelineRunner = require("Battle.SkillTimelineRunner")
+
+-- 新增字段在 New() 中:
+self._ActiveRunners = {}  -- { [actor] = runner }
+
+-- 新增方法:
+function BattleSkillManager:CastSkillByJson(actor, jsonPath)
+    -- 读取JSON文件
+    local jsonStr = UE.UFUNCTION_LOAD_FILE(jsonPath)  -- 需要通过UE加载
+    -- 或者通过_GDC文件工具加载
+    local skillCfg = _GDC.FileUtil and _GDC.FileUtil:LoadJson(jsonPath)
+    if not skillCfg then
+        _GDC.Logger.LogError(TAG, "CastSkillByJson → 加载JSON失败:", jsonPath)
+        return false
+    end
+    
+    -- 打断当前技能
+    self:InterruptJsonSkill(actor)
+    
+    -- 创建Timeline Runner
+    local runner = SkillTimelineRunner.New(actor, skillCfg, function()
+        self._ActiveRunners[actor] = nil
+    end)
+    self._ActiveRunners[actor] = runner
+    
+    return true
+end
+
+function BattleSkillManager:InterruptJsonSkill(actor)
+    local runner = self._ActiveRunners[actor]
+    if runner then
+        runner:Interrupt()
+        self._ActiveRunners[actor] = nil
+    end
+end
+
+-- 在 Tick 方法末尾添加Runer驱动:
+function BattleSkillManager:Tick(dt)
+    -- ... 原有代码 ...
+    
+    -- 驱动 JSON Timeline Runner
+    for actor, runner in pairs(self._ActiveRunners) do
+        if runner and not runner.IsFinished then
+            runner:Tick(dt)
+        end
+    end
+end
+```
+
+---
+
+### 最终 GM 调试流程
+
+```
+1. empty_battle        → 启动空战场（只有领主，无自动施法）
+2. spawn_battle_unit enemy <unitId> <count>  → 召唤测试木桩
+3. cast_skill 1020001  → 手动让领主释放技能
+```
+
+---
+
+## 下一步要确认的问题
+
+在开始实际写文件之前，有几个需要你确认的点：
+
+1. **JSON加载方式**：你的项目是否已有现成的 JSON 文件读取工具（比如 UnLua 的 `UE.UFUNCTION_LOAD_FILE` 或者 `_GDC.FileUtil` ）？我需要知道确切的 API。
+2. **原子粒度**：第1步是直接用简单的手动施法（复用现有 `_StartCast` 逻辑，走硬编码配置），还是直接上 `SkillTimelineRunner` + 原子体系？前者更快（今天就跑通），后者更完整。
+3. **JSON存放路径**：测试技能 JSON 文件放在哪里？建议：`Content/Script/pb/res/SkillTimeline/Test_1020001.json`
+
+你希望我按哪种方式推进？是否现在就给出完整的可粘贴代码？
+
+
+
+The user wants to go with Plan B - Editor Utility Widget (EUW) approach. Let me think deeply about what this entails in the UE5 + UnLua context.
+
+Editor Utility Widgets in UE5 are UMG widgets that run inside the editor. They have specific characteristics:
+1. They inherit from `UEditorUtilityWidget`
+2. They can be docked as editor tabs
+3. They can access editor-only APIs
+4. They have access to the current level, selected actors, etc.
+
+In the UnLua context, we need to understand:
+- Can UnLua bind to Editor Utility Widget blueprints?
+- How does the Lua scripting work in editor context vs runtime context?
+- What editor-specific APIs are available?
+
+Let me think about the architecture more carefully for an EUW approach.
+
+For an Editor Utility Widget approach, the key challenges are:
+1. Creating the .uasset blueprint inheriting from EditorUtilityWidget
+2. Binding UnLua to it
+3. Implementing drag-and-drop for atoms
+4. Timeline visualization with zoom/scroll
+5. Property detail panel that dynamically reflects atom parameters
+6. JSON serialization that writes to the Content directory (so it can be version-controlled)
+
+The reference document described a UMG-based approach with CanvasPanel for timeline, which is feasible. Let me think about what specific UMG controls and layouts we need.
+
+Let me also consider the UnLua binding mechanism. Looking at the existing code, GMPanel uses `UnLua.Class()` - this is for runtime UMG widgets. For Editor Utility Widgets, the binding might be different.
+
+Actually, let me reconsider. The user wants to use "方案B" which in my previous response was the Editor Utility Widget approach. But we need to verify if UnLua supports Editor Utility Widget binding.
+
+Let me think about the practical implementation:
+
+1. **Blueprint side**: Create an Editor Utility Widget blueprint in UE Editor
+   - Parent class: `EditorUtilityWidget`
+   - Widget layout: Left panel (atom library), Center (timeline canvas), Right (detail panel)
+   - Exposed UMG controls: ScrollBox, CanvasPanel, Buttons, etc.
+
+2. **Lua side**: Bind UnLua to the EUW blueprint
+   - The binding mechanism might be similar to how GMPanel binds (via `UnLua.Class()` or via blueprint's UnLua interface)
+   - Actually, looking at the GMPanel code, it uses `UnLua.Class()` and the comment says "蓝图中需要创建以下控件" - this means UnLua binds to specific blueprint classes.
+
+3. **Key technical challenges**:
+   - Drag and drop from atom library to timeline: UMG has `OnDragDetected`, `OnDragEnter`, `OnDrop` events
+   - Dynamic atom creation on timeline: Create widgets at specific canvas positions
+   - Property panel dynamic generation: Based on `GetMeta()` return
+   - File I/O: `io.open` for JSON, but need to resolve paths correctly in editor context
+   - Timeline zoom/pan: Adjusting pixel scale
+
+Let me provide a detailed implementation plan.
+
+Actually, I should also consider whether we need a "hybrid" approach - an EUW for the editor, but with a separately working runtime system that doesn't depend on the editor. The EUW would just be the visual editing layer.
+
+Architecture:
+
+```
+Editor Domain                    Runtime Domain
+┌─────────────────────┐         ┌──────────────────────┐
+│ SkillTimelineEUW    │         │ SkillTimelineRunner  │
+│ (Editor Utility     │         │ (Lua, in-game)       │
+│  Widget, UMG)       │         │                      │
+│                     │         │ CastSkillByJson()    │
+│ UnLua binding       │  JSON   │ CastSkillByTimeline()│
+│ - Drag atoms        │  file   │                      │
+│ - Edit tracks       │◄───────►│ SkillAtoms:          │
+│ - Visual timeline   │  shared │  - PlayAnimAtom      │
+│ - Property panel    │  format │  - SpawnAttachedVFX   │
+│ - Export JSON       │         │  - CollisionDetect    │
+│                     │         │  - SpawnProjectile    │
+│ SkillEditorBridge   │         │                      │
+│ (Lua, editor-side)  │         │ SkillEditorBridge    │
+│ - SaveTimeline()    │         │ (same module)        │
+│ - LoadTimeline()    │         │ - LoadTimeline()     │
+│ - ScanAllAtoms()    │         │ - ScanAllAtoms()     │
+│ - GetMeta()         │         │ - GetMeta()          │
+└─────────────────────┘         └──────────────────────┘
+```
+
+Common module: SkillEditorBridge.lua
+- Used by both editor (EUW) and runtime (CastSkillByJson)
+- ScanAllAtoms, LoadTimeline, SaveTimeline, GetMeta
+
+Let me think about the EUW UMG layout in detail:
+
+The main challenge with EUW is that we're building a complex timeline editor. Let me think about what UMG widgets we need:
+
+**Main Layout (Horizontal Split)**:
+- Left Panel (25%): Atom Library
+  - Search box
+  - ScrollBox with category headers (Animation, VFX, Gameplay) and atom items
+  
+- Center Panel (50%): Timeline Area
+  - Time ruler (horizontal scroll)
+  - Track list (vertical scroll)  
+  - Canvas per track
+  - Keyframe blocks on canvas
+
+- Right Panel (25%): Property Details
+  - Selected keyframe info
+  - Dynamic property inputs
+
+**Timeline Implementation**:
+- Each track = a horizontal strip
+- Time ruler at top showing seconds
+- Keyframes = colored rectangles on the canvas panel
+- Position X = Time * PixelScale (e.g., 100px = 1s)
+- Width = Duration * PixelScale
+
+**Drag and Drop in UMG**:
+- Atom items have `DragDetected` event → creates a drag operation
+- Timeline tracks/area have `OnDrop` event → receives the drop
+- On drop: create a new keyframe at the drop position (convert X to time)
+
+Actually, UMG's drag-and-drop is somewhat limited compared to Slate. Let me think about alternatives:
+- Option 1: Real UMG drag-drop with `UDragDropOperation`
+- Option 2: Click atom → click timeline to place (two-click workflow)
+- Option 3: Click atom creates a "floating" keyframe that follows mouse until click
+
+Given UMG's limitations, I'd recommend Option 2 for initial implementation, with Option 1 as an enhancement.
+
+Let me now structure the complete implementation plan.
+
+For the EUW binding in UnLua, I need to check if there's a specific pattern for Editor Utility Widgets. Looking at the existing code:
+- `GMPanel` uses `UnLua.Class()` - this is the standard UnLua binding for UMG widgets
+- The blueprint class name must match the Lua file binding convention
+
+For Editor Utility Widgets, UnLua should work similarly - the blueprint asset would have UnLua binding enabled, and the Lua file would be loaded when the widget is opened.
+
+Actually, I just realized - looking at the existing code, GMPanel is a runtime UMG panel (it uses `_GDC.UIManager:OpenWindow`). For Editor Utility Widgets, the binding might work differently. EUWs are opened from the editor's "Editor Utility Widgets" menu, not from UIManager.
+
+Let me provide a practical plan that accounts for these uncertainties while being specific about what we can control.
+
+Let me also think about what files need to be created:
+
+1. **UE Blueprint Asset**: `Content/EditorUtils/EUW_SkillTimeline.uasset` (created in UE Editor)
+2. **Lua binding**: `Content/Script/EditorUtils/EUW_SkillTimeline.lua` (if UnLua supports EUW binding)
+3. **Common module**: `Content/Script/Battle/SkillEditorBridge.lua` (shared between editor and runtime)
+4. **Existing to modify**: `BattleSkillManager.lua` - add `CastSkillByJson`
+5. **Existing to modify**: `BattleGMCmd.lua` - add export/import/list commands
+
+Let me think about the EUW UMG structure more concretely:
+
+```
+EUW_SkillTimeline (CanvasPanel, root)
+├── TopBar (HorizontalBox)
+│   ├── TextBlock "当前技能:"
+│   ├── EditableTextBox (skill file name)
+│   ├── Button "新建"
+│   ├── Button "保存"
+│   ├── Button "加载"
+│   └── Button "预览"
+├── MainContent (HorizontalBox)
+│   ├── LeftPanel (VerticalBox, width=240)
+│   │   ├── EditableTextBox (filter/search)
+│   │   └── ScrollBox_AtomLib
+│   │       ├── (dynamically added: CategoryHeader widgets)
+│   │       └── (dynamically added: AtomItem widgets)
+│   ├── CenterPanel (CanvasPanel, flex)
+│   │   ├── ScrollBox_Timeline
+│   │   │   └── CanvasPanel_TimelineContent
+│   │   │       ├── TimeRuler (dynamically generated text)
+│   │   │       ├── Track_1 (Border, dynamically added)
+│   │   │       │   └── Keyframe_1, Keyframe_2, ...
+│   │   │       └── Track_2 ...
+│   │   └── Button_AddTrack ("+ 添加轨道")
+│   └── RightPanel (VerticalBox, width=280)
+│       ├── TextBlock "属性面板"
+│       └── ScrollBox_Details
+│           └── (dynamically added: param input widgets)
+└── StatusBar (HorizontalBox)
+    └── TextBlock (status message)
+```
+
+For the timeline keyframe widget, I'd create a separate UMG widget blueprint `UIE_TimelineKeyframe` that:
+- Is a Border with a colored background
+- Has TextBlock for atom class name
+- Has TextBlock for duration
+- Responds to click (select) and drag (reposition)
+- Has resize handles at left/right edges (or just edit numerically in property panel)
+
+Now, for the pixel scale / time mapping:
+- Default: 1 second = 100 pixels
+- Zoom in/out with mouse wheel: scale *= 1.2 or /= 1.2
+- Min pixel scale: 20px/s (very zoomed out)
+- Max pixel scale: 500px/s (very zoomed in)
+
+For the canvas panel approach:
+- Track height: 40px
+- Keyframe height: 36px  
+- Time ruler height: 24px
+- Total track area height = num_tracks * 40 + 24
+
+Let me think about the data model that the EUW works with:
+
+```lua
+-- In-memory data model during editing
+local editingData = {
+    SkillID = 0,
+    SkillName = "",
+    Duration = 2.0,
+    Tracks = {
+        {
+            TrackName = "Track 1",
+            TrackType = "Animation",
+            Events = {
+                {
+                    Time = 0.0,
+                    Duration = 1.6,
+                    AtomClass = "PlayAnimAtom",
+                    Params = { AnimAssetPath = "...", PlayRate = 1.0 }
+                }
+            }
+        }
+    }
+}
+```
+
+The EUW's Lua binding:
+- Load this data from JSON on "Load"
+- Maintain it in memory as widget state
+- Serialize to JSON on "Save"
+- Update visual representation on every change
+
+Now, regarding the UnLua EUW binding - I realize I should be cautious here. Editor Utility Widgets might not support UnLua binding in the same way as runtime UMG widgets. Let me think about alternatives:
+
+If UnLua doesn't support EUW directly:
+- We can still use the Editor Utility Widget as a pure Blueprint/UMG widget
+- On the Blueprint side, use event graph to handle UI interactions
+- Call Lua via `LuaState` or UnLua's editor bridge for data operations
+- Or: use the EUW to call Lua functions through a bridge mechanism
+
+Actually, looking at UnLua more carefully, it does support binding to any UClass, including Editor Utility Widgets. The key is:
+1. The blueprint must have "UnLua Interface" or the UnLua binding flag set
+2. The Lua file path follows the same convention as runtime widgets
+
+Let me structure the plan around this assumption, with fallbacks noted.
+
+Actually, wait - I need to think about this differently. The user wants a "方案B" (Editor Utility Widget). But in practice, with UnLua, the most pragmatic approach might be:
+
+1. Create the EUW blueprint in UE Editor
+2. Use a hybrid approach: Blueprint for layout and basic interaction, Lua for data/logic
+3. Or: Pure Lua with the EUW being a thin shell
+
+Let me just present a detailed, practical plan. I'll assume UnLua can bind to EUWs (which is the standard UnLua capability), and focus on the architecture, UMG layout, and implementation steps.
+
+One more thing to think about: when the user edits in the EUW and saves JSON, where does the file go? For an Editor Utility Widget:
+- We're running in the editor context
+- We can write to Content directory directly
+- Recommended path: `Content/Script/pb/res/SkillTimeline/` (alongside the existing .lua configs)
+- Or: `Content/Data/SkillTimeline/` for a cleaner separation
+
+Actually, for version control and runtime loading, writing to Content/Script/pb/res/SkillTimeline/ makes sense because:
+1. The files will be included in the build (Content directory)
+2. They sit alongside existing Lua configs
+3. The runtime can load them via `io.open` (the Content directory maps to a file path)
+
+For the editor utility widget, the path resolution would be:
+```lua
+local contentDir = UE.UKismetSystemLibrary.GetProjectContentDirectory()
+local jsonPath = contentDir .. "Script/pb/res/SkillTimeline/Skill_1020001.json"
+```
+
+OK, I think I have a comprehensive plan now. Let me write it up.
+
+Let me structure it as:
+1. Architecture overview (with mermaid diagram)
+2. UE Blueprint asset design
+3. UMG widget layout specification
+4. Core Lua module: SkillEditorBridge (extended for editor)
+5. EUW Lua binding: EUW_SkillTimeline.lua
+6. Key features: drag-drop, timeline rendering, property panel, JSON I/O
+7. Implementation timeline
+8. Risks and mitigations
+
+Let me be very specific with the UMG widget structure, as the user needs to create it in UE Editor.
+好的，方案B（Editor Utility Widget）是对标Unity Timeline编辑器的专业方案。让我深入探讨在 UE5 + UnLua 环境下实现的具体细节。
+
+先确认一下 UnLua 对 Editor Utility Widget 的绑定支持情况。
+Let me check the UnLua binding mechanism more carefully to understand how Lua files are bound to blueprints.
+Good. I can see that `UE.UUnLuaFunctionLibrary.GetScriptRootPath()` is available, which tells us UnLua is properly set up. The binding mechanism works via `UnLua.Class()` for runtime UMG widgets that have UnLua binding enabled on the blueprint.
+
+Now, for Editor Utility Widgets, the bindings should work the same way - but the key difference is:
+1. Editor Utility Widgets run in the editor context
+2. They have access to editor-specific APIs
+3. File I/O is available in the editor
+
+Let me now provide a comprehensive plan for implementing the EUW-based skill timeline editor.
+
+The main challenge is implementing drag-and-drop in UMG. In UE5, UMG supports drag-and-drop via:
+- `OnDragDetected` event (start drag)
+- `UDragDropOperation` (the drag payload)
+- `OnDragEnter` / `OnDragLeave` / `OnDrop` events (target)
+
+But in practice, UMG drag-and-drop is quite limited compared to Slate. An alternative is to use a "click-to-place" workflow which is simpler and more reliable.
+
+For the timeline visualization, I'll use a CanvasPanel approach where:
+- Each track is a horizontal strip (Border/Image)
+- Keyframes are placed on the canvas using CanvasPanelSlot
+- Position = Time * PixelScale
+- Size = Duration * PixelScale
+
+The pixel scale determines the zoom level. With a zoom slider, the user can adjust it.
+
+Let me think about the implementation plan more concretely now.
+
+I should mention that for UnLua EUW binding, the Lua file should be placed in the Content/Script/ directory and follow the same path convention as the blueprint. However, since the user might need to create the blueprint first, I should provide guidance on both the UE-side and Lua-side setup.
+
+Actually, let me reconsider. The user is asking me to "聊聊具体实现计划" (discuss the specific implementation plan). They want me to layout the detailed plan, not execute it. Let me provide a thorough engineering plan with:
+
+1. Blueprint asset creation guide
+2. UMG layout specification
+3. Lua module architecture
+4. Key algorithms (timeline rendering, drag-drop, property reflection)
+5. Implementation steps timeline
+6. Risk/fallback considerations
+
+Let me also think about whether to recommend a single monolithic EUW Lua file or split into multiple modules. Given the complexity, I'd recommend:
+- `EUW_SkillTimeline.lua` - Main EUW binding (thin, mostly event wiring)
+- `Battle/SkillEditorBridge.lua` - Data operations (load/save/scan atoms)
+- `Battle/SkillEditor/TimelineCanvas.lua` - Timeline rendering logic
+- `Battle/SkillEditor/PropertyPanel.lua` - Dynamic property panel generation
+- `Battle/SkillEditor/DragDropManager.lua` - Drag and drop management
+
+Actually for this project size, a slightly flatter structure might be better. Let me keep it simpler:
+- `EUW_SkillTimeline.lua` - Main editor logic (UMG events, state management)
+- `Battle/SkillEditorBridge.lua` - Shared bridge (used by both editor and runtime)
+- `Battle/SkillEditor/TrackRenderer.lua` - Timeline track/keyframe rendering helpers
+
+Let me now write up the detailed plan.
+好的，让我深入展开 Editor Utility Widget 方案的完整实现计划。
+
+---
+
+## 方案B：Editor Utility Widget 技能时间轴编辑器 — 完整实现计划
+
+---
+
+### 一、总体架构
+
+```mermaid
+flowchart TB
+    subgraph UE_Editor["UE Editor 进程"]
+        EUW["EUW_SkillTimeline<br/>EditorUtilityWidget"]
+        BP_Key["UIE_TimelineKeyframe<br/>UMG Widget Blueprint"]
+        BP_Param["UIE_GMParamItem<br/>(复用现有)"]
+    end
+
+    subgraph Lua_Editor["Lua 编辑器层"]
+        Main["EUW_SkillTimeline.lua<br/>主编辑器逻辑"]
+        Bridge["SkillEditorBridge.lua<br/>数据读写桥接"]
+        Render["TrackRenderer.lua<br/>轨道渲染辅助"]
+    end
+
+    subgraph Lua_Shared["Lua 共享层"]
+        Atoms["Battle/SkillAtoms/<br/>GetMeta() 协议"]
+        Utils["Utils/JsonUtils<br/>JSON 编解码"]
+    end
+
+    subgraph Lua_Runtime["Lua 运行时"]
+        Runner["SkillTimelineRunner<br/>时间轴播放"]
+        SkillMgr["BattleSkillManager<br/>CastSkillByJson()"]
+    end
+
+    EUW -->|UnLua绑定| Main
+    Main -->|读取/写入| Bridge
+    Main -->|调用| Render
+    Bridge -->|JsonUtils| Utils
+    Bridge -->|ScanAtoms| Atoms
+    Bridge -->|io.open 写| JSON["Content/Script/pb/res/<br/>SkillTimeline/*.json"]
+
+    SkillMgr -->|io.open 读| JSON
+    SkillMgr -->|New| Runner
+    Runner -->|require| Atoms
+```
+
+---
+
+### 二、UE 蓝图资产管理
+
+需要创建 **3 个资产**：
+
+#### 2.1 主编辑器 `EUW_SkillTimeline`
+
+| 属性 | 值 |
+|:---|:---|
+| 蓝图路径 | `/Game/EditorUtils/EUW_SkillTimeline` |
+| 父类 | `EditorUtilityWidget` |
+| UnLua绑定 | ✅ 启用 |
+| Lua 文件 | `EditorUtils/EUW_SkillTimeline.lua` |
+
+**UMG 控件清单**（按从上到下、从左到右）：
+
+```
+EUW_SkillTimeline (CanvasPanel, root, 宽1200 x 高700)
+│
+├── TopToolbar (HorizontalBox, 高36)
+│   ├── BtnNew         (Button, 60×28)    "新建"
+│   ├── BtnLoad        (Button, 60×28)    "加载"
+│   ├── BtnSave        (Button, 60×28)    "保存"
+│   ├── EditFileName   (EditableTextBox, 200×28)  文件名
+│   ├── Spacer (Spacer)
+│   ├── TxtPixelScale  (TextBlock, 120×28)  "缩放: 100px/s"
+│   ├── SliderZoom     (Slider, 120×28)    缩放滑块 20~500
+│   └── BtnPreview     (Button, 60×28)    "预览(GM)"
+│
+├── MainSplitter (HorizontalBox, flex, 高620)
+│   │
+│   ├── LeftPane (VerticalBox, 宽220)
+│   │   ├── TxtAtomLibTitle (TextBlock, 高24)  "原子库"
+│   │   ├── EditAtomFilter (EditableTextBox, 高24)  搜索...
+│   │   └── ScrollAtomList (ScrollBox, flex)
+│   │       └── (动态填充: CategoryHeader + AtomCard)
+│   │
+│   ├── CenterPane (CanvasPanel, flex)
+│   │   ├── Border_TimelineViewport (Border, 填满)
+│   │   │   └── ScrollBox_Timeline (ScrollBox)
+│   │   │       └── Canvas_TimelineContent (CanvasPanel, 动态宽高)
+│   │   │           ├── (动态: 时间刻度尺)
+│   │   │           ├── Track_1 (Border, 高40)
+│   │   │           │   ├── TrackLabel (TextBlock)
+│   │   │           │   └── Keyframe_1, Keyframe_2, ...
+│   │   │           ├── Track_2 ...
+│   │   │           └── ...
+│   │   └── BtnAddTrack ("+ 添加轨道", 120×24)
+│   │
+│   └── RightPane (VerticalBox, 宽260)
+│       ├── TxtDetailTitle (TextBlock, 高24)  "属性面板"
+│       ├── Edit_EventTime (EditableTextBox)   "时间:"
+│       ├── Edit_EventDuration (EditableTextBox) "持续:"
+│       └── ScrollDetail (ScrollBox, flex)
+│           └── (动态填充: 原子参数Widget)
+│
+└── StatusBar (HorizontalBox, 高24)
+    ├── TxtStatus (TextBlock)  状态信息
+    └── TxtStats  (TextBlock)  "轨道:3 事件:7 时长:2.0s"
+```
+
+#### 2.2 关键帧子Widget `UIE_TimelineKeyframe`
+
+| 属性 | 值 |
+|:---|:---|
+| 蓝图路径 | `/Game/EditorUtils/UIE_TimelineKeyframe` |
+| 父类 | `UserWidget` |
+| 宽×高 | 100×36 (可变) |
+
+```
+UIE_TimelineKeyframe (Border, 圆角4, 背景色按TrackType区分)
+├── HorizontalBox
+│   ├── TxtAtomName (TextBlock, 80×28)   "PlayAnim"
+│   └── TxtDuration (TextBlock, 40×28)   "1.6s"
+```
+
+颜色编码：
+| TrackType | 背景色 |
+|:---|:---|
+| Animation | 蓝色 `#3B82F6` |
+| VFX | 绿色 `#22C55E` |
+| Gameplay | 红色 `#EF4444` |
+| Audio | 黄色 `#EAB308` |
+
+---
+
+### 三、Lua 模块设计
+
+#### 3.1 `SkillEditorBridge.lua` — 共享数据桥接（扩展版）
+
+```lua
+--- SkillEditorBridge — 编辑器与运行时共享的数据桥接
+--- 位置: Battle/SkillEditorBridge.lua
+---
+--- 职责:
+---   1. 扫描所有表现原子类，收集 GetMeta() 元数据
+---   2. JSON 文件的加载与保存
+---   3. 新建空白时间轴模板
+---   4. 列出已有时间轴文件
+
+local SkillEditorBridge = {}
+local JsonUtils = require("Utils.JsonUtils")
+
+-- ==========================================
+-- 原子扫描
+-- ==========================================
+
+local _atomRegistry = nil  ---@type table<string, table>  { ClassName → meta }
+
+--- 重新扫描（热更新后调用）
+function SkillEditorBridge.Rescan()
+    _atomRegistry = nil
+    return SkillEditorBridge.ScanAllAtoms()
+end
+
+--- 扫描 Battle/SkillAtoms/ 下所有表现原子
+---@return table { [ClassName] = { ClassName, DisplayName, Category, Params } }
+function SkillEditorBridge.ScanAllAtoms()
+    if _atomRegistry then return _atomRegistry end
+
+    _atomRegistry = {}
+    local prefix = "Battle.SkillAtoms."
+
+    -- 手动注册列表（后续可改用文件系统扫描）
+    local knownAtoms = {
+        "PlayAnimAtom",
+        "SpawnAttachedVFXAtom",
+        "SpawnProjectileAtom",
+        "CollisionDetectAtom",
+    }
+
+    for _, name in ipairs(knownAtoms) do
+        local ok, mod = pcall(require, prefix .. name)
+        if ok and mod and type(mod.GetMeta) == "function" then
+            local meta = mod.GetMeta()
+            _atomRegistry[meta.ClassName] = meta
+        end
+    end
+
+    return _atomRegistry
+end
+
+--- 按 Category 分组（用于编辑器左侧原子库）
+function SkillEditorBridge.GetAtomsByCategory()
+    local atoms = SkillEditorBridge.ScanAllAtoms()
+    local cats = {}
+    for _, meta in pairs(atoms) do
+        local cat = meta.Category or "Uncategorized"
+        cats[cat] = cats[cat] or {}
+        table.insert(cats[cat], meta)
+    end
+    return cats
+end
+
+-- ==========================================
+-- 时间轴模板
+-- ==========================================
+
+--- 新建空白时间轴数据
+function SkillEditorBridge.NewTimeline(skillId, skillName)
+    return {
+        SkillID   = skillId or 0,
+        SkillName = skillName or "未命名技能",
+        Duration  = 2.0,
+        Tracks    = {},
+    }
+end
+
+-- ==========================================
+-- JSON 文件 I/O
+-- ==========================================
+
+--- 获取 JSON 存放的 Content 目录
+function SkillEditorBridge.GetTimelineContentDir()
+    return UE.UKismetSystemLibrary.GetProjectContentDirectory()
+        .. "Script/pb/res/SkillTimeline/"
+end
+
+--- 保存时间轴为 JSON
+function SkillEditorBridge.SaveTimeline(data, fileName)
+    local dir = SkillEditorBridge.GetTimelineContentDir()
+    -- 确保目录存在（Windows）
+    os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul')
+
+    local jsonStr = JsonUtils.Encode(data)
+    local fullPath = dir .. fileName
+
+    local file, err = io.open(fullPath, "w")
+    if not file then
+        return false, "无法写入文件: " .. (err or fullPath)
+    end
+    file:write(jsonStr)
+    file:close()
+
+    _GDC.Logger.Log("SkillEditorBridge", "✅ 已保存:", fullPath,
+        string.format("(%.1f KB)", #jsonStr / 1024))
+    return true, fullPath
+end
+
+--- 从 JSON 加载时间轴
+function SkillEditorBridge.LoadTimeline(fileName)
+    local fullPath = SkillEditorBridge.GetTimelineContentDir() .. fileName
+
+    local file, err = io.open(fullPath, "r")
+    if not file then
+        return nil, "文件不存在: " .. (err or fullPath)
+    end
+    local content = file:read("*all")
+    file:close()
+
+    if not content or content == "" then
+        return nil, "文件为空"
+    end
+
+    local data = JsonUtils.Decode(content)
+    if not data or type(data) ~= "table" then
+        return nil, "JSON 解析失败"
+    end
+
+    return data, nil
+end
+
+--- 列出所有时间轴 JSON 文件
+function SkillEditorBridge.ListTimelines()
+    local dir = SkillEditorBridge.GetTimelineContentDir()
+    local cmd = 'dir /b "' .. dir:gsub("/", "\\") .. '*.json" 2>nul'
+    local handle = io.popen(cmd)
+    if not handle then return {} end
+
+    local files = {}
+    for line in handle:lines() do
+        line = line:match("^%s*(.-)%s*$")
+        if line ~= "" then table.insert(files, line) end
+    end
+    handle:close()
+    return files
+end
+
+return SkillEditorBridge
+```
+
+#### 3.2 `EUW_SkillTimeline.lua` — 编辑器主逻辑
+
+```lua
+--- EUW_SkillTimeline — 技能时间轴编辑器 (Editor Utility Widget)
+--- 基于 UnLua.Class() 绑定
+---
+--- 核心状态机:
+---   _editingData   → 当前编辑的时间轴数据 (table)
+---   _selectedEvent → 当前选中的事件 { trackIndex, eventIndex }
+---   _pixelScale    → 像素/秒缩放比例 (默认 100)
+---   _dragState     → 拖拽状态 { type="move"|"resizeLeft"|"resizeRight", ... }
+
+local EUW_SkillTimeline = UnLua.Class()
+local Bridge = require("Battle.SkillEditorBridge")
+local JsonUtils = require("Utils.JsonUtils")
+
+local TAG = "EUW_SkillTimeline"
+
+-- 常量
+local DEFAULT_PIXEL_SCALE = 100    -- 默认 100px = 1秒
+local MIN_PIXEL_SCALE     = 20     -- 最小缩放
+local MAX_PIXEL_SCALE     = 500    -- 最大缩放
+local TRACK_HEIGHT        = 40
+local KEYFRAME_HEIGHT     = 36
+local TIME_RULER_HEIGHT   = 24
+local TRACK_LABEL_WIDTH   = 80
+
+-- ==========================================
+-- 类型颜色
+-- ==========================================
+local TRACK_COLORS = {
+    Animation = UE.FLinearColor(0.23, 0.51, 0.96, 1.0),  -- 蓝
+    VFX       = UE.FLinearColor(0.13, 0.77, 0.37, 1.0),  -- 绿
+    Gameplay  = UE.FLinearColor(0.94, 0.27, 0.27, 1.0),  -- 红
+    Audio     = UE.FLinearColor(0.92, 0.70, 0.05, 1.0),  -- 黄
+    Default   = UE.FLinearColor(0.55, 0.55, 0.55, 1.0),  -- 灰
+}
+
+-- ==========================================
+-- 生命周期
+-- ==========================================
+function EUW_SkillTimeline:Construct()
+    self._editingData   = nil
+    self._selectedEvent = nil
+    self._pixelScale    = DEFAULT_PIXEL_SCALE
+    self._fileName      = ""
+    self._dirty         = false   -- 未保存标记
+
+    self:_InitUIEvents()
+    self:_DefaultLayout()
+    self:_RefreshAtomLibrary()
+    self:_SetStatus("就绪 — 请新建或加载技能配置")
+end
+
+-- ==========================================
+-- UI 事件绑定
+-- ==========================================
+function EUW_SkillTimeline:_InitUIEvents()
+    -- 新建
+    if self.BtnNew then
+        self.BtnNew.OnClicked:Add(self, self._OnNew)
+    end
+    -- 加载
+    if self.BtnLoad then
+        self.BtnLoad.OnClicked:Add(self, self._OnLoad)
+    end
+    -- 保存
+    if self.BtnSave then
+        self.BtnSave.OnClicked:Add(self, self._OnSave)
+    end
+    -- 缩放滑块
+    if self.SliderZoom then
+        self.SliderZoom.OnValueChanged:Add(self, self._OnZoomChanged)
+    end
+    -- 添加轨道
+    if self.BtnAddTrack then
+        self.BtnAddTrack.OnClicked:Add(self, self._OnAddTrack)
+    end
+    -- 时间/持续时长编辑
+    if self.Edit_EventTime then
+        self.Edit_EventTime.OnTextCommitted:Add(self, self._OnTimeChanged)
+    end
+    if self.Edit_EventDuration then
+        self.Edit_EventDuration.OnTextCommitted:Add(self, self._OnDurationChanged)
+    end
+    -- 预览
+    if self.BtnPreview then
+        self.BtnPreview.OnClicked:Add(self, self._OnPreview)
+    end
+end
+
+-- ==========================================
+-- 原子库刷新（左侧面板）
+-- ==========================================
+function EUW_SkillTimeline:_RefreshAtomLibrary()
+    if not self.ScrollAtomList then return end
+    -- 清除现有子控件
+    self.ScrollAtomList:ClearChildren()
+
+    local cats = Bridge.GetAtomsByCategory()
+    for catName, atomList in pairs(cats) do
+        -- 分类标题
+        local headerTxt = UE.NewObject(UE.UTextBlock)
+        headerTxt:SetText(string.format("▶ %s (%d)", catName, #atomList))
+        headerTxt.Font.Size = 11
+        self.ScrollAtomList:AddChild(headerTxt)
+
+        -- 原子卡片
+        for _, meta in ipairs(atomList) do
+            local card = self:_CreateAtomCard(meta)
+            self.ScrollAtomList:AddChild(card)
+        end
+    end
+end
+
+--- 创建单个原子卡片（点击后放置到时间轴）
+function EUW_SkillTimeline:_CreateAtomCard(meta)
+    local btn = UE.NewObject(UE.UButton)
+    -- ... 设置文本、颜色、高度
+    btn.OnClicked:Add(self, function()
+        self:_OnAtomCardClicked(meta)
+    end)
+    return btn
+end
+
+-- ==========================================
+-- 时间轴渲染（核心）
+-- ==========================================
+function EUW_SkillTimeline:_RenderTimeline()
+    if not self.Canvas_TimelineContent then return end
+    self.Canvas_TimelineContent:ClearChildren()
+
+    local data = self._editingData
+    if not data then return end
+
+    local scale = self._pixelScale
+    local totalWidth = (data.Duration or 2.0) * scale + 200  -- 右边留白
+
+    -- 1. 渲染时间刻度尺
+    self:_RenderTimeRuler(totalWidth, scale)
+
+    -- 2. 渲染每条轨道
+    for tIdx, track in ipairs(data.Tracks) do
+        local trackY = TIME_RULER_HEIGHT + (tIdx - 1) * TRACK_HEIGHT
+
+        -- 轨道背景
+        local trackBg = self:_CreateTrackBackground(track, tIdx, trackY, totalWidth, scale)
+        self.Canvas_TimelineContent:AddChild(trackBg)
+
+        -- 轨道标签
+        local label = self:_CreateTrackLabel(track, tIdx, trackY)
+        self.Canvas_TimelineContent:AddChild(label)
+
+        -- 每个事件的关键帧块
+        for eIdx, event in ipairs(track.Events) do
+            local kf = self:_CreateKeyframeWidget(track, event, tIdx, eIdx, trackY, scale)
+            self.Canvas_TimelineContent:AddChild(kf)
+        end
+    end
+
+    -- 3. 更新画布尺寸
+    local totalHeight = TIME_RULER_HEIGHT + #data.Tracks * TRACK_HEIGHT + 20
+    local slot = UE.UWidgetLayoutLibrary.SlotAsCanvasSlot(self.Canvas_TimelineContent)
+    if slot then
+        slot:SetSize(UE.FVector2D(totalWidth, totalHeight))
+    end
+
+    -- 4. 更新状态栏统计
+    local eventCount = 0
+    for _, t in ipairs(data.Tracks) do
+        eventCount = eventCount + #t.Events
+    end
+    self:_SetStats(#data.Tracks, eventCount, data.Duration)
+end
+
+--- 渲染时间刻度尺
+function EUW_SkillTimeline:_RenderTimeRuler(totalWidth, scale)
+    local ruler = UE.NewObject(UE.UTextBlock)
+    ruler.Font.Size = 9
+
+    -- 生成刻度文本（每0.5秒一个刻度）
+    local ticks = {}
+    local maxTime = totalWidth / scale
+    for t = 0, maxTime, 0.5 do
+        local x = math.floor(t * scale + TRACK_LABEL_WIDTH)
+        ticks[#ticks + 1] = string.format("│%.1fs", t)
+        -- 间隔用空格填充
+        local spaces = math.floor(x / 5) - #table.concat(ticks, "")
+        if spaces > 0 then
+            ticks[#ticks + 1] = (" "):rep(spaces)
+        end
+    end
+    ruler:SetText(table.concat(ticks))
+
+    -- 放置到画布
+    self.Canvas_TimelineContent:AddChild(ruler)
+    local slot = UE.UWidgetLayoutLibrary.SlotAsCanvasSlot(ruler)
+    if slot then
+        slot:SetPosition(UE.FVector2D(0, 0))
+        slot:SetSize(UE.FVector2D(totalWidth, TIME_RULER_HEIGHT))
+    end
+end
+
+--- 创建关键帧Widget
+function EUW_SkillTimeline:_CreateKeyframeWidget(track, event, tIdx, eIdx, trackY, scale)
+    local color = TRACK_COLORS[track.TrackType] or TRACK_COLORS.Default
+
+    -- 关键帧块（用Border模拟）
+    local border = UE.NewObject(UE.UBorder)
+    -- 设置背景色
+    border:SetBrushColor(color)
+
+    -- 文本标签
+    local txt = UE.NewObject(UE.UTextBlock)
+    txt:SetText(string.format("%s\n%.2fs", event.AtomClass, event.Duration or 0))
+    txt.Font.Size = 8
+    txt:SetColorAndOpacity(UE.FLinearColor(1, 1, 1, 1))
+    border:AddChild(txt)
+
+    -- Canvas定位
+    self.Canvas_TimelineContent:AddChild(border)
+    local slot = UE.UWidgetLayoutLibrary.SlotAsCanvasSlot(border)
+    if slot then
+        local x = TRACK_LABEL_WIDTH + event.Time * scale
+        local w = math.max((event.Duration or 0.1) * scale, 20)  -- 最小20px
+        slot:SetPosition(UE.FVector2D(x, trackY + 2))
+        slot:SetSize(UE.FVector2D(w, KEYFRAME_HEIGHT))
+    end
+
+    -- ★ 点击选中事件
+    border.OnMouseButtonDownEvent:Bind(self, function()
+        self:_SelectEvent(tIdx, eIdx)
+    end)
+
+    return border
+end
+
+-- ==========================================
+-- 事件选中 & 属性面板
+-- ==========================================
+function EUW_SkillTimeline:_SelectEvent(trackIdx, eventIdx)
+    self._selectedEvent = { trackIndex = trackIdx, eventIndex = eventIdx }
+
+    local event = self._editingData.Tracks[trackIdx].Events[eventIdx]
+    if not event then return end
+
+    -- 更新顶部的Time/Duration输入框
+    if self.Edit_EventTime then
+        self.Edit_EventTime:SetText(tostring(event.Time))
+    end
+    if self.Edit_EventDuration then
+        self.Edit_EventDuration:SetText(tostring(event.Duration or 0))
+    end
+
+    -- ★ 动态生成原子参数面板（核心反射机制）
+    self:_RenderPropertyPanel(event)
+
+    self:_SetStatus(string.format("已选中: %s @ %.2fs", event.AtomClass, event.Time))
+end
+
+--- 根据原子的 GetMeta() 动态生成属性面板
+function EUW_SkillTimeline:_RenderPropertyPanel(event)
+    if not self.ScrollDetail then return end
+    self.ScrollDetail:ClearChildren()
+
+    local atoms = Bridge.ScanAllAtoms()
+    local meta = atoms[event.AtomClass]
+    if not meta or not meta.Params then return end
+
+    for _, paramDef in ipairs(meta.Params) do
+        local paramWidget = self:_CreateParamInput(event, paramDef)
+        if paramWidget then
+            self.ScrollDetail:AddChild(paramWidget)
+        end
+    end
+end
+
+--- 根据参数类型动态创建输入控件
+function EUW_SkillTimeline:_CreateParamInput(event, paramDef)
+    local container = UE.NewObject(UE.UHorizontalBox)
+
+    -- 标签
+    local label = UE.NewObject(UE.UTextBlock)
+    label:SetText(paramDef.DisplayName .. ":")
+    label.Font.Size = 10
+    container:AddChild(label)
+
+    -- 按类型创建输入控件
+    if paramDef.Type == "Float" or paramDef.Type == "Int" then
+        local edit = UE.NewObject(UE.USpinBox)
+        edit:SetValue(event.Params[paramDef.Name] or paramDef.Default or 0)
+        edit.OnValueCommitted:Add(self, function(_, val)
+            event.Params[paramDef.Name] = val
+            self._dirty = true
+        end)
+        container:AddChild(edit)
+
+    elseif paramDef.Type == "Bool" then
+        local check = UE.NewObject(UE.UCheckBox)
+        check:SetIsChecked(event.Params[paramDef.Name] == true)
+        check.OnCheckStateChanged:Add(self, function(_, bChecked)
+            event.Params[paramDef.Name] = bChecked
+            self._dirty = true
+        end)
+        container:AddChild(check)
+
+    elseif paramDef.Type == "String" then
+        local edit = UE.NewObject(UE.UEditableTextBox)
+        edit:SetText(tostring(event.Params[paramDef.Name] or paramDef.Default or ""))
+        edit.OnTextCommitted:Add(self, function(_, text)
+            event.Params[paramDef.Name] = text
+            self._dirty = true
+        end)
+        container:AddChild(edit)
+
+    elseif paramDef.Type == "AssetPath" then
+        local edit = UE.NewObject(UE.UEditableTextBox)
+        edit:SetText(tostring(event.Params[paramDef.Name] or paramDef.Default or ""))
+        edit.OnTextCommitted:Add(self, function(_, text)
+            event.Params[paramDef.Name] = text
+            self._dirty = true
+        end)
+        container:AddChild(edit)
+    end
+
+    return container
+end
+
+-- ==========================================
+-- "点击原子→点击时间轴" 放置逻辑
+-- ==========================================
+function EUW_SkillTimeline:_OnAtomCardClicked(meta)
+    -- 进入"放置模式"：下一次点击时间轴区域时在此处创建事件
+    self._pendingPlaceAtom = meta
+    self:_SetStatus("放置模式: 点击时间轴区域放置 " .. meta.DisplayName .. "（右键取消）")
+end
+
+-- ==========================================
+-- 保存 / 加载
+-- ==========================================
+function EUW_SkillTimeline:_OnSave()
+    if not self._editingData then
+        self:_SetStatus("❌ 没有可保存的数据")
+        return
+    end
+
+    local fileName = self._fileName
+    if fileName == "" then
+        fileName = string.format("Skill_%d.json", self._editingData.SkillID or 0)
+    end
+
+    local ok, msg = Bridge.SaveTimeline(self._editingData, fileName)
+    if ok then
+        self._dirty = false
+        self._fileName = fileName
+        self:_SetStatus("✅ 已保存: " .. fileName)
+    else
+        self:_SetStatus("❌ " .. (msg or "保存失败"))
+    end
+end
+
+function EUW_SkillTimeline:_OnLoad()
+    -- 弹出文件列表选择对话框（或用输入框输入文件名）
+    local files = Bridge.ListTimelines()
+    -- 简化版：直接用输入框的文件名
+    local fileName = self.EditFileName and self.EditFileName:GetText() or ""
+    if fileName == "" then
+        self:_SetStatus("❌ 请输入文件名后点加载\n已有文件: " .. table.concat(files, ", "))
+        return
+    end
+
+    local data, err = Bridge.LoadTimeline(fileName)
+    if data then
+        self._editingData = data
+        self._fileName = fileName
+        self._dirty = false
+        self._selectedEvent = nil
+        self:_RenderTimeline()
+        self:_SetStatus("✅ 已加载: " .. fileName)
+    else
+        self:_SetStatus("❌ " .. (err or "加载失败"))
+    end
+end
+```
+
+---
+
+### 四、关键技术挑战与解决方案
+
+#### 4.1 拖拽放置（Drag & Drop）
+
+| 挑战 | 解决方案 |
+|:---|:---|
+| UMG 原生拖拽复杂 | 采用**两步点击法**：第1次点击原子卡片（进入放置模式）→ 第2次点击时间轴空白处（在此放置事件）。状态栏显示当前模式。 |
+| 拖拽移动关键帧 | **数值编辑优先**：属性面板中的 Time/Duration 输入框直接修改数值，实时重渲染。后续增强可用 `OnMouseButtonDown` + `OnMouseMove` 实现拖拽。 |
+| 拉伸 Duration | 同样的数值编辑方案：在属性面板中修改 Duration 数值。 |
+| 缩放与滚动 | Slider 控件控制 `_pixelScale`，`ScrollBox_Timeline` 处理水平/垂直滚动。 |
+
+#### 4.2 动态属性面板（反射）
+
+- 调用原子类的 `GetMeta()` → 得到 `Params` 数组
+- 遍历每个 Param：根据 `Type` 字段动态创建对应 UMG 控件
+- `Float/Int` → `SpinBox`
+- `Bool` → `CheckBox`
+- `String/AssetPath` → `EditableTextBox`
+- `Vector3D` → 3个 `SpinBox` 组合
+
+#### 4.3 JSON 路径与文件 I/O
+
+```
+编辑器写入:
+  Content/Script/pb/res/SkillTimeline/Skill_1020001.json
+  ↓ UE.UKismetSystemLibrary.GetProjectContentDirectory()
+  ↓ + "Script/pb/res/SkillTimeline/"
+
+运行时读取 (CastSkillByJson):
+  同样的路径，io.open 读取
+```
+
+`Content/Script/` 目录会被打包到构建中，运行时也能访问。
+
+#### 4.4 缩放与视口
+
+```lua
+-- 缩放改变 → 重新渲染整个时间轴
+function EUW_SkillTimeline:_OnZoomChanged(val)
+    self._pixelScale = val
+    self:_RenderTimeline()
+    if self.TxtPixelScale then
+        self.TxtPixelScale:SetText(string.format("缩放: %.0fpx/s", val))
+    end
+end
+```
+
+#### 4.5 脏标记（未保存提醒）
+
+```lua
+self._dirty = true  -- 任何时候修改数据都设置
+
+-- 关闭前检查
+function EUW_SkillTimeline:OnClose()
+    if self._dirty then
+        -- 弹出确认对话框
+    end
+end
+```
+
+---
+
+### 五、实施分步计划
+
+```mermaid
+gantt
+    title Editor Utility Widget 实施时间线
+    dateFormat  YYYY-MM-DD
+    section 第2.1步 基础设施
+        SkillEditorBridge 扩展       :a1, 2025-01-01, 0.5d
+        BattleSkillManager.CastSkillByJson :a2, after a1, 0.5d
+        GM 导出/导入命令              :a3, after a2, 0.5d
+    section 第2.2步 EUW蓝图
+        创建 EUW_SkillTimeline 蓝图   :b1, after a3, 0.5d
+        UMG 控件布局                  :b2, after b1, 0.5d
+        创建 UIE_TimelineKeyframe     :b3, after b2, 0.5d
+    section 第2.3步 Lua核心逻辑
+        原子库面板 + 时间轴渲染       :c1, after b3, 1d
+        属性反射面板                  :c2, after c1, 0.5d
+        保存/加载/新建 完整流程       :c3, after c2, 0.5d
+    section 第2.4步 打磨
+        缩放/滚动优化                 :d1, after c3, 0.5d
+        拖拽放置（两步点击法）        :d2, after d1, 0.5d
+        联调测试                      :d3, after d2, 1d
+```
+
+**总计**：约 **7个工作日**
+
+---
+
+### 六、风险与缓解
+
+| 风险 | 概率 | 影响 | 缓解措施 |
+|:---|:---|:---|:---|
+| UnLua 不支持 EditorUtilityWidget 绑定 | 低 | 高 | 预先在空白EUW上测试 `UnLua.Class()` 绑定；如不支持，改用方案A（运行时UMG面板） |
+| UMG 拖拽事件不可靠 | 中 | 中 | 使用两步点击法作为主力交互，拖拽作为后续增强 |
+| 大规模时间轴渲染性能 | 低 | 低 | 对象池复用关键帧Widget；虚拟滚动（只渲染视口内的） |
+| JSON 编码中文/特殊字符 | 低 | 低 | `JsonUtils` 已处理转义；通过 GM 命令先验证导出/导入 |
+
+---
+
+### 七、建议的执行顺序
+
+**优先级 1（今天就能开始）**：
+1. 先在空白的 `EditorUtilityWidget` 蓝图上测试 `UnLua.Class()` 绑定是否可用
+2. 如果可用 → 按上述计划推进
+3. 如果不可用 → 降级到方案 A（运行时 UMG `SkillEditorPanel`，架构几乎一致，只是父类换成 `UserWidget`）
+
+**优先级 2（核心逻辑）**：
+4. 完成 `SkillEditorBridge.lua` 的 JSON 读写
+5. 完成 `CastSkillByJson` + GM 命令（这个独立于编辑器，提前跑通）
+
+**优先级 3（可视化）**：
+6. 时间轴渲染 + 缩放 + 滚动
+7. 属性反射面板
+8. 原子库面板 + 放置逻辑
+
+---
+
+要我开始展开某个具体模块的详细代码吗？比如：
+- `EUW_SkillTimeline` 的完整 UMG 蓝图搭建指南？
+- Timeline 渲染器的像素坐标计算细节？
+- 属性反射面板的完整实现（三种以上参数类型的动态控件）？
+- 或者先确认 UnLua 能否绑定 EditorUtilityWidget？

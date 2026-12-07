@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英伟达（NVDA）FY2027 前三季度（1Q–3Q）核心财务与资本回报图表</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #141923;
+      --muted: #5e6878;
+      --border: #e4e8ef;
+      --subtle: #f0f3f7;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --nv-green: #16a34a;
+      --blue: #0284c7;
+      --amber: #d97706;
+      --rose: #dc2626;
+      --purple: #6d28d9;
+      --slate: #64748b;
+      --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 6px 20px rgba(16, 24, 40, 0.04);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin: 0;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .kpi-value {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 11.8px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .pill-up { background: #ecfdf5; color: #047857; }
+    .pill-down { background: #fef2f2; color: #b91c1c; }
+    .pill-blue { background: #eff6ff; color: #1d4ed8; }
+    .pill-amber { background: #fffbeb; color: #b45309; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card.full {
+      margin-bottom: 18px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      margin: 0 0 3px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--subtle);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .swatch-line {
+      width: 14px;
+      height: 2.5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      position: relative;
+    }
+
+    svg.chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .insight-bar {
+      margin-top: 12px;
+      padding: 10px 13px;
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .margin-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .margin-box {
+      background: var(--subtle);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+    .margin-box strong { display: block; font-size: 12.5px; margin-bottom: 2px; }
+
+    .capex-split {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .return-split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .subpanel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 500;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #fafbfc;
+    }
+
+    tr.section-row td {
+      background: #f4f6fa;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .neg-num { color: var(--rose); font-weight: 600; }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(17, 24, 39, 0.96);
+      color: #f9fafb;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      max-width: 310px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .tooltip-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      margin-right: 6px;
+    }
+
+    footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    code {
+      background: var(--subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .capex-split, .return-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .margin-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>英伟达（NASDAQ: NVDA）FY2027 前三季度核心财务变化</h1>
+        <p class="subtitle">覆盖 Q1 FY27（截至 2026-04-26）、Q2 FY27（截至 2026-07-26）、Q3 FY27（截至 2026-10-25）｜基于本地 SEC 10-Q 与 8-K 业绩附件原始数据（币种：美元）</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">数据口径：Q1 / Q2 / Q3 FY27</span>
+        <span class="badge">悬停柱条查看明细</span>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Q3 FY27 单季总营收</div>
+        <div class="kpi-value">$115.84B</div>
+        <div class="kpi-sub">
+          <span class="pill pill-up">同比 +103.2%</span><span class="pill pill-blue">环比 +20.4%</span><br/>
+          前三季逐季：$81.62B → $96.22B → $115.84B
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Q3 FY27 单季研发开支</div>
+        <div class="kpi-value">$74.54 亿</div>
+        <div class="kpi-sub">
+          <span class="pill pill-up">同比 +58.4%</span><span class="pill pill-blue">占营收 6.43%</span><br/>
+          前三季合计 $208.29 亿；研发费用率连降（7.74%→6.43%）
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Q3 FY27 折旧与摊销合计</div>
+        <div class="kpi-value">$12.54 亿</div>
+        <div class="kpi-sub">
+          <span class="pill pill-up">同比 +66.8%</span><span class="pill pill-blue">环比 +11.3%</span><br/>
+          前三季逐季：$9.97 亿 → $11.27 亿 → $12.54 亿
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Q3 FY27 资本开支 / FCF</div>
+        <div class="kpi-value">$44.2亿 / $437.8亿</div>
+        <div class="kpi-sub">
+          <span class="pill pill-up">9M FCF $1,136.7亿</span><br/>
+          经营现金流 $482.5 亿；期末净现金 $211.4 亿
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Q3 FY27 分红 + 回购回报</div>
+        <div class="kpi-value">$281.48 亿</div>
+        <div class="kpi-sub">
+          <span class="pill pill-amber">股息 $0.01→$0.25/股</span><br/>
+          回购 $221.2 亿 + 分红 $60.3 亿；剩余授权 $2,273 亿
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart 1: Revenue Breakdown -->
+    <section class="card full">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">1. 过去 3 个季度营收细分展示（Q1–Q3 FY27）</h2>
+          <p class="card-desc">单位：亿美元（$B）｜Q1 按 Q2 披露的新市场平台重分类口径对齐；Q3 平台/分部源自 CFO 评论十亿美元口径（总营收 $115.844B），地区口径均为精确百万美元转换</p>
+        </div>
+        <div class="tabs" data-chart="rev">
+          <button class="tab-btn active" data-mode="platform">市场平台细分（Hyperscale / ACIE / Edge）</button>
+          <button class="tab-btn" data-mode="segment">两大报告分部（计算与网络 / 图形）</button>
+          <button class="tab-btn" data-mode="geo">客户总部地理分布（精确口径）</button>
+        </div>
+      </div>
+      <div class="legend" id="rev-legend"></div>
+      <div class="chart-wrap">
+        <svg class="chart" id="rev-svg" viewBox="0 0 1140 340"></svg>
+      </div>
+      <div class="margin-strip">
+        <div class="margin-box">
+          <strong>GAAP / Non-GAAP 毛利率：74.9% → 75.0% → 74.8%</strong>
+          Blackwell Ultra 放量推动毛利率稳居 75% 高位，Q3 受 Rubin 架构初期爬坡微降 0.2pct；Q4 FY27 指引 71.0%–72.0%。
+        </div>
+        <div class="margin-box">
+          <strong>数据中心双引擎：Hyperscale + ACIE 协同爆发</strong>
+          Q3 数据中心收入 $1,076 亿（同比 +110%），其中超大规模云厂 $601 亿（+71% YoY），AI 云/工业/企业/主权（ACIE）$475 亿（+195% YoY）。
+        </div>
+        <div class="margin-box">
+          <strong>地理格局与直客集中度（9M FY27）</strong>
+          美国客户总部占比 67.0%（$1,967 亿），台湾占比 23.6%（$693 亿），中国含香港 $235 亿（Q3 含 $24 亿 Hopper 出货）；前四大直客合计占营收 48%。
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts 2 & 3 -->
+    <section class="grid-2">
+      <!-- Chart 2: R&D -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">2. 研发开销变化（Q1–Q3 FY27）</h2>
+            <p class="card-desc">单位：亿美元｜源自合并损益表、10-Q 附注 2（SBC）及 Non-GAAP 调节表</p>
+          </div>
+          <div class="tabs" data-chart="rd">
+            <button class="tab-btn active" data-mode="yoy">同比规模与费用率</button>
+            <button class="tab-btn" data-mode="opex">营业费用与构成拆解</button>
+          </div>
+        </div>
+        <div class="legend" id="rd-legend"></div>
+        <div class="chart-wrap">
+          <svg class="chart" id="rd-svg" viewBox="0 0 540 315"></svg>
+        </div>
+        <div class="insight-bar" id="rd-insight"></div>
+      </div>
+
+      <!-- Chart 3: D&A -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">3. 折旧与摊销变化（Q1–Q3 FY27）</h2>
+            <p class="card-desc">单位：亿美元｜源自合并现金流量表、10-Q 附注 4（无形资产）及附注 13（分部）</p>
+          </div>
+          <div class="tabs" data-chart="da">
+            <button class="tab-btn active" data-mode="type">折旧 vs 摊销结构</button>
+            <button class="tab-btn" data-mode="segment">分部 D&amp;A 归属</button>
+          </div>
+        </div>
+        <div class="legend" id="da-legend"></div>
+        <div class="chart-wrap">
+          <svg class="chart" id="da-svg" viewBox="0 0 540 315"></svg>
+        </div>
+        <div class="insight-bar" id="da-insight"></div>
+      </div>
+    </section>
+
+    <!-- Chart 4: CapEx & Cash Flow -->
+    <section class="card full">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">4. 资本开支与现金流变化（Q1–Q3 FY27）</h2>
+          <p class="card-desc">单位：亿美元｜展示英伟达轻资产模式下的“资本开支、经营现金流、官方自由现金流”与“净现金 / 债务轨迹”</p>
+        </div>
+        <div class="tabs" data-chart="cf">
+          <button class="tab-btn active" data-mode="yoy">含 FY26 同期 CapEx/FCF 对照</button>
+          <button class="tab-btn" data-mode="detail">聚焦 FY27 现金流拆解</button>
+        </div>
+      </div>
+      <div class="capex-split">
+        <div>
+          <p class="subpanel-title">单季资本开支、经营现金流净额与自由现金流（亿美元）</p>
+          <div class="legend" id="cf-legend"></div>
+          <div class="chart-wrap">
+            <svg class="chart" id="cf-svg" viewBox="0 0 690 325"></svg>
+          </div>
+        </div>
+        <div>
+          <p class="subpanel-title">期末现金类资产、总债务与净现金轨迹（亿美元）</p>
+          <div class="legend" id="nc-legend"></div>
+          <div class="chart-wrap">
+            <svg class="chart" id="nc-svg" viewBox="0 0 430 325"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="insight-bar">
+        <strong>核心对比特征：</strong>英伟达虽在 Q3 将单季 CapEx 提升至 <strong>$44.22 亿</strong>（前三季累计 $88.56 亿，同比 +86%），但相对其 <strong>$1,226.75 亿</strong> 的 9 个月经营现金流仍属“轻资产”结构（CapEx 占营收仅 3.0%，9M FCF 高达 <strong>$1,136.72 亿</strong>）。Q2 经营现金流回落至 $240.77 亿系联邦现金税集中缴纳及 DSO 从 45 天升至 60 天所致；同时公司通过表外<strong>云服务承诺（$280 亿）</strong>与<strong>未起租数据中心租赁承诺（$740 亿）</strong>支撑研发算力，并在 Q2 发行 $250 亿优先票据充实流动性，Q3 末现金及可售债务证券 $535.12 亿、净现金 <strong>$211.41 亿</strong>（另有 $442.19 亿可售股票与 $655.28 亿非公开股权投资）。
+      </div>
+    </section>
+
+    <!-- Chart 5: Dividends & Share Repurchases -->
+    <section class="card full">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">5. 分红与回购变化（Q1–Q3 FY27）</h2>
+          <p class="card-desc">单位：亿美元｜源自合并现金流量表、股东权益变动表及 10-Q/8-K 资本回报披露</p>
+        </div>
+        <div class="tabs" data-chart="ret">
+          <button class="tab-btn active" data-mode="cash">股东回报构成 vs 自由现金流</button>
+          <button class="tab-btn" data-mode="auth">回购授权扩容与股权税代扣</button>
+        </div>
+      </div>
+      <div class="return-split">
+        <div>
+          <p class="subpanel-title" id="ret-left-title">单季股票回购与现金分红支出（亿美元，现金流口径）</p>
+          <div class="legend" id="ret-legend"></div>
+          <div class="chart-wrap">
+            <svg class="chart" id="ret-svg" viewBox="0 0 670 320"></svg>
+          </div>
+        </div>
+        <div>
+          <p class="subpanel-title">回购授权余额演变与季度股息跃升（亿美元 / 每股美元）</p>
+          <div class="legend" id="auth-legend"></div>
+          <div class="chart-wrap">
+            <svg class="chart" id="auth-svg" viewBox="0 0 440 320"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="insight-bar" id="ret-insight">
+        <strong>资本回报双跃升：</strong>① <strong>季度股息翻 25 倍</strong>——2026 年 5 月 18 日董事会将季度现金股息由 $0.01/股大幅上调至 <strong>$0.25/股</strong>，单季现金分红由 Q1 的 $2.43 亿跳升至 Q2 的 <strong>$60.47 亿</strong> 与 Q3 的 <strong>$60.26 亿</strong>；② <strong>回购强度创新高</strong>——Q1–Q3 现金回购分别为 $193.12 亿、$197.32 亿、$221.22 亿（9M 合计 $611.66 亿，连同分红共向股东返还 <strong>$734.82 亿</strong>），董事会并在 5 月与 9 月先后追加 <strong>$800 亿</strong>与 <strong>$1,500 亿</strong>回购授权，Q3 末剩余回购授权高达 <strong>$2,273 亿</strong>（计划用至 FY28）。
+      </div>
+    </section>
+
+    <!-- Data Verification Table -->
+    <section class="card full">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">原始财报数据校验表</h2>
+          <p class="card-desc">所有图表均严格基于下表数值绘制；Q1+Q2+Q3 合计与 Q3 8-K 附件 EX-99.3《9M 汇总表》完全勾稽一致（个别 $1M 差异系原表四舍五入）</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>指标</th>
+              <th>单位</th>
+              <th>Q1 FY27<br/>(截至 2026-04-26)</th>
+              <th>Q2 FY27<br/>(截至 2026-07-26)</th>
+              <th>Q3 FY27<br/>(截至 2026-10-25)</th>
+              <th>FY27 前9个月合计</th>
+              <th>财报出处</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section-row"><td colspan="7">一、营收细分</td></tr>
+            <tr><td>总收入（GAAP）</td><td>百万美元</td><td>81,615</td><td>96,221</td><td>115,844</td><td>293,681</td><td>10-Q / EX-99.3 损益表</td></tr>
+            <tr><td>　├─ 数据中心（Data Center）</td><td>十亿/百万</td><td>$75,246M</td><td>$89,023M</td><td>$107.6B</td><td>—</td><td>CFO Commentary（Q1 按 Q2 重分类）</td></tr>
+            <tr><td>　│　├─ Hyperscale（超大规模云）</td><td>十亿/百万</td><td>$43,050M</td><td>$48,710M</td><td>$60.1B</td><td>—</td><td>CFO Commentary（Q2/Q3）</td></tr>
+            <tr><td>　│　└─ ACIE（AI 云/工业/企业）</td><td>十亿/百万</td><td>$32,196M</td><td>$40,313M</td><td>$47.5B</td><td>—</td><td>CFO Commentary（Q2/Q3）</td></tr>
+            <tr><td>　└─ 边缘计算（Edge Computing）</td><td>十亿/百万</td><td>$6,369M</td><td>$7,198M</td><td>$8.2B</td><td>—</td><td>CFO Commentary（Q2/Q3）</td></tr>
+            <tr><td>　按报告分部：计算与网络 / 图形</td><td>十亿/百万</td><td>$74,550M / $7,065M</td><td>$88,299M / $7,922M</td><td>$106.0B / $9.8B</td><td>—</td><td>10-Q 附注 13 / Q3 CFO 评论</td></tr>
+            <tr><td>　按地区：美国 / 台湾 / 中国含港 / 其他</td><td>百万美元</td><td>63,769 / 12,006 / 4,550 / 1,290</td><td>60,074 / 26,985 / 7,880 / 1,282</td><td>72,899 / 30,295 / 11,050 / 1,600</td><td>196,742 / 69,286 / 23,480 / 4,173</td><td>10-Q 附注 13 / EX-99.3</td></tr>
+
+            <tr class="section-row"><td colspan="7">二、研发开支与营业费用</td></tr>
+            <tr><td>研发开支（GAAP）</td><td>百万美元</td><td>6,321</td><td>7,054</td><td>7,454</td><td>20,829</td><td>10-Q / EX-99.3 损益表</td></tr>
+            <tr><td>　├─ 其中：股权激励费用（SBC）</td><td>百万美元</td><td>1,459</td><td>1,551</td><td>Q3 10-Q 待披露</td><td>—</td><td>10-Q 附注 2（Stock-Based Comp）</td></tr>
+            <tr><td>　└─ 其中：收购相关及特定费用</td><td>百万美元</td><td>167</td><td>170</td><td>193</td><td>529</td><td>CFO Commentary Non-GAAP 调节表</td></tr>
+            <tr><td>研发开支（FY26 同期）</td><td>百万美元</td><td>3,989</td><td>4,291</td><td>4,705</td><td>12,985</td><td>10-Q / EX-99.3 损益表</td></tr>
+            <tr><td>销售、一般及行政开支（SG&amp;A）</td><td>百万美元</td><td>1,300</td><td>1,354</td><td>1,702</td><td>4,356</td><td>10-Q / EX-99.3 损益表</td></tr>
+            <tr><td>总营业费用（GAAP / Non-GAAP）</td><td>百万美元</td><td>7,621 / 7,449</td><td>8,408 / 8,232</td><td>9,156 / 8,841</td><td>25,185 / 24,522</td><td>CFO Commentary 调节表</td></tr>
+
+            <tr class="section-row"><td colspan="7">三、折旧与摊销（D&amp;A）</td></tr>
+            <tr><td>折旧与摊销合计（FY27）</td><td>百万美元</td><td>997</td><td>1,127</td><td>1,254</td><td>3,378</td><td>现金流量表（Q2=1H 2,124−997）</td></tr>
+            <tr><td>　├─ 无形资产摊销</td><td>百万美元</td><td>232</td><td>237</td><td>Q3 10-Q 待披露</td><td>—</td><td>10-Q 附注 4（1H 合计 470）</td></tr>
+            <tr><td>　└─ PP&amp;E 及其他折旧（差额）</td><td>百万美元</td><td>765</td><td>890</td><td>Q3 10-Q 待披露</td><td>—</td><td>总 D&amp;A 减无形资产摊销</td></tr>
+            <tr><td>　分部归属：计算与网络 / 图形 / 未分配</td><td>百万美元</td><td>526 / 194 / 277</td><td>642 / 204 / 281</td><td>Q3 10-Q 待披露</td><td>—</td><td>10-Q 附注 13</td></tr>
+            <tr><td>折旧与摊销合计（FY26 同期）</td><td>百万美元</td><td>611</td><td>669</td><td>752</td><td>2,031</td><td>现金流量表（Q2=1H 1,280−611）</td></tr>
+
+            <tr class="section-row"><td colspan="7">四、资本开支、现金流与资产负债表流动性</td></tr>
+            <tr><td>经营活动现金流量净额（OCF）</td><td>百万美元</td><td>50,344</td><td>24,077</td><td>48,253</td><td>122,675</td><td>现金流量表 / CFO Commentary</td></tr>
+            <tr><td>资本开支（购置 PP&amp;E 及无形资产）</td><td>百万美元</td><td>1,757</td><td>2,677</td><td>4,422</td><td>8,856</td><td>现金流量表（FY26 同期 1,227/1,894/1,637）</td></tr>
+            <tr><td>融资租赁/分期购买 PP&amp;E 本金支付</td><td>百万美元</td><td>33</td><td>59</td><td>54</td><td>147</td><td>现金流量表融资活动</td></tr>
+            <tr><td>自由现金流（官方口径 FCF）</td><td>百万美元</td><td>48,554</td><td>21,341</td><td>43,777</td><td>113,672</td><td>CFO Commentary Non-GAAP 调节表</td></tr>
+            <tr><td>期末现金及等价物 + 可售债务证券</td><td>百万美元</td><td>50,335</td><td>56,586</td><td>53,512</td><td>53,512</td><td>资产负债表（Q4 FY26 末为 49,670）</td></tr>
+            <tr><td>期末总债务（短期 + 长期债务）</td><td>百万美元</td><td>8,470</td><td>33,366</td><td>32,371</td><td>32,371</td><td>资产负债表（Q4 FY26 末为 8,468）</td></tr>
+            <tr><td>期末净现金（现金及债务证券 − 总债务）</td><td>百万美元</td><td>41,865</td><td>23,220</td><td>21,141</td><td>21,141</td><td>Q4 FY26 末为 41,202</td></tr>
+
+            <tr class="section-row"><td colspan="7">五、分红与股票回购</td></tr>
+            <tr><td>股票回购现金支出（现金流量表口径）</td><td>百万美元</td><td>19,312</td><td>19,732</td><td>22,122</td><td>61,166</td><td>现金流量表（Q2=1H 39,044−19,312）</td></tr>
+            <tr><td>股票回购金额及股数（权益表/Item 2）</td><td>百万/百万股</td><td>$20,170M / 108.3M 股</td><td>$19,674M / 94.4M 股</td><td>Q3 10-Q 待披露</td><td>—</td><td>10-Q 权益表及 Part II Item 2</td></tr>
+            <tr><td>现金分红支出（Dividends paid）</td><td>百万美元</td><td>243</td><td>6,047</td><td>6,026</td><td>12,316</td><td>现金流量表（Q2=1H 6,290−243）</td></tr>
+            <tr><td>每股季度现金股息</td><td>美元/股</td><td>$0.01</td><td>$0.25</td><td>$0.25</td><td>$0.51</td><td>10-Q 权益表 / Q3 PR</td></tr>
+            <tr><td>股东总回报（回购 + 分红，现金口径）</td><td>百万美元</td><td>19,555</td><td>25,779</td><td>28,148</td><td>73,482</td><td>以上两项合计（Q3 约 $28.1B）</td></tr>
+            <tr><td>员工股权激励代扣税款支出</td><td>百万美元</td><td>2,129</td><td>2,402</td><td>1,707</td><td>6,238</td><td>现金流量表（Q2=1H 4,531−2,129）</td></tr>
+            <tr><td>期末剩余回购授权额度</td><td>十亿美元</td><td>$38.5B</td><td>$99.3B</td><td>$227.3B</td><td>$227.3B</td><td>5 月 +$80B、9 月 +$150B</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <strong>本地数据来源文件：</strong><br/>
+      1. FY26 年报及 Q4 基线：<code>英伟达/原始报表/2026-02-25_Form 10-K - 报告期 2026-01-25_ba551d.htm</code>、<code>q4fy26pr.htm</code>、<code>q4fy26cfocommentary.htm</code><br/>
+      2. Q1 FY27：<code>英伟达/原始报表/2026-05-20_Form 10-Q - 报告期 2026-04-26_7898e8.htm</code>、<code>q1fy27pr.htm</code>、<code>q1fy27cfocommentary.htm</code><br/>
+      3. Q2 FY27：<code>英伟达/原始报表/2026-08-26_Form 10-Q - 报告期 2026-07-26_659cf7.htm</code>、<code>q2fy27pr.htm</code>、<code>q2fy27cfocommentary.htm</code><br/>
+      4. Q3 FY27：<code>英伟达/原始报表/2026-11-17_Form 8-K EX-99.1 - q3fy27pr.htm</code>、<code>EX-99.2 - q3fy27cfocommentary.htm</code>、<code>EX-99.3 - supplementalfinancialinfor.htm</code>（Q3 10-Q 尚未发布）
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const NS = "http://www.w3.org/2000/svg";
+    const tooltip = document.getElementById("tooltip");
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(e, title, rows) {
+      tooltip.innerHTML = `<div class="tooltip-title">${title}</div>` +
+        rows.map(r => `<div class="tooltip-row"><span>${r.color ? `<span class="tooltip-dot" style="background:${r.color}"></span>` : ""}${r.label}</span><strong>${r.val}</strong></div>`).join("");
+      tooltip.style.opacity = 1;
+      moveTip(e);
+    }
+
+    function moveTip(e) {
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      if (left + rect.width > window.innerWidth - 10) left = e.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = e.clientY - rect.height - pad;
+      tooltip.style.left = left + "px";
+      tooltip.style.top = top + "px";
+    }
+
+    function hideTip() {
+      tooltip.style.opacity = 0;
+    }
+
+    function attachHover(node, title, rowsFn) {
+      node.style.cursor = "pointer";
+      node.addEventListener("mouseenter", e => showTip(e, title, typeof rowsFn === "function" ? rowsFn() : rowsFn));
+      node.addEventListener("mousemove", moveTip);
+      node.addEventListener("mouseleave", hideTip);
+    }
+
+    const QUARTERS = ["Q1 FY27 (26Q1)", "Q2 FY27 (26Q2)", "Q3 FY27 (26Q3)"];
+    const QUARTERS_SHORT = ["Q1 FY27", "Q2 FY27", "Q3 FY27"];
+
+    // ================= 1. REVENUE CHART ($B) =================
+    const revTotalsB = [81.615, 96.221, 115.844];
+    const revYoY = ["+85.2%", "+105.9%", "+103.2%"];
+    const revQoQ = ["+19.8%", "+17.9%", "+20.4%"];
+
+    const revModes = {
+      platform: {
+        series: [
+          { name: "数据中心 · Hyperscale", color: "#059669", vals: [43.050, 48.710, 60.100], yoy: ["+115%*", "+102%", "+71%"] },
+          { name: "数据中心 · ACIE (AI云/工业/企业)", color: "#10b981", vals: [32.196, 40.313, 47.500], yoy: ["+74%*", "+138%", "+195%"] },
+          { name: "边缘计算 (Edge Computing)", color: "#0284c7", vals: [6.369, 7.198, 8.200], yoy: ["+29%", "+27%", "+42%"] }
+        ],
+        note: "注：Q1 按 Q2 重分类后可比口径；Q3 分项为十亿美元披露口径（总计 $115.8B，精确总额 $115.844B）"
+      },
+      segment: {
+        series: [
+          { name: "计算与网络 (Compute & Networking)", color: "#059669", vals: [74.550, 88.299, 106.000], yoy: ["+88%", "+114%", "+108%"] },
+          { name: "图形 (Graphics)", color: "#6366f1", vals: [7.065, 7.922, 9.800], yoy: ["+58%", "+46%", "+62%"] }
+        ],
+        note: "注：Q1/Q2 源自 10-Q 附注 13 精确百万美元；Q3 源自 CFO 评论十亿美元口径（$106.0B + $9.8B = $115.8B）"
+      },
+      geo: {
+        series: [
+          { name: "美国 (United States)", color: "#0284c7", vals: [63.769, 60.074, 72.899], yoy: ["+148%", "+83%", "+86%"] },
+          { name: "中国台湾 (Taiwan)", color: "#059669", vals: [12.006, 26.985, 30.295], yoy: ["+57%", "+203%", "+120%"] },
+          { name: "中国含香港 (China incl. HK)", color: "#f59e0b", vals: [4.550, 7.880, 11.050], yoy: ["-53%", "+98%", "+272%"] },
+          { name: "其他地区 (Other)", color: "#94a3b8", vals: [1.290, 1.282, 1.600], yoy: ["+21%", "+34%", "+45%"] }
+        ],
+        note: "注：按直接客户总部所在地统计，三季均来自 10-Q / EX-99.3 精确百万美元口径"
+      }
+    };
+
+    function renderRev(mode) {
+      const svg = document.getElementById("rev-svg");
+      const leg = document.getElementById("rev-legend");
+      svg.innerHTML = "";
+      const cfg = revModes[mode];
+      const series = cfg.series;
+
+      leg.innerHTML = series.map(s => `<span class="legend-item"><span class="swatch" style="background:${s.color}"></span>${s.name}</span>`).join("") +
+        `<span class="legend-item" style="margin-left:auto;color:#047857;font-weight:600;">${cfg.note}</span>`;
+
+      const W = 1140, H = 340;
+      const m = { top: 44, right: 56, bottom: 42, left: 66 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+      const maxVal = 130;
+      const yScale = v => m.top + ph - (v / maxVal) * ph;
+
+      [0, 30, 60, 90, 120].forEach(tick => {
+        const y = yScale(tick);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: tick === 0 ? "#cbd5e1" : "#eef2f6", "stroke-width": 1 }));
+        svg.appendChild(el("text", { x: m.left - 10, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11.5 }, "$" + tick + "B"));
+      });
+      svg.appendChild(el("text", { x: m.left - 10, y: m.top - 16, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "十亿美元"));
+
+      const n = QUARTERS.length;
+      const band = pw / n;
+      const barW = 154;
+
+      for (let q = 0; q < n; q++) {
+        const cx = m.left + band * (q + 0.5);
+        const x = cx - barW / 2;
+        let cum = 0;
+        const tot = series.reduce((acc, s) => acc + s.vals[q], 0);
+
+        series.forEach(s => {
+          const v = s.vals[q];
+          const y0 = yScale(cum);
+          const y1 = yScale(cum + v);
+          const h = y0 - y1;
+          const rect = el("rect", { x, y: y1, width: barW, height: Math.max(h, 0), fill: s.color, stroke: "#ffffff", "stroke-width": 1.3, rx: 2 });
+          svg.appendChild(rect);
+
+          if (h > 20) {
+            const pct = ((v / tot) * 100).toFixed(1) + "%";
+            const valStr = (q === 2 && mode !== "geo") ? `$${v.toFixed(1)}B` : `$${v.toFixed(2)}B`;
+            svg.appendChild(el("text", {
+              x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle",
+              fill: "#ffffff", "font-size": 11, "font-weight": 600, "pointer-events": "none"
+            }, `${valStr} (${pct})`));
+          }
+
+          attachHover(rect, `${QUARTERS[q]} · ${s.name}`, () => [
+            { color: s.color, label: "分部收入", val: `$${v.toFixed(q === 2 && mode !== "geo" ? 1 : 3)}B` },
+            { label: "占总营收", val: ((v / tot) * 100).toFixed(1) + "%" },
+            { label: "同比增速", val: s.yoy[q] },
+            { label: "当季总营收 (精确)", val: `$${revTotalsB[q].toFixed(3)}B (YoY ${revYoY[q]} / QoQ ${revQoQ[q]})` }
+          ]);
+
+          cum += v;
+        });
+
+        const topY = yScale(cum);
+        svg.appendChild(el("text", {
+          x: cx, y: topY - 10, "text-anchor": "middle", fill: "#141923", "font-size": 12.5, "font-weight": 700
+        }, `$${revTotalsB[q].toFixed(2)}B (${revYoY[q]})`));
+
+        svg.appendChild(el("text", {
+          x: cx, y: H - 14, "text-anchor": "middle", fill: "#334155", "font-size": 12.5, "font-weight": 600
+        }, QUARTERS[q]));
+      }
+
+      svg.appendChild(el("text", { x: W - m.right, y: m.top - 16, "text-anchor": "end", fill: "#047857", "font-size": 11.5, "font-weight": 600 },
+        "总营收环比：Q1 +19.8% ｜ Q2 +17.9% ｜ Q3 +20.4%"));
+    }
+
+    // ================= 2. R&D CHART ($B) =================
+    const rdData = {
+      rd27: [6.321, 7.054, 7.454],
+      rd26: [3.989, 4.291, 4.705],
+      sbcRd: [1.459, 1.551, null],
+      acqRd: [0.167, 0.170, 0.193],
+      sga27: [1.300, 1.354, 1.702],
+      opex27: [7.621, 8.408, 9.156],
+      ratio: [7.74, 7.33, 6.43],
+      yoy: ["+58.5%", "+64.4%", "+58.4%"]
+    };
+
+    function renderRD(mode) {
+      const svg = document.getElementById("rd-svg");
+      const leg = document.getElementById("rd-legend");
+      const ins = document.getElementById("rd-insight");
+      svg.innerHTML = "";
+
+      const W = 540, H = 315;
+      const m = { top: 38, right: 52, bottom: 38, left: 52 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+
+      if (mode === "yoy") {
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#cbd5e1"></span>FY26 同期研发</span>
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>FY27 研发开支</span>
+          <span class="legend-item"><span class="swatch-line" style="background:#dc2626"></span>研发费用率（右轴 %）</span>
+        `;
+        ins.innerHTML = `<strong>高研发与强杠杆并存：</strong>单季研发费用由 Q1 的 $63.21 亿增至 Q3 的 <strong>$74.54 亿</strong>（累计 $208.29 亿，同比 +60.4%），主要用于 Vera Rubin 研发、云算力及工程师扩编；但因营收翻倍增长，研发费用率反从 <strong>7.74% 降至 6.43%</strong>。`;
+
+        const maxY = 9.0;
+        const yS = v => m.top + ph - (v / maxY) * ph;
+        const yR = r => m.top + ph - (r / 12) * ph;
+
+        [0, 2, 4, 6, 8].forEach(t => {
+          const y = yS(t);
+          svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#cbd5e1" : "#eef2f6" }));
+          svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+        });
+        [0, 3, 6, 9, 12].forEach(r => {
+          const y = yR(r);
+          svg.appendChild(el("text", { x: W - m.right + 8, y: y + 4, "text-anchor": "start", fill: "#dc2626", "font-size": 11 }, r + "%"));
+        });
+        svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+        const band = pw / 3;
+        const bw = 38;
+        let linePts = [];
+
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const py = rdData.rd26[i], cy = rdData.rd27[i];
+
+          const r1 = el("rect", { x: cx - bw - 3, y: yS(py), width: bw, height: yS(0) - yS(py), fill: "#cbd5e1", rx: 3 });
+          const r2 = el("rect", { x: cx + 3, y: yS(cy), width: bw, height: yS(0) - yS(cy), fill: "#059669", rx: 3 });
+          svg.appendChild(r1);
+          svg.appendChild(r2);
+
+          svg.appendChild(el("text", { x: cx - bw / 2 - 3, y: yS(py) - 6, "text-anchor": "middle", fill: "#64748b", "font-size": 10.5, "font-weight": 600 }, py.toFixed(2)));
+          svg.appendChild(el("text", { x: cx + bw / 2 + 3, y: yS(cy) - 6, "text-anchor": "middle", fill: "#047857", "font-size": 11, "font-weight": 700 }, cy.toFixed(2)));
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+
+          const tip = [
+            { color: "#cbd5e1", label: "FY26 同期研发", val: `$${py.toFixed(3)}B` },
+            { color: "#059669", label: "FY27 研发开支", val: `$${cy.toFixed(3)}B (${rdData.yoy[i]})` },
+            { color: "#dc2626", label: "占营收比例", val: `${rdData.ratio[i]}%` }
+          ];
+          attachHover(r1, `${q} · 研发开支对比`, tip);
+          attachHover(r2, `${q} · 研发开支对比`, tip);
+
+          linePts.push([cx, yR(rdData.ratio[i]), rdData.ratio[i]]);
+        });
+
+        const pathD = linePts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+        svg.appendChild(el("path", { d: pathD, fill: "none", stroke: "#dc2626", "stroke-width": 2.3 }));
+        linePts.forEach(([cx, cy, val]) => {
+          svg.appendChild(el("circle", { cx, cy, r: 4.2, fill: "#dc2626", stroke: "#fff", "stroke-width": 1.5 }));
+          svg.appendChild(el("text", { x: cx + 10, y: cy - 8, fill: "#dc2626", "font-size": 11, "font-weight": 700 }, val + "%"));
+        });
+      } else {
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>研发 · 非 SBC 及其他现金研发</span>
+          <span class="legend-item"><span class="swatch" style="background:#34d399"></span>研发 · 股权激励 SBC (Q1/Q2 披露)</span>
+          <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>销售、一般及行政 (SG&amp;A)</span>
+        `;
+        ins.innerHTML = `<strong>费用结构清晰：</strong>研发支出占全部 GAAP 营业费用的 <strong>81%–84%</strong>（9M 研发 $208.29 亿 vs SG&amp;A $43.56 亿）。Q1/Q2 研发中 SBC 占比约 22%–23%（$14.59 亿 → $15.51 亿），且公司自 FY27 起已将 SBC 全面纳入 Non-GAAP 费用口径；Q3 10-Q 发布前研发内部 SBC 暂未单列。`;
+
+        const maxY = 10.5;
+        const yS = v => m.top + ph - (v / maxY) * ph;
+        [0, 2.5, 5.0, 7.5, 10.0].forEach(t => {
+          const y = yS(t);
+          svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#cbd5e1" : "#eef2f6" }));
+          svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t.toFixed(1) + "B"));
+        });
+        svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+        const band = pw / 3;
+        const bw = 68;
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const x = cx - bw / 2;
+          const rdTot = rdData.rd27[i], sga = rdData.sga27[i], sbc = rdData.sbcRd[i];
+          let cum = 0;
+
+          if (sbc !== null) {
+            const cashRd = rdTot - sbc;
+            [
+              { name: "非 SBC 研发支出", v: cashRd, c: "#059669" },
+              { name: "研发 SBC 费用", v: sbc, c: "#34d399" },
+              { name: "SG&A 费用", v: sga, c: "#0284c7" }
+            ].forEach(ly => {
+              const y0 = yS(cum), y1 = yS(cum + ly.v), h = y0 - y1;
+              const r = el("rect", { x, y: y1, width: bw, height: h, fill: ly.c, stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+              svg.appendChild(r);
+              if (h > 17) {
+                svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, ly.v.toFixed(2)));
+              }
+              attachHover(r, `${q} · 营业费用构成`, [
+                { color: "#059669", label: "非 SBC 研发支出", val: `$${cashRd.toFixed(3)}B` },
+                { color: "#34d399", label: "研发 SBC 费用", val: `$${sbc.toFixed(3)}B` },
+                { color: "#0284c7", label: "SG&A 费用", val: `$${sga.toFixed(3)}B` },
+                { label: "GAAP 总营业费用", val: `$${rdData.opex27[i].toFixed(3)}B` }
+              ]);
+              cum += ly.v;
+            });
+          } else {
+            [
+              { name: "研发费用合计 (Q3 SBC 待 10-Q)", v: rdTot, c: "#059669" },
+              { name: "SG&A 费用", v: sga, c: "#0284c7" }
+            ].forEach(ly => {
+              const y0 = yS(cum), y1 = yS(cum + ly.v), h = y0 - y1;
+              const r = el("rect", { x, y: y1, width: bw, height: h, fill: ly.c, stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+              svg.appendChild(r);
+              if (h > 17) {
+                svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, ly.v.toFixed(2)));
+              }
+              attachHover(r, `${q} · 营业费用构成`, [
+                { color: "#059669", label: "GAAP 研发总费用", val: `$${rdTot.toFixed(3)}B` },
+                { label: "其中：并购相关费用", val: `$${rdData.acqRd[i].toFixed(3)}B` },
+                { color: "#0284c7", label: "SG&A 费用", val: `$${sga.toFixed(3)}B` },
+                { label: "GAAP 总营业费用", val: `$${rdData.opex27[i].toFixed(3)}B` }
+              ]);
+              cum += ly.v;
+            });
+          }
+          svg.appendChild(el("text", { x: cx, y: yS(cum) - 8, "text-anchor": "middle", fill: "#141923", "font-size": 11.5, "font-weight": 700 }, "$" + rdData.opex27[i].toFixed(2) + "B"));
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+        });
+      }
+    }
+
+    // ================= 3. D&A CHART ($M) =================
+    const daData = {
+      total27: [997, 1127, 1254],
+      total26: [611, 669, 752],
+      intang: [232, 237, null],
+      ppeOther: [765, 890, null],
+      segCN: [526, 642, null],
+      segGfx: [194, 204, null],
+      segUnalloc: [277, 281, null],
+      yoy: ["+63.2%", "+68.5%", "+66.8%"]
+    };
+
+    function renderDA(mode) {
+      const svg = document.getElementById("da-svg");
+      const leg = document.getElementById("da-legend");
+      const ins = document.getElementById("da-insight");
+      svg.innerHTML = "";
+
+      const W = 540, H = 315;
+      const m = { top: 38, right: 24, bottom: 38, left: 54 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+
+      const maxY = 1500;
+      const yS = v => m.top + ph - (v / maxY) * ph;
+      [0, 300, 600, 900, 1200, 1500].forEach(t => {
+        const y = yS(t);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#cbd5e1" : "#eef2f6" }));
+        svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, t));
+      });
+      svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "百万美元"));
+
+      const band = pw / 3;
+      const bw = 68;
+
+      if (mode === "type") {
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>PP&amp;E 及其他折旧</span>
+          <span class="legend-item"><span class="swatch" style="background:#8b5cf6"></span>无形资产摊销</span>
+          <span class="legend-item"><span class="swatch" style="background:#64748b"></span>Q3 合并总 D&amp;A (待 10-Q 拆分)</span>
+          <span class="legend-item"><span class="swatch-line" style="background:#94a3b8"></span>FY26 同期总 D&amp;A</span>
+        `;
+        ins.innerHTML = `<strong>稳步上行但体量极轻：</strong>伴随测试实验室与工程服务器扩建，合并 D&amp;A 连续三季以 <strong>~65% 同比增速</strong>攀升（$997M → $1,127M → $1,254M），其中 Q1/Q2 约 77%–79% 为 PP&amp;E 折旧；但总 D&amp;A 仅占营收约 <strong>1.1%–1.2%</strong>，盈利包袱远低于自建重资产云巨头。`;
+
+        let pyPts = [];
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const x = cx - bw / 2;
+          const tot = daData.total27[i];
+
+          if (daData.intang[i] !== null) {
+            const ppe = daData.ppeOther[i], intg = daData.intang[i];
+            const layers = [
+              { name: "PP&E 及其他折旧", v: ppe, c: "#0284c7" },
+              { name: "无形资产摊销", v: intg, c: "#8b5cf6" }
+            ];
+            let cum = 0;
+            layers.forEach(ly => {
+              const y0 = yS(cum), y1 = yS(cum + ly.v), h = y0 - y1;
+              const r = el("rect", { x, y: y1, width: bw, height: h, fill: ly.c, stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+              svg.appendChild(r);
+              if (h > 18) {
+                svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-weight": 600, "pointer-events": "none" }, ly.v));
+              }
+              attachHover(r, `${q} · D&A 结构`, [
+                { color: "#0284c7", label: "PP&E 及其他折旧", val: `$${ppe}M` },
+                { color: "#8b5cf6", label: "无形资产摊销", val: `$${intg}M` },
+                { label: "D&A 合计", val: `$${tot}M (YoY ${daData.yoy[i]})` },
+                { label: "FY26 同期 D&A", val: `$${daData.total26[i]}M` }
+              ]);
+              cum += ly.v;
+            });
+          } else {
+            const y0 = yS(0), y1 = yS(tot), h = y0 - y1;
+            const r = el("rect", { x, y: y1, width: bw, height: h, fill: "#64748b", rx: 3 });
+            svg.appendChild(r);
+            svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-weight": 600, "pointer-events": "none" }, "合并披露"));
+            attachHover(r, `${q} · D&A 合计`, [
+              { color: "#64748b", label: "合并 D&A 合计", val: `$${tot}M (YoY ${daData.yoy[i]})` },
+              { label: "FY26 同期 D&A", val: `$${daData.total26[i]}M` },
+              { label: "明细说明", val: "待 Q3 10-Q 发布后披露无形资产摊销拆分" }
+            ]);
+          }
+
+          svg.appendChild(el("text", { x: cx, y: yS(tot) - 8, "text-anchor": "middle", fill: "#141923", "font-size": 12, "font-weight": 700 }, "$" + tot + "M"));
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+          pyPts.push([cx, yS(daData.total26[i]), daData.total26[i]]);
+        });
+
+        const pathD = pyPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+        svg.appendChild(el("path", { d: pathD, fill: "none", stroke: "#94a3b8", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+        pyPts.forEach(([cx, cy, v]) => {
+          svg.appendChild(el("circle", { cx, cy, r: 3.5, fill: "#fff", stroke: "#64748b", "stroke-width": 1.8 }));
+          svg.appendChild(el("text", { x: cx, y: cy + 15, "text-anchor": "middle", fill: "#64748b", "font-size": 10.5 }, v));
+        });
+      } else {
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>计算与网络 (Compute &amp; Networking)</span>
+          <span class="legend-item"><span class="swatch" style="background:#6366f1"></span>图形 (Graphics)</span>
+          <span class="legend-item"><span class="swatch" style="background:#cbd5e1"></span>未分配/并购无形资产摊销</span>
+          <span class="legend-item"><span class="swatch" style="background:#64748b"></span>Q3 合并总计 (待 10-Q)</span>
+        `;
+        ins.innerHTML = `<strong>算力硬件端主导折旧增量：</strong>计算与网络分部 D&amp;A 从 Q1 的 $526M 升至 Q2 的 <strong>$642M</strong>（环比 +22.1%，同比 +67.6%），贡献了公司主要新增设备折旧；图形分部维持在 ~$200M/季的平稳区间。`;
+
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const x = cx - bw / 2;
+          const tot = daData.total27[i];
+
+          if (daData.segCN[i] !== null) {
+            const layers = [
+              { name: "计算与网络分部 D&A", v: daData.segCN[i], c: "#059669" },
+              { name: "图形分部 D&A", v: daData.segGfx[i], c: "#6366f1" },
+              { name: "未分配及并购无形摊销", v: daData.segUnalloc[i], c: "#cbd5e1" }
+            ];
+            let cum = 0;
+            layers.forEach(ly => {
+              const y0 = yS(cum), y1 = yS(cum + ly.v), h = y0 - y1;
+              const r = el("rect", { x, y: y1, width: bw, height: h, fill: ly.c, stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+              svg.appendChild(r);
+              if (h > 17) {
+                svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: ly.c === "#cbd5e1" ? "#334155" : "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, ly.v));
+              }
+              attachHover(r, `${q} · 分部 D&A`, [
+                { color: "#059669", label: "计算与网络分部", val: `$${daData.segCN[i]}M` },
+                { color: "#6366f1", label: "图形分部", val: `$${daData.segGfx[i]}M` },
+                { color: "#cbd5e1", label: "未分配及并购摊销", val: `$${daData.segUnalloc[i]}M` },
+                { label: "D&A 合计", val: `$${tot}M` }
+              ]);
+              cum += ly.v;
+            });
+          } else {
+            const y0 = yS(0), y1 = yS(tot), h = y0 - y1;
+            const r = el("rect", { x, y: y1, width: bw, height: h, fill: "#64748b", rx: 3 });
+            svg.appendChild(r);
+            svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 11, "font-weight": 600, "pointer-events": "none" }, "合并披露"));
+            attachHover(r, `${q} · 分部 D&A`, [
+              { color: "#64748b", label: "合并 D&A 合计", val: `$${tot}M` },
+              { label: "说明", val: "EX-99.3 仅含合并总额，分部明细待 Q3 10-Q" }
+            ]);
+          }
+          svg.appendChild(el("text", { x: cx, y: yS(tot) - 8, "text-anchor": "middle", fill: "#141923", "font-size": 12, "font-weight": 700 }, "$" + tot + "M"));
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+        });
+      }
+    }
+
+    // ================= 4. CAPEX & CASH FLOW CHART ($B) =================
+    const cfData = {
+      capex27: [1.757, 2.677, 4.422],
+      capex26: [1.227, 1.894, 1.637],
+      prin27: [0.033, 0.059, 0.054],
+      ocf27: [50.344, 24.077, 48.253],
+      fcf27: [48.554, 21.341, 43.777],
+      fcf26: [26.135, 13.450, 22.089]
+    };
+
+    const netCashData = [
+      { label: "Q4 FY26末", cashDebt: 49.670, debt: 8.468, net: 41.202, equitySec: 12.886 },
+      { label: "Q1 FY27末", cashDebt: 50.335, debt: 8.470, net: 41.865, equitySec: 30.237 },
+      { label: "Q2 FY27末", cashDebt: 56.586, debt: 33.366, net: 23.220, equitySec: 42.783 },
+      { label: "Q3 FY27末", cashDebt: 53.512, debt: 32.371, net: 21.141, equitySec: 44.219 }
+    ];
+
+    function renderCF(mode) {
+      const svg = document.getElementById("cf-svg");
+      const leg = document.getElementById("cf-legend");
+      svg.innerHTML = "";
+
+      const bars = mode === "yoy"
+        ? [
+            { name: "FY26 同期 CapEx", color: "#cbd5e1", vals: cfData.capex26 },
+            { name: "FY27 资本开支 (CapEx)", color: "#0284c7", vals: cfData.capex27 },
+            { name: "经营现金流净额 (OCF)", color: "#059669", vals: cfData.ocf27 },
+            { name: "自由现金流 (FCF)", color: "#f59e0b", vals: cfData.fcf27 }
+          ]
+        : [
+            { name: "资本开支 (PP&E购置)", color: "#0284c7", vals: cfData.capex27 },
+            { name: "含租赁本金广义 CapEx", color: "#60a5fa", vals: cfData.capex27.map((v, i) => +(v + cfData.prin27[i]).toFixed(3)) },
+            { name: "经营现金流净额 (OCF)", color: "#059669", vals: cfData.ocf27 },
+            { name: "官方自由现金流 (FCF)", color: "#f59e0b", vals: cfData.fcf27 }
+          ];
+
+      leg.innerHTML = bars.map(b => `<span class="legend-item"><span class="swatch" style="background:${b.color}"></span>${b.name}</span>`).join("") +
+        (mode === "yoy" ? `<span class="legend-item"><span class="swatch-line" style="background:#94a3b8"></span>FY26 同期 FCF</span>` : "");
+
+      const W = 690, H = 325;
+      const m = { top: 34, right: 20, bottom: 38, left: 54 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+
+      const maxY = 58;
+      const yS = v => m.top + ph - (v / maxY) * ph;
+      const yZero = yS(0);
+
+      [0, 15, 30, 45, 58].forEach(t => {
+        const y = yS(t);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#64748b" : "#eef2f6", "stroke-width": t === 0 ? 1.3 : 1 }));
+        svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+      });
+      svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+      const band = pw / 3;
+      const bw = 34;
+      const gap = 5;
+      const groupW = bars.length * bw + (bars.length - 1) * gap;
+      let fcf26Pts = [];
+
+      QUARTERS_SHORT.forEach((q, i) => {
+        const cx = m.left + band * (i + 0.5);
+        const xStart = cx - groupW / 2;
+
+        bars.forEach((b, bi) => {
+          const v = b.vals[i];
+          const x = xStart + bi * (bw + gap);
+          const yTop = yS(v);
+          const h = yZero - yTop;
+          const r = el("rect", { x, y: yTop, width: bw, height: Math.max(h, 2), fill: b.color, rx: 3 });
+          svg.appendChild(r);
+
+          svg.appendChild(el("text", {
+            x: x + bw / 2, y: yTop - 5, "text-anchor": "middle",
+            fill: "#334155", "font-size": 10.2, "font-weight": 600
+          }, v >= 10 ? v.toFixed(1) : v.toFixed(2)));
+
+          attachHover(r, `${q} · ${b.name}`, [
+            { color: b.color, label: b.name, val: `$${v.toFixed(3)}B` },
+            { label: "PP&E 及无形资产购置", val: `$${cfData.capex27[i].toFixed(3)}B` },
+            { label: "租赁/分期本金支付", val: `$${cfData.prin27[i].toFixed(3)}B` },
+            { label: "经营现金流净额 (OCF)", val: `$${cfData.ocf27[i].toFixed(3)}B` },
+            { label: "官方自由现金流 (FCF)", val: `$${cfData.fcf27[i].toFixed(3)}B` },
+            { label: "FY26 同期 FCF", val: `$${cfData.fcf26[i].toFixed(3)}B` }
+          ]);
+        });
+
+        fcf26Pts.push([cx + groupW / 2 - bw / 2, yS(cfData.fcf26[i]), cfData.fcf26[i]]);
+        svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+      });
+
+      if (mode === "yoy") {
+        const pathD = fcf26Pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+        svg.appendChild(el("path", { d: pathD, fill: "none", stroke: "#94a3b8", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+        fcf26Pts.forEach(([cx, cy, v]) => {
+          svg.appendChild(el("circle", { cx, cy, r: 3.8, fill: "#fff", stroke: "#64748b", "stroke-width": 1.8 }));
+        });
+      }
+    }
+
+    function renderNetCash() {
+      const svg = document.getElementById("nc-svg");
+      const leg = document.getElementById("nc-legend");
+      svg.innerHTML = "";
+      leg.innerHTML = `
+        <span class="legend-item"><span class="swatch" style="background:#0284c7"></span>现金及可售债务证券</span>
+        <span class="legend-item"><span class="swatch" style="background:#94a3b8"></span>总债务</span>
+        <span class="legend-item"><span class="swatch-line" style="background:#059669"></span>净现金</span>
+      `;
+
+      const W = 430, H = 325;
+      const m = { top: 34, right: 18, bottom: 38, left: 48 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+      const maxY = 66;
+      const yS = v => m.top + ph - (v / maxY) * ph;
+
+      [0, 15, 30, 45, 60].forEach(t => {
+        const y = yS(t);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#64748b" : "#eef2f6" }));
+        svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+      });
+      svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+      const band = pw / netCashData.length;
+      const bw = 24;
+      let netPts = [];
+
+      netCashData.forEach((d, i) => {
+        const cx = m.left + band * (i + 0.5);
+        const rCash = el("rect", { x: cx - bw - 2, y: yS(d.cashDebt), width: bw, height: yS(0) - yS(d.cashDebt), fill: "#0284c7", rx: 3 });
+        const rDebt = el("rect", { x: cx + 2, y: yS(d.debt), width: bw, height: yS(0) - yS(d.debt), fill: "#94a3b8", rx: 3 });
+        svg.appendChild(rCash);
+        svg.appendChild(rDebt);
+
+        svg.appendChild(el("text", { x: cx - bw / 2 - 2, y: yS(d.cashDebt) - 5, "text-anchor": "middle", fill: "#0369a1", "font-size": 10, "font-weight": 600 }, d.cashDebt.toFixed(1)));
+        svg.appendChild(el("text", { x: cx + bw / 2 + 2, y: yS(d.debt) - 5, "text-anchor": "middle", fill: "#475569", "font-size": 10, "font-weight": 600 }, d.debt.toFixed(1)));
+        svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 11, "font-weight": 600 }, d.label));
+
+        const tip = [
+          { color: "#0284c7", label: "现金及可售债务证券", val: `$${d.cashDebt.toFixed(3)}B` },
+          { color: "#94a3b8", label: "账面总债务", val: `$${d.debt.toFixed(3)}B` },
+          { color: "#059669", label: "净现金", val: `+$${d.net.toFixed(3)}B` },
+          { label: "另：可售股票证券", val: `$${d.equitySec.toFixed(3)}B` }
+        ];
+        attachHover(rCash, `${d.label} · 流动性与债务`, tip);
+        attachHover(rDebt, `${d.label} · 流动性与债务`, tip);
+
+        netPts.push([cx, yS(d.net), d.net]);
+      });
+
+      const lineD = netPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+      svg.appendChild(el("path", { d: lineD, fill: "none", stroke: "#059669", "stroke-width": 2.4 }));
+      netPts.forEach(([cx, cy, v]) => {
+        svg.appendChild(el("circle", { cx, cy, r: 4.2, fill: "#059669", stroke: "#fff", "stroke-width": 1.6 }));
+        svg.appendChild(el("text", { x: cx, y: cy - 8, "text-anchor": "middle", fill: "#047857", "font-size": 10.5, "font-weight": 700 }, "+" + v.toFixed(1)));
+      });
+    }
+
+    // ================= 5. DIVIDENDS & BUYBACKS CHART ($B) =================
+    const retData = {
+      buybackCF: [19.312, 19.732, 22.122],
+      buybackPY: [14.095, 9.720, 12.456],
+      divCF: [0.243, 6.047, 6.026],
+      divPY: [0.244, 0.244, 0.243],
+      taxWithhold: [2.129, 2.402, 1.707],
+      fcf: [48.554, 21.341, 43.777],
+      sharesM: ["108.3M 股", "94.4M 股", "Q3 10-Q 待披露"],
+      dps: ["$0.01", "$0.25", "$0.25"]
+    };
+
+    const authData = [
+      { label: "Q4 FY26末", rem: 58.5, note: "季息 $0.01/股" },
+      { label: "Q1 FY27末", rem: 38.5, note: "5/18 追加 $80B" },
+      { label: "Q2 FY27末", rem: 99.3, note: "季息 $0.25/股" },
+      { label: "Q3 FY27末", rem: 227.3, note: "9 月追加 $150B" }
+    ];
+
+    function renderReturn(mode) {
+      const svg = document.getElementById("ret-svg");
+      const leg = document.getElementById("ret-legend");
+      const titleEl = document.getElementById("ret-left-title");
+      svg.innerHTML = "";
+
+      const W = 670, H = 320;
+      const m = { top: 34, right: 20, bottom: 38, left: 54 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+
+      if (mode === "cash") {
+        titleEl.textContent = "单季股票回购 + 现金分红 vs 自由现金流（亿美元）";
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>股票回购现金支出</span>
+          <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>现金分红支出</span>
+          <span class="legend-item"><span class="swatch" style="background:#e2e8f0"></span>官方自由现金流 (FCF 对照)</span>
+          <span class="legend-item"><span class="swatch-line" style="background:#64748b"></span>FY26 同期回报总额</span>
+        `;
+
+        const maxY = 55;
+        const yS = v => m.top + ph - (v / maxY) * ph;
+        [0, 15, 30, 45, 55].forEach(t => {
+          const y = yS(t);
+          svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#64748b" : "#eef2f6" }));
+          svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+        });
+        svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+        const band = pw / 3;
+        const bw = 54;
+        let pyPts = [];
+
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const xRet = cx - bw - 4;
+          const xFcf = cx + 4;
+
+          const bb = retData.buybackCF[i], dv = retData.divCF[i], tot = bb + dv;
+          const fcf = retData.fcf[i];
+          const pyTot = retData.buybackPY[i] + retData.divPY[i];
+
+          // Stacked return bar
+          const rBB = el("rect", { x: xRet, y: yS(bb), width: bw, height: yS(0) - yS(bb), fill: "#059669", rx: 2 });
+          const rDV = el("rect", { x: xRet, y: yS(tot), width: bw, height: yS(bb) - yS(tot), fill: "#f59e0b", stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+          svg.appendChild(rBB);
+          svg.appendChild(rDV);
+
+          svg.appendChild(el("text", { x: xRet + bw / 2, y: (yS(0) + yS(bb)) / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, bb.toFixed(1)));
+          if (yS(bb) - yS(tot) > 16) {
+            svg.appendChild(el("text", { x: xRet + bw / 2, y: (yS(bb) + yS(tot)) / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, dv.toFixed(1)));
+          }
+          svg.appendChild(el("text", { x: xRet + bw / 2, y: yS(tot) - 6, "text-anchor": "middle", fill: "#141923", "font-size": 11, "font-weight": 700 }, "$" + tot.toFixed(2) + "B"));
+
+          // FCF reference bar
+          const rFCF = el("rect", { x: xFcf, y: yS(fcf), width: bw, height: yS(0) - yS(fcf), fill: "#e2e8f0", rx: 3 });
+          svg.appendChild(rFCF);
+          svg.appendChild(el("text", { x: xFcf + bw / 2, y: yS(fcf) - 6, "text-anchor": "middle", fill: "#475569", "font-size": 11, "font-weight": 600 }, "FCF " + fcf.toFixed(1)));
+
+          const payoutPct = ((tot / fcf) * 100).toFixed(1) + "%";
+          const tip = [
+            { color: "#059669", label: "股票回购现金支出", val: `$${bb.toFixed(3)}B (${retData.sharesM[i]})` },
+            { color: "#f59e0b", label: `现金分红 (${retData.dps[i]}/股)`, val: `$${dv.toFixed(3)}B` },
+            { label: "股东回报合计", val: `$${tot.toFixed(3)}B (FY26同期 $${pyTot.toFixed(2)}B)` },
+            { label: "当季自由现金流 (FCF)", val: `$${fcf.toFixed(3)}B (回馈率 ${payoutPct})` }
+          ];
+          attachHover(rBB, `${q} · 股东回报明细`, tip);
+          attachHover(rDV, `${q} · 股东回报明细`, tip);
+          attachHover(rFCF, `${q} · 自由现金流对照`, tip);
+
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+          pyPts.push([xRet + bw / 2, yS(pyTot), pyTot]);
+        });
+
+        const pathD = pyPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
+        svg.appendChild(el("path", { d: pathD, fill: "none", stroke: "#64748b", "stroke-width": 2, "stroke-dasharray": "5 4" }));
+        pyPts.forEach(([cx, cy, v]) => {
+          svg.appendChild(el("circle", { cx, cy, r: 3.6, fill: "#fff", stroke: "#64748b", "stroke-width": 1.8 }));
+        });
+      } else {
+        titleEl.textContent = "广义资本配置对比：公开市场回购 + 分红 + 员工股权代扣税（亿美元）";
+        leg.innerHTML = `
+          <span class="legend-item"><span class="swatch" style="background:#059669"></span>股票回购支出</span>
+          <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>现金分红支出</span>
+          <span class="legend-item"><span class="swatch" style="background:#8b5cf6"></span>员工股权激励代扣税款 (净份额结算)</span>
+        `;
+
+        const maxY = 36;
+        const yS = v => m.top + ph - (v / maxY) * ph;
+        [0, 10, 20, 30, 36].forEach(t => {
+          const y = yS(t);
+          svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#64748b" : "#eef2f6" }));
+          svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+        });
+        svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+        const band = pw / 3;
+        const bw = 82;
+        QUARTERS_SHORT.forEach((q, i) => {
+          const cx = m.left + band * (i + 0.5);
+          const x = cx - bw / 2;
+          const layers = [
+            { name: "股票回购支出", v: retData.buybackCF[i], c: "#059669" },
+            { name: "现金分红支出", v: retData.divCF[i], c: "#f59e0b" },
+            { name: "员工股权代扣税", v: retData.taxWithhold[i], c: "#8b5cf6" }
+          ];
+          let cum = 0;
+          const allTot = retData.buybackCF[i] + retData.divCF[i] + retData.taxWithhold[i];
+          layers.forEach(ly => {
+            const y0 = yS(cum), y1 = yS(cum + ly.v), h = y0 - y1;
+            const r = el("rect", { x, y: y1, width: bw, height: h, fill: ly.c, stroke: "#fff", "stroke-width": 1.2, rx: 2 });
+            svg.appendChild(r);
+            if (h > 16) {
+              svg.appendChild(el("text", { x: cx, y: y1 + h / 2 + 4, "text-anchor": "middle", fill: "#fff", "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, ly.v.toFixed(2)));
+            }
+            attachHover(r, `${q} · 广义股份回流`, [
+              { color: "#059669", label: "股票回购现金支出", val: `$${retData.buybackCF[i].toFixed(3)}B` },
+              { color: "#f59e0b", label: "现金分红支出", val: `$${retData.divCF[i].toFixed(3)}B` },
+              { color: "#8b5cf6", label: "员工股权代扣税", val: `$${retData.taxWithhold[i].toFixed(3)}B` },
+              { label: "合计现金流出", val: `$${allTot.toFixed(3)}B` }
+            ]);
+            cum += ly.v;
+          });
+          svg.appendChild(el("text", { x: cx, y: yS(cum) - 7, "text-anchor": "middle", fill: "#141923", "font-size": 11.5, "font-weight": 700 }, "$" + allTot.toFixed(2) + "B"));
+          svg.appendChild(el("text", { x: cx, y: H - 12, "text-anchor": "middle", fill: "#334155", "font-size": 12, "font-weight": 600 }, q));
+        });
+      }
+    }
+
+    function renderAuth() {
+      const svg = document.getElementById("auth-svg");
+      const leg = document.getElementById("auth-legend");
+      svg.innerHTML = "";
+      leg.innerHTML = `
+        <span class="legend-item"><span class="swatch" style="background:#10b981"></span>期末剩余回购授权余额 ($B)</span>
+      `;
+
+      const W = 440, H = 320;
+      const m = { top: 34, right: 18, bottom: 48, left: 48 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+      const maxY = 260;
+      const yS = v => m.top + ph - (v / maxY) * ph;
+
+      [0, 60, 120, 180, 240].forEach(t => {
+        const y = yS(t);
+        svg.appendChild(el("line", { x1: m.left, y1: y, x2: W - m.right, y2: y, stroke: t === 0 ? "#64748b" : "#eef2f6" }));
+        svg.appendChild(el("text", { x: m.left - 8, y: y + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 }, "$" + t + "B"));
+      });
+      svg.appendChild(el("text", { x: m.left - 8, y: m.top - 12, "text-anchor": "end", fill: "#64748b", "font-size": 10.5 }, "十亿美元"));
+
+      const band = pw / authData.length;
+      const bw = 48;
+      authData.forEach((d, i) => {
+        const cx = m.left + band * (i + 0.5);
+        const x = cx - bw / 2;
+        const y1 = yS(d.rem);
+        const r = el("rect", { x, y: y1, width: bw, height: yS(0) - y1, fill: "#10b981", rx: 4, opacity: 0.9 });
+        svg.appendChild(r);
+
+        svg.appendChild(el("text", { x: cx, y: y1 - 7, "text-anchor": "middle", fill: "#047857", "font-size": 11.5, "font-weight": 700 }, "$" + d.rem.toFixed(1) + "B"));
+        svg.appendChild(el("text", { x: cx, y: H - 24, "text-anchor": "middle", fill: "#334155", "font-size": 11, "font-weight": 600 }, d.label));
+        svg.appendChild(el("text", { x: cx, y: H - 9, "text-anchor": "middle", fill: "#64748b", "font-size": 10 }, d.note));
+
+        attachHover(r, `${d.label} · 回购授权与股息动态`, [
+          { color: "#10b981", label: "剩余回购授权余额", val: `$${d.rem.toFixed(1)}B` },
+          { label: "重大事项", val: d.note }
+        ]);
+      });
+    }
+
+    // Tabs wiring
+    document.querySelectorAll(".tabs").forEach(group => {
+      group.addEventListener("click", e => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        group.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const chart = group.dataset.chart;
+        const mode = btn.dataset.mode;
+        if (chart === "rev") renderRev(mode);
+        if (chart === "rd") renderRD(mode);
+        if (chart === "da") renderDA(mode);
+        if (chart === "cf") renderCF(mode);
+        if (chart === "ret") renderReturn(mode);
+      });
+    });
+
+    // Initial render
+    renderRev("platform");
+    renderRD("yoy");
+    renderDA("type");
+    renderCF("yoy");
+    renderNetCash();
+    renderReturn("cash");
+    renderAuth();
+  </script>
+</body>
+</html>

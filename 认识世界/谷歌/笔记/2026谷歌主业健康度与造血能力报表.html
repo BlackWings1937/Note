@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alphabet (Google) 2026 主业健康度与造血能力深度报表</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --card-alt: #f8fafc;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-soft: rgba(29, 78, 216, 0.09);
+      --c-search: #2563eb;
+      --c-yt: #ef4444;
+      --c-net: #94a3b8;
+      --c-spd: #8b5cf6;
+      --c-cloud: #0ea5e9;
+      --c-cloud-deep: #0284c7;
+      --c-green: #10b981;
+      --c-green-deep: #059669;
+      --c-amber: #f59e0b;
+      --c-red: #dc2626;
+      --c-indigo: #4f46e5;
+      --c-teal: #14b8a6;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+      --row-hover: #f1f5f9;
+      --col-2026: rgba(37, 99, 235, 0.04);
+      --badge-green-bg: rgba(16, 185, 129, 0.12);
+      --badge-green-fg: #047857;
+      --badge-amber-bg: rgba(245, 158, 11, 0.14);
+      --badge-amber-fg: #b45309;
+      --badge-red-bg: rgba(220, 38, 38, 0.11);
+      --badge-red-fg: #b91c1c;
+      --badge-blue-bg: rgba(37, 99, 235, 0.11);
+      --badge-blue-fg: #1d4ed8;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #161f33;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --c-search: #3b82f6;
+      --c-yt: #f87171;
+      --c-net: #64748b;
+      --c-spd: #a78bfa;
+      --c-cloud: #38bdf8;
+      --c-cloud-deep: #0ea5e9;
+      --c-green: #34d399;
+      --c-green-deep: #10b981;
+      --c-amber: #fbbf24;
+      --c-red: #f87171;
+      --c-indigo: #818cf8;
+      --c-teal: #2dd4bf;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.55);
+      --row-hover: #1e293b;
+      --col-2026: rgba(56, 189, 248, 0.06);
+      --badge-green-bg: rgba(52, 211, 153, 0.14);
+      --badge-green-fg: #34d399;
+      --badge-amber-bg: rgba(251, 191, 36, 0.16);
+      --badge-amber-fg: #fbbf24;
+      --badge-red-bg: rgba(248, 113, 113, 0.16);
+      --badge-red-fg: #f87171;
+      --badge-blue-bg: rgba(96, 165, 250, 0.16);
+      --badge-blue-fg: #60a5fa;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .header h1 {
+      margin: 4px 0 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .header-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .theme-btn {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .theme-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Executive Verdict Banner */
+    .verdict {
+      background: linear-gradient(135deg, var(--primary-soft), var(--card));
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+    }
+    .verdict-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .verdict-grid strong { color: var(--fg); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .kpi-val-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .kpi-val {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .kpi-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-green { background: var(--badge-green-bg); color: var(--badge-green-fg); }
+    .b-amber { background: var(--badge-amber-bg); color: var(--badge-amber-fg); }
+    .b-red   { background: var(--badge-red-bg); color: var(--badge-red-fg); }
+    .b-blue  { background: var(--badge-blue-bg); color: var(--badge-blue-fg); }
+
+    /* Cards & Sections */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .sec-desc {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Toggle Button Group */
+    .btn-group {
+      display: inline-flex;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn:hover { color: var(--fg); }
+    .seg-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .leg-line {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Two-column Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .col-7, .col-5 { grid-column: span 12; }
+    }
+
+    .subcard {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+    .subcard-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .subcard-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .insight-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    @media (max-width: 840px) { .insight-strip { grid-template-columns: 1fr; } }
+    .insight-strip strong { color: var(--fg); }
+
+    /* Chart Container */
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    svg { display: block; user-select: none; }
+    svg text { font-family: inherit; }
+
+    /* Health Scorecard */
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .score-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--card-alt);
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+    .light {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .light-g { background: var(--c-green); box-shadow: 0 0 0 4px var(--badge-green-bg); }
+    .light-y { background: var(--c-amber); box-shadow: 0 0 0 4px var(--badge-amber-bg); }
+    .light-r { background: var(--c-red);   box-shadow: 0 0 0 4px var(--badge-red-bg); }
+    .score-title { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+    .score-body { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* Financial Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 860px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      z-index: 2;
+      padding-left: 14px;
+      border-right: 1px solid var(--border);
+    }
+    thead th {
+      background: var(--card-alt);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    thead th:first-child { background: var(--card-alt); }
+    tbody tr:hover td { background: var(--row-hover); }
+    tbody tr:hover td:first-child { background: var(--row-hover); }
+    tr.row-group td {
+      background: var(--card-alt) !important;
+      font-weight: 700;
+      color: var(--fg);
+      font-size: 12px;
+      padding-top: 10px;
+    }
+    tr.row-total td {
+      font-weight: 700;
+      background: var(--col-2026);
+      border-top: 1.5px solid var(--border-strong);
+      border-bottom: 1.5px solid var(--border-strong);
+    }
+    tr.row-sub td:first-child { padding-left: 26px; color: var(--muted); }
+    .col-hl { background: var(--col-2026); }
+    .pos { color: var(--badge-green-fg); font-weight: 600; }
+    .neg { color: var(--badge-red-fg); font-weight: 600; }
+    .neu { color: var(--muted); }
+
+    /* Cost Bar Mini Visual */
+    .bar-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0;
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: var(--shadow-lg);
+      max-width: 280px;
+      transition: opacity 0.1s ease;
+    }
+    .tt-head { font-weight: 700; margin-bottom: 4px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .tt-row { display: flex; justify-content: space-between; gap: 14px; }
+
+    footer {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="eyebrow">
+          <span>ALPHABET INC. (GOOGL)</span>
+          <span>•</span>
+          <span>核心主业健康度 &amp; 造血能力年度观测报表</span>
+          <span class="badge b-blue">2025 Q1 – 2026 Q3 全口径</span>
+        </div>
+        <h1>2026 谷歌主业健康度、盈利质量与造血能力深度报表</h1>
+        <div class="header-sub">数据严格提取自本地 SEC 原始申报文件：FY2025 Form 10-K 与 2026 Q1 / Q2 / Q3 Form 10-Q（截至 2026-09-30）</div>
+      </div>
+      <div class="header-right">
+        <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">切换深色模式</button>
+        <div>基准报告期：2026 前三季度（2026 Q4 尚未披露）</div>
+        <div>报表生成日期：2026-11-30 · 图表单位：$B / 明细表单位：$M</div>
+      </div>
+    </header>
+
+    <!-- Executive Verdict -->
+    <section class="verdict">
+      <div class="verdict-title">
+        <span>核心诊断结论</span>
+        <span class="badge b-green">主业极健康 · 双引擎加速</span>
+        <span class="badge b-amber">底层造血强悍 (+35.5%) · 表观 FCF 被 CapEx 与备货压负</span>
+      </div>
+      <div class="verdict-grid">
+        <div>
+          <strong>1. 穿透投资噪音看真实主业：</strong>2026 前三季度 GAAP 净利润看似暴涨 +105.9%（$201.2B），但其中 <strong>$127.3B</strong> 为 SpaceX IPO 前后及未上市股权公允价值重估损益。剔除投资扰动后，<strong>核心营业利润达 $121.0B（+30.0% YoY，OPM 33.9%）</strong>，盈利质量极高。
+        </div>
+        <div>
+          <strong>2. 搜索稳健 + 云业务质变爆发：</strong>Google Services 9M 营收 $280.5B（+13.6%），OPM 逆势升至 <strong>42.5%</strong>，搜索 Paid Clicks 保持 +8%~13% 且 CPC 维持 +3%~5%。<strong>Google Cloud 成为现象级第二引擎</strong>：Q3 营收翻倍（+102.6% 至 $30.7B），OPM 飙升至 <strong>36.2%</strong>，正式启动多吉瓦级 <strong>TPU 整机系统销售</strong>，积压订单暴增至 <strong>$560.8B</strong>。
+        </div>
+        <div>
+          <strong>3. 造血引擎未失速，但进入“重资产抽血期”：</strong>9M <strong>营运资本前底层现金流高达 $157.7B（+35.5% YoY，Q3 单季近 $60B）</strong>！表观 OCF 仅 +13.2%（$127.1B），系 TPU 存货备货（-$11.0B）、应收扩张（-$10.8B）、其它资产（-$17.8B）及 7 月实付欧盟 $5.2B 罚款所致；叠加 $132.0B CapEx 导致 9M FCF 为 <strong>-$4.8B</strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">2026 9M 总营收</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-search)">$357.3B</span>
+          <span class="badge b-green">+23.6% YoY</span>
+        </div>
+        <div class="kpi-note">Q1 +21.8% → Q2 +24.2% → Q3 +24.7%（$127.6B 创单季新高）</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">2026 9M 核心营业利润</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-indigo)">$121.0B</span>
+          <span class="badge b-green">+30.0% YoY</span>
+        </div>
+        <div class="kpi-note">OPM 33.9%（同比 +1.7pct）；GAAP 净利 $201.2B 含 $127.3B 股权重估</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Google Cloud 爆发力</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-cloud-deep)">$75.5B</span>
+          <span class="badge b-green">+84.0% YoY</span>
+        </div>
+        <div class="kpi-note">Q3 单季 $30.7B（+102.6%），OPM 36.2%；Backlog $560.8B</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">底层造血（营运资本前 OCF）</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-green-deep)">$157.7B</span>
+          <span class="badge b-green">+35.5% YoY</span>
+        </div>
+        <div class="kpi-note">占营收 44.1%；Q3 单季 $59.7B，真实现金引擎强于利润增速</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">表观经营现金流 (OCF)</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-teal)">$127.1B</span>
+          <span class="badge b-amber">+13.2% YoY</span>
+        </div>
+        <div class="kpi-note">营运资本抽血 -$30.5B（含 TPU 存货 -$11.0B 与 $5.2B 欧盟罚款实付）</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">自由现金流 (FCF) &amp; 总资产</div>
+        <div class="kpi-val-row">
+          <span class="kpi-val tabular" style="color:var(--c-red)">-$4.8B</span>
+          <span class="badge b-red">CapEx $132.0B</span>
+        </div>
+        <div class="kpi-note">Q2/Q3 连续转负；总资产 9M 暴增 68.5% 首次突破 <strong>$1.003 万亿</strong></div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: Revenue Engine & Core Business Health -->
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>一、主业增长引擎拆解：搜索稳健筑底，云与 TPU 接棒引爆</h2>
+          <p class="sec-desc">2025 Q1 – 2026 Q3 细分营收结构、同比增速演进与商业化底层指标</p>
+        </div>
+        <div class="btn-group" id="rev-mode-group">
+          <button class="seg-btn active" onclick="setRevMode('stack', this)">季度营收构成 ($B)</button>
+          <button class="seg-btn" onclick="setRevMode('yoy', this)">2026 各季同比增速 (%)</button>
+          <button class="seg-btn" onclick="setRevMode('share', this)">收入结构占比 (%)</button>
+        </div>
+      </div>
+      <div id="rev-legend" class="legend"></div>
+      <div id="chart-revenue" class="chart-wrap"></div>
+
+      <!-- Companion Charts: Search Monetization + Cloud Backlog -->
+      <div class="grid-2">
+        <div class="subcard">
+          <div class="subcard-title">搜索变现量价体检：Paid Clicks vs Cost-per-Click (YoY %)</div>
+          <div class="subcard-sub">打破“AI 聊天机器人吞噬搜索”担忧：2026 点击量维持高增 (+8%~13%)，单价同步正增长 (+3%~5%)</div>
+          <div id="chart-search-metrics" class="chart-wrap"></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-title">Google Cloud 积压订单 (Revenue Backlog / RPO) 爆发曲线 ($B)</div>
+          <div class="subcard-sub">18 个月暴涨 6.1 倍至 $567.7B（云占 $560.8B），官方披露超 55% 将在未来 24 个月内确认</div>
+          <div id="chart-backlog" class="chart-wrap"></div>
+        </div>
+      </div>
+
+      <div class="insight-strip">
+        <div><strong>Google Search &amp; YouTube（现金牛韧性）：</strong>9M 搜索营收 $187.0B（+15.8%），YouTube 广告 $32.1B（+10.9%），订阅/平台/硬件（YouTube 会员 + Google One + Pixel）$39.6B（+14.9%）。需留意 Q3 搜索同比从 Q1 的 +19.1% 缓步收敛至 +12.0%、YouTube 降至 +9.2%，高基数与宏观波动值得持续追踪。</div>
+        <div><strong>Google Cloud + TPU 硬件新范式：</strong>2026 Q1 起谷歌正式签署多吉瓦级 TPU 硬件外部销售长单，Q3 起大规模交付并入云营收，推动 Cloud 同比增速由 +63.4% → +81.8% → <strong>+102.6%</strong>，单季占比升至全集团 <strong>24.1%</strong>（25Q1 仅 13.6%）。</div>
+        <div><strong>区域结构向美国高价值市场集中：</strong>2026 Q3 美国区收入占比由 48% 跳升至 <strong>53%</strong>（$67.7B，同比 +38.8%），核心源于北美头部 AI 实验室与企业级 Cloud / TPU 订单高度集中；EMEA（26%）、APAC（16%）保持温和双位数增长。</div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Profitability, Margin & Noise Filtering -->
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>二、盈利质量与成本费用体检：穿透 $127B 投资浮盈，直击分部利润率</h2>
+          <p class="sec-desc">分部营业利润与利润率演变（左） vs GAAP 净利润与核心营业利润失真对照（右）</p>
+        </div>
+        <div class="btn-group" id="profit-mode-group">
+          <button class="seg-btn active" onclick="setSegMode('oi', this)">分部营业利润 ($B)</button>
+          <button class="seg-btn" onclick="setSegMode('margin', this)">分部利润率曲线 (%)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <div class="subcard-title">分部盈利格局：Services 稳超 40%，Cloud 利润率飙升至 36.2%</div>
+          <div class="subcard-sub">9M26 Services 赚 $119.3B (+20.2%)，Cloud 赚 $26.5B (+208.6%)，Alphabet 共享 AI 研发投入增至 -$18.8B</div>
+          <div id="chart-segment-oi" class="chart-wrap"></div>
+        </div>
+        <div class="subcard">
+          <div class="subcard-title">穿透非经营噪音：核心营业利润 vs GAAP 净利润 vs 股权投资损益 ($B)</div>
+          <div class="subcard-sub">SpaceX IPO 重估与私募独角兽估值令 Q2 净利虚高至 $112.2B、Q3 反向回撤至 $26.5B，而核心 OI 极为稳健</div>
+          <div id="chart-noise" class="chart-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Cost & Expense Structure Mini Dashboard -->
+      <div class="grid-3">
+        <div class="subcard">
+          <div class="subcard-title">营收成本与 TAC 效率（9M 2026）</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px; display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>总成本率 (Cost of Rev / Rev)</span><strong class="tabular" style="color:var(--fg)">38.8% (vs 40.4%)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:38.8%; background:var(--c-search)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>TAC 占广告营收比（核心流量成本）</span><strong class="tabular" style="color:var(--c-green-deep)">19.8% (vs 20.4%)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:19.8%; background:var(--c-green)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>其它成本（TPU 存货/折旧/内容）</span><strong class="tabular" style="color:var(--fg)">$90.9B (+23.7% YoY)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:65.5%; background:var(--c-amber)"></div></div>
+            </div>
+            <div style="margin-top:2px;">Q3 因 TPU 硬件出货放量与折旧攀升，其它成本同比 +32.3% 至 $35.1B，但整体毛利率仍稳居 <strong>59.7%</strong>（9M 毛利率 61.2%，同比 +1.6pct）。</div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div class="subcard-title">三费结构与 AI 研发强度（9M 2026）</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px; display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>研发费用 R&amp;D ($55.9B, +31.5%)</span><strong class="tabular" style="color:var(--c-indigo)">占营收 15.6% (+0.9pct)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:52%; background:var(--c-indigo)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>销售营销 S&amp;M ($24.8B, +21.2%)</span><strong class="tabular" style="color:var(--fg)">占营收 6.9% (-0.1pct)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:23%; background:var(--c-cloud)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between;"><span>一般行政 G&amp;A ($16.9B, +4.6%)</span><strong class="tabular" style="color:var(--c-green-deep)">占营收 4.7% (-0.9pct)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:16%; background:var(--c-green)"></div></div>
+            </div>
+            <div style="margin-top:2px;">R&amp;D 暴增 +$13.4B 主因 AI 人才薪酬 (+$8.8B) 与算力折旧 (+$1.9B)；G&amp;A 含 26Q2 PriceRunner 诉讼计提 $1.5B（25Q3 含欧盟罚款计提 $3.5B）。</div>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <div class="subcard-title">组织人效与人均创收（Headcount）</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline;">
+              <span>26Q3 末员工总数</span>
+              <strong class="tabular" style="font-size:18px; color:var(--fg)">204,757 人</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>较 25Q3 末（190,167 人）</span>
+              <span class="badge b-blue">+7.7% YoY (+14,590人)</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>26Q3 单季年化人均创收</span>
+              <strong class="tabular" style="color:var(--c-green-deep)">$2.49M / 人 (+15.8% YoY)</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+              <span>26Q3 单季年化人均营业利润</span>
+              <strong class="tabular" style="color:var(--c-indigo)">$793K / 人 (+20.7% YoY)</strong>
+            </div>
+            <div style="margin-top:4px; border-top:1px dashed var(--border); padding-top:6px;">员工扩容包含 Q1 收购 <strong>Wiz / Intersect</strong> 并表及 Cloud 扩张，但<strong>营收增速 (+24.7%) 远超人数增速 (+7.7%)</strong>，组织经营杠杆显著释放。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Cash Generation Engine (造血能力) -->
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>三、造血能力全链路解构：为何利润涨 30%、底层现金流涨 35.5%，表观 OCF 仅涨 13.2%？</h2>
+          <p class="sec-desc">从 GAAP 净利润穿透至营运资本前底层现金流、表观 OCF 与自由现金流 FCF</p>
+        </div>
+        <div class="btn-group" id="cf-mode-group">
+          <button class="seg-btn active" onclick="setCfMode('abs', this)">季度造血绝对额 ($B)</button>
+          <button class="seg-btn" onclick="setCfMode('ratio', this)">造血利润率 &amp; 转化率 (%)</button>
+        </div>
+      </div>
+
+      <!-- Waterfall Bridge (9M 2026) -->
+      <div class="subcard">
+        <div class="subcard-title">2026 前三季度造血转化瀑布图（9M 2026: GAAP 净利润 → 底层现金流 → OCF → FCF）</div>
+        <div class="subcard-sub">清晰剥离 $126.8B 投资重估非现金噪音，还原 $157.7B 真实底层造血能力，并定位 -$30.5B 营运资本抽血来源</div>
+        <div id="chart-waterfall" class="chart-wrap"></div>
+      </div>
+
+      <!-- 7-Quarter Cash Generation Trend -->
+      <div class="subcard">
+        <div class="subcard-title">2025 Q1 – 2026 Q3 季度造血能力趋势：Core EBITDA · 营运资本前 OCF · 表观 OCF · CapEx · FCF</div>
+        <div id="cf-legend" class="legend" style="margin-bottom:8px;"></div>
+        <div id="chart-cash-trend" class="chart-wrap"></div>
+      </div>
+
+      <div class="insight-strip">
+        <div><strong>真相一：底层现金造血能力处于历史巅峰。</strong>剔除投资重估与营运资本短期扰动后，9M 营运资本前 OCF 达 <strong>$157.7B（+35.5% YoY）</strong>，26Q3 单季高达 <strong>$59.7B（年化近 $2,400 亿）</strong>；Core EBITDA（OI+PP&amp;E 折旧）9M 达 <strong>$143.0B（40.0% 利润率）</strong>，Adj. EBITDA（+SBC）达 <strong>$166.3B（46.6%）</strong>。</div>
+        <div><strong>真相二：三大因素吞噬了 $30.5B 经营现金流。</strong>① TPU 整机销售备货致存货激增（<strong>-$10.96B</strong>）；② Cloud 与硬件放量推高应收账款（<strong>-$10.82B</strong>）及其它经营资产（<strong>-$17.76B</strong>）；③ 2026 年 7 月一次性实付欧盟 2018 Android 反垄断罚款及利息 <strong>$5.2B</strong>（还原后 Q3 OCF 约 $47.5B）。</div>
+        <div><strong>真相三：造血 vs 扩产剪刀差引发融资范式切换。</strong>9M CapEx 飙升 +107.5% 至 $132.0B（占营收 36.9%），令 9M FCF 为 <strong>-$4.8B</strong>。公司果断将回购归零（25 年 9M 回购 $39.8B），改以发债（净 +$76.3B）与增发普通股/可转优先股（+$61.9B）托底现金储备至 $265.1B。</div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Health Scorecard & Risk Radar -->
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>四、主业健康度与造血体检矩阵（红黄绿灯观测清单）</h2>
+          <p class="sec-desc">面向未来 4 个季度（2026 Q4 – 2027 Q3）的持续跟踪要点</p>
+        </div>
+      </div>
+      <div class="score-grid">
+        <div class="score-item">
+          <span class="light light-g"></span>
+          <div>
+            <div class="score-title">Google Cloud 量利齐升 + 超强订单可见度</div>
+            <div class="score-body">Q3 营收 +102.6% 至 $30.7B、OPM 达 36.2%，RPO 积压订单飙升至 $560.8B（其中 &gt;55% 即超 $308B 将在未来 24 个月转化为营收），成为全集团增长与利润增量第一极。</div>
+          </div>
+        </div>
+        <div class="score-item">
+          <span class="light light-g"></span>
+          <div>
+            <div class="score-title">核心广告基本盘抗 AI 冲击能力极强</div>
+            <div class="score-body">Google Services 9M 营业利润率由 40.2% 逆势升至 42.5%；搜索 Paid Clicks 维持 +8%~13%、CPC 维持 +3%~5%，TAC 占广告比由 20.4% 降至 19.8%，商业化壁垒稳固。</div>
+          </div>
+        </div>
+        <div class="score-item">
+          <span class="light light-g"></span>
+          <div>
+            <div class="score-title">底层现金造血（Pre-WC OCF）加速至 +35.5%</div>
+            <div class="score-body">9M 营运资本前 OCF 达 $157.7B，Q3 单季达 $59.7B，证明主业赚取真金白银的底层效率不仅未恶化，反而因云业务规模效应而进一步增强。</div>
+          </div>
+        </div>
+        <div class="score-item">
+          <span class="light light-y"></span>
+          <div>
+            <div class="score-title">搜索与 YouTube 增速逐季温和收敛</div>
+            <div class="score-body">Search 同比增速 Q1 +19.1% → Q2 +16.8% → Q3 +12.0%，YouTube Q2 +12.9% → Q3 +9.2%，订阅硬件 Q1 +19.3% → Q3 +11.0%。需密切跟踪 Q4 旺季广告需求是否企稳。</div>
+          </div>
+        </div>
+        <div class="score-item">
+          <span class="light light-y"></span>
+          <div>
+            <div class="score-title">TPU 硬件外销与表外供应链承诺的重资产化风险</div>
+            <div class="score-body">存货 9 个月暴增 4.5 倍至 $13.3B；财报披露 TPU 销售合约包含多年度预设价格回购条款与第三方数据中心信用背书（credit backstops）；表外采购承诺飙升至 <strong>$924.4B</strong>（长约 $802.1B）。</div>
+          </div>
+        </div>
+        <div class="score-item">
+          <span class="light light-r"></span>
+          <div>
+            <div class="score-title">CapEx 洪峰、折旧跃升与股权稀释压力</div>
+            <div class="score-body">9M FCF 为 -$4.8B，在建工程（CIP）高达 $145.3B 将在 2026 Q4–2027 陆续转固推高折旧（9M 折旧已 +45.4% 至 $22.0B）；暂停回购并增发 $61.9B 股/可转优先股（ATM 仍有 $27.6B 额度），长期债务升至 $125.1B。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Interactive Granular Financial Tables -->
+    <section class="section">
+      <div class="sec-head">
+        <div>
+          <h2>五、完整细分财务报表（支持 4 大视角切换）</h2>
+          <p class="sec-desc">金额单位除特别标注外均为百万美元 ($M)；蓝色底纹列为 2026 年实际披露期；25Q4 由 FY2025 10-K 减去 25 9M 精确倒推</p>
+        </div>
+        <div class="btn-group" id="table-tab-group">
+          <button class="seg-btn active" onclick="setTableTab('rev', this)">1. 营收细分与变现</button>
+          <button class="seg-btn" onclick="setTableTab('pnl', this)">2. 利润表与分部盈利</button>
+          <button class="seg-btn" onclick="setTableTab('cf', this)">3. 造血与现金流拆解</button>
+          <button class="seg-btn" onclick="setTableTab('bs', this)">4. 资产负债表体检</button>
+        </div>
+      </div>
+      <div class="table-wrap" id="table-container"></div>
+    </section>
+
+    <footer>
+      数据来源：Alphabet Inc. FY2025 Form 10-K（2026-02-05）、2026 Q1 Form 10-Q（2026-04-30）、2026 Q2 Form 10-Q（2026-07-23）、2026 Q3 Form 10-Q（2026-10-29）及 2025 Q1–Q3 Form 10-Q。本报表仅用于财务基本面研究与观测。
+    </footer>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="tooltip"></div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED FINANCIAL DATASET ($ Millions unless noted)
+    // =========================================================================
+    const Q = ['25Q1', '25Q2', '25Q3', '25Q4', '26Q1', '26Q2', '26Q3'];
+
+    const D = {
+      // Disaggregated Revenue ($M)
+      search: [50702, 54190, 56567, 63073, 60399, 63271, 63350],
+      yt:     [8927,  9796,  10261, 11383, 9883,  11055, 11207],
+      net:    [7256,  7354,  7354,  7828,  6971,  7303,  7455],
+      spd:    [10379, 11203, 12870, 13578, 12384, 12911, 14290],
+      cloud:  [12260, 13624, 15157, 17664, 20028, 24768, 30709],
+      bets:   [450,   373,   344,   370,   411,   382,   372],
+      hedge:  [260,   -112,  -207,  -67,   -180,  106,   194],
+      rev:    [90234, 96428, 102346,113829,109896,119796,127577],
+
+      // Geo Revenue ($M)
+      us:     [43964, 46063, 48758, 55444, 53975, 60846, 67681],
+      emea:   [25923, 28262, 29911, 33056, 31468, 32501, 32695],
+      apac:   [14854, 16480, 17819, 18527, 18288, 19317, 19906],
+      oam:    [5233,  5735,  6065,  6869,  6345,  7026,  7101],
+
+      // Monetization & Backlog
+      paidClicks: [2, 4, 7, 6, 13, 13, 8],   // 25Q4 uses FY25 disclosed +6% (annotated)
+      cpc:        [7, 8, 7, 7, 5,  3,  4],
+      backlogAll: [92.4, 108.2, 157.7, 242.8, 467.6, 519.5, 567.7], // $B
+      backlogCld: [null, null,  null,  null,  462.3, 513.9, 560.8], // $B
+
+      // P&L & Costs ($M)
+      cor:    [36361, 39039, 41369, 45767, 41271, 45943, 51419],
+      tac:    [13748, 14705, 14876, 16597, 15228, 16179, 16366],
+      rd:     [13556, 13808, 15151, 18572, 17032, 18219, 20640],
+      sm:     [6172,  7101,  7205,  8215,  7606,  8403,  8804],
+      ga:     [3539,  5209,  7393,  5341,  4291,  6461,  6138],
+      oi:     [30606, 31271, 31228, 35934, 39696, 40770, 40576],
+      oie:    [11183, 2662,  12759, 3183,  37716, 97983, -8221],
+      eqGain: [9758,  1286,  10734, 2302,  36915, 99031, -8664],
+      tax:    [7249,  5737,  9008,  4662,  14834, 26560, 5887],
+      ni:     [34540, 28196, 34979, 34455, 62578, 112193,26468],
+
+      // Segment Operating Income ($M)
+      svcOI:  [32682, 33063, 33527, 40132, 40589, 39544, 39157],
+      cldOI:  [2177,  2826,  3594,  5313,  6598,  8814,  11121],
+      betOI:  [-1226, -1246, -1426, -3617, -2100, -1799, -2047],
+      corpOI: [-3027, -3372, -4467, -5894, -5391, -5789, -7655],
+
+      // Headcount
+      hc:     [185719, 187103, 190167, 190820, 194668, 198933, 204757],
+
+      // Cash Flow & Cash Generation ($M)
+      depr:   [4487,  4998,  5611,  6040,  6482,  7104,  8369],
+      amort:  [122,   124,   129,   null,  178,   367,   375],
+      sbc:    [5516,  5998,  6368,  7071,  6751,  7957,  8630],
+      defTax: [-1152, -444,  8726,  1218,  6920,  20618, 5539],
+      cfSec:  [-9960, -1451, -10855,-2354, -36804,-98999,9048],
+      cfOth:  [481,   560,   -198,  1265,  1265,  1896,  1664],
+      preWC:  [33912, 37857, 44631, 47695, 47192, 50769, 59718],
+      wc:     [2238,  -10110,3783,  4707,  -1402, -11700,-17428],
+      ocf:    [36150, 27747, 48414, 52402, 45790, 39069, 42290],
+      capex:  [17197, 22446, 23953, 27851, 35674, 44924, 51355],
+      acq:    [340,   13,    1072,  167,   33621, 76,    406],
+      buyback:[15068, 13238, 11504, 5899,  0,     0,     0],
+      div:    [2434,  2543,  2536,  2536,  2542,  2689,  2936],
+      finNet: [-20201,-5832, -18383,7028,  25077, 61243, 29437]
+    };
+
+    // Derived series
+    D.ads     = Q.map((_, i) => D.search[i] + D.yt[i] + D.net[i]);
+    D.svcRev  = Q.map((_, i) => D.ads[i] + D.spd[i]);
+    D.othCor  = Q.map((_, i) => D.cor[i] - D.tac[i]);
+    D.gp      = Q.map((_, i) => D.rev[i] - D.cor[i]);
+    D.opex    = Q.map((_, i) => D.rd[i] + D.sm[i] + D.ga[i]);
+    D.ebitda  = Q.map((_, i) => D.oi[i] + D.depr[i]);
+    D.adjEbitda = Q.map((_, i) => D.oi[i] + D.depr[i] + D.sbc[i]);
+    D.fcf     = Q.map((_, i) => D.ocf[i] - D.capex[i]);
+
+    // 9M Exact Reported Totals ($M)
+    const M9 = {
+      rev: [289007, 357269], search: [161459, 187020], yt: [28984, 32145], net: [21964, 21729],
+      ads: [212407, 240894], spd: [34452, 39585], svcRev: [246859, 280479], cloud: [41041, 75505],
+      bets: [1167, 1165], hedge: [-60, 120],
+      us: [138785, 182502], emea: [84096, 96664], apac: [49153, 57511], oam: [17033, 20472],
+      cor: [116768, 138633], tac: [43329, 47773], othCor: [73439, 90860], gp: [172239, 218636],
+      rd: [42515, 55891], sm: [20478, 24813], ga: [16141, 16890], opex: [79134, 97594],
+      oi: [93105, 121042], oie: [26604, 127478], eqGain: [21778, 127282], tax: [21994, 47281], ni: [97715, 201239],
+      svcOI: [99272, 119290], cldOI: [8597, 26533], betOI: [-3898, -5946], corpOI: [-10866, -18835],
+      depr: [15096, 21955], amort: [375, 920], sbc: [17882, 23338], defTax: [7130, 33077],
+      cfSec: [-22266, -126755], cfOth: [843, 4825], preWC: [116400, 157679], wc: [-4089, -30530],
+      ocf: [112311, 127149], capex: [63596, 131953], fcf: [48715, -4804], acq: [1425, 34103],
+      buyback: [39810, 0], div: [7513, 8167], finNet: [-44416, 115757],
+      ebitda: [108201, 142997], adjEbitda: [126083, 166335],
+      // Working capital components 9M 25 vs 9M 26
+      wc_ar: [-3582, -10821], wc_inv: [-1154, -10959], wc_tax: [-3292, 4602],
+      wc_othA: [-2906, -17757], wc_ap: [-771, 1925], wc_accr: [6299, -860], wc_defR: [1317, 3340]
+    };
+
+    // Balance Sheet Snapshots ($M)
+    const BS_PERIODS = ['2024年末', '2025年末', '2026 Q1末', '2026 Q2末', '2026 Q3末'];
+    const BS = [
+      { label: '现金及现金等价物', vals: [23466, 30708, 38063, 55911, 56334] },
+      { label: '有价证券 (含 26Q3 $75.2B SpaceX 限售股)', vals: [72191, 96135, 88777, 186563, 208764] },
+      { label: '现金及有价证券合计', vals: [95657, 126843, 126840, 242474, 265098], bold: true },
+      { label: '应收账款净额', vals: [52340, 62886, 62999, 69175, 72784] },
+      { label: '存货 (含 TPU 整机与硬件组件)', vals: [null, 2439, null, 9991, 13308], note: '24年末与26Q1计入其它流动资产' },
+      { label: '其它流动资产', vals: [15714, 13870, 23914, 21884, 23475] },
+      { label: '流动资产合计', vals: [163711, 206038, 213753, 343524, 374665], bold: true },
+      { label: '非有价证券 (私募独角兽等股权投资)', vals: [37982, 68687, 106946, 131461, 135230] },
+      { label: '物业及设备净额 PP&E (含 Q3 末 $145.3B 在建工程)', vals: [171036, 246597, 281020, 321212, 372827], bold: true },
+      { label: '商誉及无形资产净额 (含 Q1 收购 Wiz/Intersect)', vals: [31885, 34663, 67218, 66933, 66934] },
+      { label: '其它非流动资产 (含租赁使用权等)', vals: [45642, 39296, 34982, 58853, 53656] },
+      { label: '资产总计 (Total Assets)', vals: [450256, 595281, 703919, 921983, 1003312], total: true },
+      { label: '流动负债合计', vals: [89122, 102745, 111188, 126111, 134501] },
+      { label: '其中：递延收入 (Deferred Revenue)', vals: [5036, 6578, 7162, 7154, 9429], sub: true },
+      { label: '长期债务 (Long-term Debt)', vals: [10883, 46547, 77501, 98165, 125102], bold: true },
+      { label: '非流动递延所得税负债 (主因股权投资浮盈)', vals: [null, 919, null, 22819, 27833] },
+      { label: '负债总计 (Total Liabilities)', vals: [125172, 180016, 225173, 281503, 325763], bold: true },
+      { label: '股东权益合计 (含 $18.0B 强制可转优先股)', vals: [325084, 415265, 478746, 640480, 677549], total: true },
+      { label: '净现金 (现金及有价证券 - 长期债务)', vals: [84774, 80296, 49339, 144309, 139996], bold: true },
+      { label: '资产负债率 (总负债 / 总资产)', vals: [27.8, 30.2, 32.0, 30.5, 32.5], pct: true }
+    ];
+
+    // =========================================================================
+    // 2. THEME & TOOLTIP UTILITIES
+    // =========================================================================
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-toggle').textContent = dark ? '切换浅色模式' : '切换深色模式';
+      renderAll();
+    }
+
+    const tip = document.getElementById('tooltip');
+    function showTip(evt, html) {
+      tip.innerHTML = html;
+      tip.style.opacity = '1';
+      const pad = 14;
+      const w = tip.offsetWidth || 220;
+      const h = tip.offsetHeight || 110;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      if (x + w > window.innerWidth - 10) x = evt.clientX - w - pad;
+      if (y + h > window.innerHeight - 10) y = evt.clientY - h - pad;
+      tip.style.left = Math.max(8, x) + 'px';
+      tip.style.top = Math.max(8, y) + 'px';
+    }
+    function hideTip() { tip.style.opacity = '0'; }
+
+    const fmtM = v => v === null || v === undefined ? '—' : (v < 0 ? `(${Math.abs(Math.round(v)).toLocaleString()})` : Math.round(v).toLocaleString());
+    const fmtB = v => `$${(v / 1000).toFixed(2)}B`;
+    const fmtPct = (v, sign = false) => v === null || v === undefined ? '—' : `${sign && v > 0 ? '+' : ''}${v.toFixed(1)}%`;
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // 3. CHART 1: REVENUE STRUCTURE / YOY / SHARE
+    // =========================================================================
+    let revMode = 'stack';
+    function setRevMode(mode, btn) {
+      revMode = mode;
+      document.querySelectorAll('#rev-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderRevenueChart();
+    }
+
+    function renderRevenueChart() {
+      const segs = [
+        { key: 'search', name: 'Google Search & other', color: 'var(--c-search)' },
+        { key: 'cloud',  name: 'Google Cloud (含TPU)',  color: 'var(--c-cloud)' },
+        { key: 'spd',    name: '订阅/平台/设备',         color: 'var(--c-spd)' },
+        { key: 'yt',     name: 'YouTube 广告',          color: 'var(--c-yt)' },
+        { key: 'net',    name: 'Google Network',        color: 'var(--c-net)' }
+      ];
+
+      document.getElementById('rev-legend').innerHTML = segs.map(s =>
+        `<span class="leg-item"><span class="leg-dot" style="background:${s.color}"></span>${s.name}</span>`
+      ).join('') + (revMode === 'stack' ? `<span class="leg-item"><span class="leg-line" style="background:var(--c-amber)"></span>总营收同比增速 (2026)</span>` : '');
+
+      const W = 940, H = 310;
+      const m = { t: 28, r: 54, b: 36, l: 54 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+
+      if (revMode === 'stack' || revMode === 'share') {
+        const isShare = revMode === 'share';
+        const maxY = isShare ? 100 : 140;
+        const y = v => m.t + ((maxY - v) / maxY) * ch;
+        const step = cw / Q.length;
+        const bw = Math.min(54, step * 0.56);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:640px; height:auto;">`;
+        const ticks = isShare ? [0, 25, 50, 75, 100] : [0, 35, 70, 105, 140];
+        ticks.forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+          svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" font-size="11.5" fill="var(--muted)">${isShare ? v+'%' : '$'+v+'B'}</text>`;
+        });
+
+        // 2026 divider
+        const sx = m.l + 4 * step;
+        svg += `<line x1="${sx}" y1="${m.t}" x2="${sx}" y2="${H - m.b}" stroke="var(--border-strong)" stroke-dasharray="4,4"/>`;
+        svg += `<text x="${sx + 8}" y="${m.t + 12}" font-size="11.5" font-weight="700" fill="var(--primary)">2026 双引擎提速 →</text>`;
+
+        Q.forEach((q, i) => {
+          const cx = m.l + (i + 0.5) * step;
+          const x0 = cx - bw / 2;
+          const sumCore = segs.reduce((a, s) => a + D[s.key][i], 0);
+          let acc = 0;
+
+          const tipLines = segs.map(s => {
+            const val = D[s.key][i];
+            const pct = (val / D.rev[i] * 100).toFixed(1);
+            const yoy = i >= 4 ? ` (${fmtPct((val / D[s.key][i-4] - 1)*100, true)})` : '';
+            return `<div class='tt-row'><span>${s.name}</span><b>$${(val/1000).toFixed(2)}B (${pct}%)${yoy}</b></div>`;
+          }).join('');
+          const tipHtml = `<div class='tt-head'>${q} 总营收 $${(D.rev[i]/1000).toFixed(2)}B</div>${tipLines}`;
+
+          segs.forEach(s => {
+            const val = isShare ? (D[s.key][i] / sumCore * 100) : (D[s.key][i] / 1000);
+            const yTop = y(acc + val);
+            const yBot = y(acc);
+            const h = Math.max(0, yBot - yTop);
+            svg += `<rect x="${x0}" y="${yTop}" width="${bw}" height="${h}" fill="${s.color}" opacity="${i>=4?0.95:0.78}"
+              style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()" />`;
+            // Label Cloud share inside bar if tall enough
+            if (s.key === 'cloud' && h >= 18) {
+              const lbl = isShare ? `${(D.cloud[i]/D.rev[i]*100).toFixed(1)}%` : `$${(D.cloud[i]/1000).toFixed(1)}B`;
+              svg += `<text x="${cx}" y="${yTop + h/2 + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff" pointer-events="none">${lbl}</text>`;
+            }
+            acc += val;
+          });
+
+          const topLbl = isShare ? `Cloud ${(D.cloud[i]/D.rev[i]*100).toFixed(1)}%` : `$${(D.rev[i]/1000).toFixed(1)}B`;
+          svg += `<text x="${cx}" y="${y(acc) - 7}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">${topLbl}</text>`;
+          if (!isShare && i >= 4) {
+            const yoy = (D.rev[i] / D.rev[i-4] - 1) * 100;
+            svg += `<text x="${cx}" y="${y(acc) - 20}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--c-green-deep)">+${yoy.toFixed(1)}%</text>`;
+          }
+          svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+        });
+
+        svg += `</svg>`;
+        document.getElementById('chart-revenue').innerHTML = svg;
+      } else {
+        // YoY Grouped Bar Chart for 26Q1, 26Q2, 26Q3
+        const qs = [4, 5, 6];
+        const minY = -10, maxY = 115;
+        const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+        const gStep = cw / qs.length;
+        const barW = Math.min(34, (gStep * 0.72) / segs.length);
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:640px; height:auto;">`;
+        [0, 25, 50, 75, 100].forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.5:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+          svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" font-size="11.5" fill="var(--muted)">${v}%</text>`;
+        });
+
+        qs.forEach((qi, gIdx) => {
+          const gx = m.l + (gIdx + 0.5) * gStep;
+          const totalW = segs.length * (barW + 4) - 4;
+          const startX = gx - totalW / 2;
+
+          segs.forEach((s, sIdx) => {
+            const val = (D[s.key][qi] / D[s.key][qi - 4] - 1) * 100;
+            const bx = startX + sIdx * (barW + 4);
+            const y0 = y(0), yv = y(val);
+            const top = Math.min(y0, yv), h = Math.max(2, Math.abs(y0 - yv));
+            const tipHtml = `<div class='tt-head'>${Q[qi]} · ${s.name}</div>` +
+              `<div class='tt-row'><span>当季营收</span><b>$${(D[s.key][qi]/1000).toFixed(2)}B</b></div>` +
+              `<div class='tt-row'><span>去年同期</span><b>$${(D[s.key][qi-4]/1000).toFixed(2)}B</b></div>` +
+              `<div class='tt-row'><span>同比增速</span><b>${fmtPct(val, true)}</b></div>`;
+
+            svg += `<rect x="${bx}" y="${top}" width="${barW}" height="${h}" rx="3" fill="${s.color}" opacity="0.92"
+              style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+            svg += `<text x="${bx + barW/2}" y="${val >= 0 ? top - 5 : top + h + 12}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${s.key==='cloud'?'var(--c-cloud-deep)':'var(--fg)'}">${val>0?'+':''}${val.toFixed(1)}%</text>`;
+          });
+          svg += `<text x="${gx}" y="${H - 10}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">${Q[qi]} 同比增速 (总营收 +${((D.rev[qi]/D.rev[qi-4]-1)*100).toFixed(1)}%)</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById('chart-revenue').innerHTML = svg;
+      }
+    }
+
+    // =========================================================================
+    // 4. CHART 2A & 2B: SEARCH MONETIZATION & CLOUD BACKLOG
+    // =========================================================================
+    function renderSearchMetrics() {
+      const W = 500, H = 205;
+      const m = { t: 24, r: 16, b: 30, l: 38 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const maxY = 16;
+      const y = v => m.t + ((maxY - v) / maxY) * ch;
+      const step = cw / Q.length;
+      const bw = 15;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:340px; height:auto;">`;
+      [0, 4, 8, 12, 16].forEach(v => {
+        const py = y(v);
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+        svg += `<text x="${m.l - 6}" y="${py + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">+${v}%</text>`;
+      });
+
+      const sx = m.l + 4 * step;
+      svg += `<line x1="${sx}" y1="${m.t}" x2="${sx}" y2="${H - m.b}" stroke="var(--border-strong)" stroke-dasharray="3,3"/>`;
+
+      Q.forEach((q, i) => {
+        const cx = m.l + (i + 0.5) * step;
+        const pc = D.paidClicks[i], cpc = D.cpc[i];
+        const qLbl = i === 3 ? '25FY*' : q;
+        const tipHtml = `<div class='tt-head'>${qLbl} Google Search 商业化</div>` +
+          `<div class='tt-row'><span>付费点击量 Paid Clicks</span><b>+${pc}% YoY</b></div>` +
+          `<div class='tt-row'><span>单次点击价格 CPC</span><b>+${cpc}% YoY</b></div>` +
+          (i === 3 ? `<div style='font-size:11px;color:var(--muted);margin-top:4px'>*25Q4未单列，以10-K披露的2025全年口径示出</div>` : '');
+
+        // Paid clicks bar
+        const y1 = y(pc), h1 = y(0) - y1;
+        svg += `<rect x="${cx - bw - 1.5}" y="${y1}" width="${bw}" height="${h1}" rx="3" fill="var(--c-search)" opacity="${i===3?0.55:0.92}"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+        svg += `<text x="${cx - bw/2 - 1.5}" y="${y1 - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-search)">+${pc}%</text>`;
+
+        // CPC bar
+        const y2 = y(cpc), h2 = y(0) - y2;
+        svg += `<rect x="${cx + 1.5}" y="${y2}" width="${bw}" height="${h2}" rx="3" fill="var(--c-green)" opacity="${i===3?0.55:0.9}"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+        svg += `<text x="${cx + bw/2 + 1.5}" y="${y2 - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-green-deep)">+${cpc}%</text>`;
+
+        svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${qLbl}</text>`;
+      });
+
+      svg += `</svg>
+      <div class="legend" style="margin-top:6px; font-size:11.5px;">
+        <span class="leg-item"><span class="leg-dot" style="background:var(--c-search)"></span>付费点击量 Paid Clicks YoY</span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--c-green)"></span>单次点击价格 CPC YoY</span>
+      </div>`;
+      document.getElementById('chart-search-metrics').innerHTML = svg;
+    }
+
+    function renderBacklogChart() {
+      const W = 500, H = 205;
+      const m = { t: 26, r: 18, b: 30, l: 44 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const maxY = 640;
+      const y = v => m.t + ((maxY - v) / maxY) * ch;
+      const step = cw / Q.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:340px; height:auto;">`;
+      [0, 150, 300, 450, 600].forEach(v => {
+        const py = y(v);
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+        svg += `<text x="${m.l - 6}" y="${py + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">$${v}B</text>`;
+      });
+
+      const pts = Q.map((q, i) => ({ x: m.l + (i + 0.5) * step, y: y(D.backlogAll[i]), v: D.backlogAll[i], c: D.backlogCld[i], q, i }));
+      const areaD = `M${pts[0].x},${y(0)} ` + pts.map(p => `L${p.x},${p.y}`).join(' ') + ` L${pts[pts.length-1].x},${y(0)} Z`;
+      const lineD = pts.map((p, idx) => `${idx===0?'M':'L'}${p.x},${p.y}`).join(' ');
+
+      svg += `<path d="${areaD}" fill="var(--c-cloud)" opacity="0.16"/>`;
+      svg += `<path d="${lineD}" fill="none" stroke="var(--c-cloud-deep)" stroke-width="2.6"/>`;
+
+      pts.forEach(p => {
+        const tipHtml = `<div class='tt-head'>${p.q} 末履约积压订单 (RPO)</div>` +
+          `<div class='tt-row'><span>集团总 Backlog</span><b>$${p.v.toFixed(1)}B</b></div>` +
+          (p.c ? `<div class='tt-row'><span>其中 Google Cloud</span><b>$${p.c.toFixed(1)}B (${(p.c/p.v*100).toFixed(1)}%)</b></div>` : `<div style='font-size:11px;color:var(--muted)'>绝大部分归属 Google Cloud</div>`) +
+          `<div class='tt-row'><span>24个月内预计确认</span><b>${p.i===6?'超 55% (~$312B+)': (p.i>=3?'超 50%':'约 55%')}</b></div>`;
+
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--card)" stroke="var(--c-cloud-deep)" stroke-width="2.5"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+        svg += `<text x="${p.x}" y="${p.y - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${p.i>=4?'var(--c-cloud-deep)':'var(--fg)'}">$${p.v.toFixed(0)}B</text>`;
+        svg += `<text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${p.i>=4?700:500}" fill="${p.i>=4?'var(--fg)':'var(--muted)'}">${p.q}</text>`;
+      });
+
+      svg += `</svg>
+      <div class="legend" style="margin-top:6px; font-size:11.5px;">
+        <span class="leg-item"><span class="leg-line" style="background:var(--c-cloud-deep)"></span>总 Revenue Backlog (26Q3: $567.7B，云占 $560.8B，同比 +260%)</span>
+      </div>`;
+      document.getElementById('chart-backlog').innerHTML = svg;
+    }
+
+    // =========================================================================
+    // 5. CHART 3 & 4: SEGMENT OPERATING INCOME & NOISE FILTER
+    // =========================================================================
+    let segMode = 'oi';
+    function setSegMode(mode, btn) {
+      segMode = mode;
+      document.querySelectorAll('#profit-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSegmentChart();
+    }
+
+    function renderSegmentChart() {
+      const W = 520, H = 250;
+      const m = { t: 24, r: 16, b: 30, l: 44 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const step = cw / Q.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:360px; height:auto;">`;
+
+      if (segMode === 'oi') {
+        const minY = -12, maxY = 56;
+        const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+        [-10, 0, 15, 30, 45].forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.4:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+          svg += `<text x="${m.l - 6}" y="${py + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">$${v}B</text>`;
+        });
+
+        const bw = 28;
+        Q.forEach((q, i) => {
+          const cx = m.l + (i + 0.5) * step;
+          const svc = D.svcOI[i]/1000, cld = D.cldOI[i]/1000, drag = (D.betOI[i] + D.corpOI[i])/1000, tot = D.oi[i]/1000;
+          const tipHtml = `<div class='tt-head'>${q} 分部营业利润 (合计 $${tot.toFixed(2)}B)</div>` +
+            `<div class='tt-row'><span>Google Services</span><b>$${svc.toFixed(2)}B (${(D.svcOI[i]/D.svcRev[i]*100).toFixed(1)}%)</b></div>` +
+            `<div class='tt-row'><span>Google Cloud</span><b>$${cld.toFixed(2)}B (${(D.cldOI[i]/D.cloud[i]*100).toFixed(1)}%)</b></div>` +
+            `<div class='tt-row'><span>Other Bets</span><b>$${(D.betOI[i]/1000).toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>Alphabet 共享AI研发</span><b>$${(D.corpOI[i]/1000).toFixed(2)}B</b></div>`;
+
+          // Positive stack: Services + Cloud
+          svg += `<rect x="${cx-bw/2}" y="${y(svc)}" width="${bw}" height="${y(0)-y(svc)}" fill="var(--c-search)" opacity="${i>=4?0.92:0.75}"
+            style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+          svg += `<rect x="${cx-bw/2}" y="${y(svc+cld)}" width="${bw}" height="${y(svc)-y(svc+cld)}" rx="2" fill="var(--c-cloud)" opacity="0.96"
+            style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+          // Negative drag bar
+          svg += `<rect x="${cx-bw/2}" y="${y(0)}" width="${bw}" height="${y(drag)-y(0)}" rx="2" fill="var(--c-red)" opacity="0.72"
+            style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+
+          if (i >= 4) {
+            svg += `<text x="${cx}" y="${y(svc+cld)-5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-cloud-deep)">+${cld.toFixed(1)}B</text>`;
+          }
+          svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+        });
+
+        svg += `</svg><div class="legend" style="margin-top:6px; font-size:11.5px;">
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-search)"></span>Google Services</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-cloud)"></span>Google Cloud</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-red);opacity:0.75"></span>Other Bets + AI 共享研发拖累</span>
+        </div>`;
+      } else {
+        const minY = 10, maxY = 50;
+        const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+        [15, 25, 35, 45].forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${m.l - 6}" y="${py + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v}%</text>`;
+        });
+
+        const series = [
+          { name: 'Google Services OPM', color: 'var(--c-search)', vals: Q.map((_, i) => D.svcOI[i]/D.svcRev[i]*100) },
+          { name: 'Google Cloud OPM',    color: 'var(--c-cloud-deep)', vals: Q.map((_, i) => D.cldOI[i]/D.cloud[i]*100) },
+          { name: '集团综合 OPM',         color: 'var(--c-indigo)', vals: Q.map((_, i) => D.oi[i]/D.rev[i]*100) }
+        ];
+
+        series.forEach(s => {
+          const d = s.vals.map((v, i) => `${i===0?'M':'L'}${m.l+(i+0.5)*step},${y(v)}`).join(' ');
+          svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4"/>`;
+          s.vals.forEach((v, i) => {
+            const cx = m.l + (i + 0.5) * step, cy = y(v);
+            const tipHtml = `<div class='tt-head'>${Q[i]} 营业利润率</div>` +
+              series.map(sr => `<div class='tt-row'><span>${sr.name}</span><b>${sr.vals[i].toFixed(1)}%</b></div>`).join('');
+            svg += `<circle cx="${cx}" cy="${cy}" r="3.8" fill="var(--card)" stroke="${s.color}" stroke-width="2.2"
+              style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+            if (i === 0 || i === 4 || i === 6) {
+              const dy = s.name.includes('Services') ? -8 : (s.name.includes('Cloud') && i===6 ? -8 : 14);
+              svg += `<text x="${cx}" y="${cy + dy}" text-anchor="middle" font-size="10" font-weight="700" fill="${s.color}">${v.toFixed(1)}%</text>`;
+            }
+          });
+        });
+        Q.forEach((q, i) => {
+          svg += `<text x="${m.l+(i+0.5)*step}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+        });
+
+        svg += `</svg><div class="legend" style="margin-top:6px; font-size:11.5px;">` +
+          series.map(s => `<span class="leg-item"><span class="leg-line" style="background:${s.color}"></span>${s.name}</span>`).join('') + `</div>`;
+      }
+      document.getElementById('chart-segment-oi').innerHTML = svg;
+    }
+
+    function renderNoiseChart() {
+      const W = 520, H = 250;
+      const m = { t: 24, r: 16, b: 30, l: 44 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const minY = -20, maxY = 125;
+      const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+      const step = cw / Q.length;
+      const bw = 15;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:360px; height:auto;">`;
+      [-20, 0, 30, 60, 90, 120].forEach(v => {
+        const py = y(v);
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.4:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+        svg += `<text x="${m.l - 6}" y="${py + 3.5}" text-anchor="end" font-size="10.5" fill="var(--muted)">$${v}B</text>`;
+      });
+
+      const oiPts = [];
+      Q.forEach((q, i) => {
+        const cx = m.l + (i + 0.5) * step;
+        const ni = D.ni[i]/1000, eq = D.eqGain[i]/1000, oi = D.oi[i]/1000;
+        oiPts.push({ x: cx, y: y(oi), oi });
+
+        const tipHtml = `<div class='tt-head'>${q} 利润失真穿透</div>` +
+          `<div class='tt-row'><span>核心营业利润 (OI)</span><b>$${oi.toFixed(2)}B</b></div>` +
+          `<div class='tt-row'><span>股权证券重估损益</span><b>${eq>=0?'+':''}$${eq.toFixed(2)}B</b></div>` +
+          `<div class='tt-row'><span>GAAP 净利润</span><b>$${ni.toFixed(2)}B</b></div>`;
+
+        // GAAP NI bar
+        svg += `<rect x="${cx - bw - 1.5}" y="${y(ni)}" width="${bw}" height="${y(0)-y(ni)}" rx="3" fill="var(--c-amber)" opacity="0.72"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+
+        // Equity Gain/Loss bar
+        const eqTop = Math.min(y(0), y(eq)), eqH = Math.max(2, Math.abs(y(0) - y(eq)));
+        svg += `<rect x="${cx + 1.5}" y="${eqTop}" width="${bw}" height="${eqH}" rx="3" fill="${eq>=0?'var(--c-spd)':'var(--c-red)'}" opacity="0.88"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+
+        if (i === 5) {
+          svg += `<text x="${cx}" y="${y(ni)-6}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-amber)">$112.2B (含$99B浮盈)</text>`;
+        } else if (i === 6) {
+          svg += `<text x="${cx + bw/2 + 2}" y="${eqTop + eqH + 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--c-red)">-$8.7B</text>`;
+        }
+        svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+      });
+
+      // Core OI line overlay
+      const oiPath = oiPts.map((p, idx) => `${idx===0?'M':'L'}${p.x},${p.y}`).join(' ');
+      svg += `<path d="${oiPath}" fill="none" stroke="var(--c-indigo)" stroke-width="2.6"/>`;
+      oiPts.forEach((p, i) => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="var(--card)" stroke="var(--c-indigo)" stroke-width="2.2"/>`;
+        if (i === 4 || i === 6) {
+          svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-indigo)">$${p.oi.toFixed(1)}B</text>`;
+        }
+      });
+
+      svg += `</svg><div class="legend" style="margin-top:6px; font-size:11.5px;">
+        <span class="leg-item"><span class="leg-line" style="background:var(--c-indigo)"></span>核心营业利润 OI (真实主业)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--c-amber);opacity:0.75"></span>GAAP 净利润</span>
+        <span class="leg-item"><span class="leg-dot" style="background:var(--c-spd)"></span>股权证券净重估 (SpaceX/私募)</span>
+      </div>`;
+      document.getElementById('chart-noise').innerHTML = svg;
+    }
+
+    // =========================================================================
+    // 6. CHART 5: 9M 2026 CASH GENERATION WATERFALL BRIDGE
+    // =========================================================================
+    function renderWaterfall() {
+      // Exact 9M 2026 cash bridge ($B)
+      // 201.24 - 126.76 + 33.08 + 21.96 + 23.34 + 4.83 = 157.68 (Pre-WC OCF)
+      // - 10.96 (Inv) - 10.82 (AR) - 8.75 (Other WC net incl $5.2B EC fine & -$17.8B OthAssets + taxes/AP/DefRev) = 127.15 (OCF)
+      // - 131.95 (CapEx) = -4.80 (FCF)
+      const items = [
+        { lbl: 'GAAP净利润', val: 201.24, type: 'total', color: 'var(--c-amber)', note: '含巨额股权公允价值重估' },
+        { lbl: '剔除投资重估', val: -126.76, type: 'delta', color: 'var(--c-red)', note: 'SpaceX IPO及私募未实现浮盈' },
+        { lbl: '递延税+折旧+SBC', val: 83.20, type: 'delta', color: 'var(--c-indigo)', note: '递延税+$33.1B / 折旧+$22.0B / SBC+$23.3B / 其它+$4.8B' },
+        { lbl: '底层造血 Pre-WC', val: 157.68, type: 'subtotal', color: 'var(--c-green-deep)', note: '同比 +35.5%！剔除营运资本的真实造血引擎' },
+        { lbl: 'TPU存货备货', val: -10.96, type: 'delta', color: 'var(--c-red)', note: '存货由 $2.4B 增至 $13.3B' },
+        { lbl: '应收账款扩张', val: -10.82, type: 'delta', color: 'var(--c-red)', note: 'Cloud/TPU 收入起量带动应收增加' },
+        { lbl: '其它WC及罚款', val: -8.75, type: 'delta', color: 'var(--c-red)', note: '其它资产 -$17.8B、7月实付欧盟$5.2B罚款，部分被税项+$4.6B/递延收入+$3.3B/AP+$1.9B抵消' },
+        { lbl: '表观 OCF', val: 127.15, type: 'subtotal', color: 'var(--c-teal)', note: '9M 报告期经营现金流（同比 +13.2%）' },
+        { lbl: '资本开支 CapEx', val: -131.95, type: 'delta', color: 'var(--c-red)', note: 'AI 数据中心/服务器/网络（同比 +107.5%）' },
+        { lbl: '自由现金流 FCF', val: -4.80, type: 'total', color: 'var(--c-red)', note: '9M 自由现金流转负，由外部融资+$115.8B覆盖' }
+      ];
+
+      const W = 960, H = 280;
+      const m = { t: 28, r: 20, b: 44, l: 50 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const minY = -20, maxY = 225;
+      const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+      const step = cw / items.length;
+      const bw = Math.min(54, step * 0.62);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:740px; height:auto;">`;
+      [0, 50, 100, 150, 200].forEach(v => {
+        const py = y(v);
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.5:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+        svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="var(--muted)">$${v}B</text>`;
+      });
+
+      let run = 0;
+      items.forEach((it, idx) => {
+        const cx = m.l + (idx + 0.5) * step;
+        let vStart, vEnd;
+        if (it.type === 'total' || it.type === 'subtotal') {
+          vStart = 0; vEnd = it.val;
+          run = it.val;
+        } else {
+          vStart = run; vEnd = run + it.val;
+          run = vEnd;
+        }
+        const yTop = y(Math.max(vStart, vEnd));
+        const yBot = y(Math.min(vStart, vEnd));
+        const h = Math.max(3, yBot - yTop);
+
+        // Connector line from previous bar
+        if (idx > 0) {
+          const prevX = m.l + (idx - 0.5) * step + bw / 2;
+          const connY = y(it.type === 'delta' ? vStart : vEnd);
+          if (it.type === 'delta') {
+            svg += `<line x1="${prevX}" y1="${connY}" x2="${cx - bw/2}" y2="${connY}" stroke="var(--border-strong)" stroke-dasharray="2,2"/>`;
+          }
+        }
+
+        const signStr = (it.type === 'delta' && it.val > 0) ? '+' : '';
+        const tipHtml = `<div class='tt-head'>${it.lbl}</div>` +
+          `<div class='tt-row'><span>9M 2026 金额</span><b>${signStr}$${it.val.toFixed(2)}B</b></div>` +
+          `<div style='font-size:11.5px;color:var(--muted);margin-top:4px'>${it.note}</div>`;
+
+        svg += `<rect x="${cx - bw/2}" y="${yTop}" width="${bw}" height="${h}" rx="4" fill="${it.color}" opacity="${it.type==='delta'?0.86:0.95}"
+          style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+
+        const lblY = it.val >= 0 || it.type === 'delta' ? yTop - 6 : yBot + 13;
+        svg += `<text x="${cx}" y="${lblY}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fg)">${signStr}$${it.val.toFixed(1)}B</text>`;
+        svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="11" font-weight="${it.type!=='delta'?700:500}" fill="${it.type!=='delta'?'var(--fg)':'var(--muted)'}">${it.lbl}</text>`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById('chart-waterfall').innerHTML = svg;
+    }
+
+    // =========================================================================
+    // 7. CHART 6: 7-QUARTER CASH GENERATION ENGINE (ABS vs RATIO)
+    // =========================================================================
+    let cfMode = 'abs';
+    function setCfMode(mode, btn) {
+      cfMode = mode;
+      document.querySelectorAll('#cf-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCashTrendChart();
+    }
+
+    function renderCashTrendChart() {
+      const W = 940, H = 285;
+      const m = { t: 26, r: 24, b: 34, l: 50 };
+      const cw = W - m.l - m.r, ch = H - m.t - m.b;
+      const step = cw / Q.length;
+
+      if (cfMode === 'abs') {
+        document.getElementById('cf-legend').innerHTML = `
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-green-deep)"></span>营运资本前底层 OCF (Pre-WC)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-teal)"></span>表观经营现金流 (OCF)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:var(--c-amber)"></span>资本开支 (CapEx)</span>
+          <span class="leg-item"><span class="leg-line" style="background:var(--c-indigo)"></span>Core EBITDA (OI+折旧)</span>
+          <span class="leg-item"><span class="leg-line" style="background:var(--c-red)"></span>自由现金流 (FCF)</span>
+        `;
+        const minY = -15, maxY = 66;
+        const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+        const bw = 18;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:660px; height:auto;">`;
+        [-10, 0, 15, 30, 45, 60].forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.5:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+          svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="var(--muted)">$${v}B</text>`;
+        });
+
+        const sx = m.l + 4 * step;
+        svg += `<line x1="${sx}" y1="${m.t}" x2="${sx}" y2="${H - m.b}" stroke="var(--border-strong)" stroke-dasharray="4,4"/>`;
+
+        const ebPts = [], fcfPts = [];
+        Q.forEach((q, i) => {
+          const cx = m.l + (i + 0.5) * step;
+          const pre = D.preWC[i]/1000, ocf = D.ocf[i]/1000, cap = D.capex[i]/1000, eb = D.ebitda[i]/1000, fcf = D.fcf[i]/1000;
+          ebPts.push({ x: cx, y: y(eb), v: eb });
+          fcfPts.push({ x: cx, y: y(fcf), v: fcf });
+
+          const tipHtml = `<div class='tt-head'>${q} 造血能力全景</div>` +
+            `<div class='tt-row'><span>底层造血 Pre-WC OCF</span><b>$${pre.toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>Core EBITDA (OI+折旧)</span><b>$${eb.toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>表观 OCF</span><b>$${ocf.toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>营运资本变动</span><b>${(D.wc[i]>=0?'+':'')}$${(D.wc[i]/1000).toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>资本开支 CapEx</span><b>$${cap.toFixed(2)}B</b></div>` +
+            `<div class='tt-row'><span>自由现金流 FCF</span><b>$${fcf.toFixed(2)}B</b></div>`;
+
+          // 3 bars: Pre-WC, OCF, CapEx
+          const bars = [
+            { x: cx - bw*1.5 - 3, v: pre, c: 'var(--c-green-deep)' },
+            { x: cx - bw*0.5,     v: ocf, c: 'var(--c-teal)' },
+            { x: cx + bw*0.5 + 3, v: cap, c: 'var(--c-amber)' }
+          ];
+          bars.forEach(b => {
+            svg += `<rect x="${b.x}" y="${y(b.v)}" width="${bw}" height="${y(0)-y(b.v)}" rx="2.5" fill="${b.c}" opacity="${i>=4?0.92:0.74}"
+              style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+          });
+          if (i >= 4) {
+            svg += `<text x="${cx - bw - 3}" y="${y(pre)-5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-green-deep)">${pre.toFixed(1)}</text>`;
+          }
+          svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+        });
+
+        // Lines: Core EBITDA & FCF
+        svg += `<path d="${ebPts.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="var(--c-indigo)" stroke-width="2.2" stroke-dasharray="5,3"/>`;
+        svg += `<path d="${fcfPts.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ')}" fill="none" stroke="var(--c-red)" stroke-width="2.4"/>`;
+        fcfPts.forEach((p, i) => {
+          svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--card)" stroke="var(--c-red)" stroke-width="2.2"/>`;
+          svg += `<text x="${p.x}" y="${p.v < 0 ? p.y + 15 : p.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c-red)">${p.v>=0?'+':''}${p.v.toFixed(1)}B</text>`;
+        });
+
+        svg += `</svg>`;
+        document.getElementById('chart-cash-trend').innerHTML = svg;
+      } else {
+        const series = [
+          { name: 'Adj. EBITDA 利润率 (含SBC)', color: 'var(--c-indigo)', vals: Q.map((_, i) => D.adjEbitda[i]/D.rev[i]*100) },
+          { name: '底层造血率 (Pre-WC OCF / 营收)', color: 'var(--c-green-deep)', vals: Q.map((_, i) => D.preWC[i]/D.rev[i]*100) },
+          { name: '表观 OCF 利润率 (OCF / 营收)', color: 'var(--c-teal)', vals: Q.map((_, i) => D.ocf[i]/D.rev[i]*100) },
+          { name: 'CapEx 占营收比', color: 'var(--c-amber)', vals: Q.map((_, i) => D.capex[i]/D.rev[i]*100) },
+          { name: 'FCF 利润率 (FCF / 营收)', color: 'var(--c-red)', vals: Q.map((_, i) => D.fcf[i]/D.rev[i]*100) }
+        ];
+        document.getElementById('cf-legend').innerHTML = series.map(s =>
+          `<span class="leg-item"><span class="leg-line" style="background:${s.color}"></span>${s.name}</span>`
+        ).join('');
+
+        const minY = -12, maxY = 56;
+        const y = v => m.t + ((maxY - v) / (maxY - minY)) * ch;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:660px; height:auto;">`;
+        [-10, 0, 15, 30, 45].forEach(v => {
+          const py = y(v);
+          svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${v===0?1.5:1}" stroke-dasharray="${v===0?'':'3,3'}"/>`;
+          svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}%</text>`;
+        });
+
+        const endLabelsL = [], endLabelsR = [];
+        series.forEach(s => {
+          const d = s.vals.map((v, i) => `${i===0?'M':'L'}${m.l+(i+0.5)*step},${y(v)}`).join(' ');
+          svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.3"/>`;
+          s.vals.forEach((v, i) => {
+            const cx = m.l + (i + 0.5) * step, cy = y(v);
+            const tipHtml = `<div class='tt-head'>${Q[i]} 造血比率体检</div>` +
+              series.map(sr => `<div class='tt-row'><span>${sr.name}</span><b>${sr.vals[i].toFixed(1)}%</b></div>`).join('') +
+              `<div class='tt-row'><span>OCF / 营业利润转化率</span><b>${(D.ocf[i]/D.oi[i]*100).toFixed(1)}%</b></div>`;
+            svg += `<circle cx="${cx}" cy="${cy}" r="3.8" fill="var(--card)" stroke="${s.color}" stroke-width="2.2"
+              style="cursor:pointer" onmousemove="showTip(evt, \`${tipHtml}\`)" onmouseleave="hideTip()"/>`;
+            if (i === 0) endLabelsL.push({ x: cx - 10, y: cy + 3.5, v, color: s.color });
+            if (i === 6) endLabelsR.push({ x: cx + 10, y: cy + 3.5, v, color: s.color });
+          });
+        });
+        // Prevent label collision on left/right endpoints
+        function placeLabels(arr, anchor) {
+          arr.sort((a, b) => a.y - b.y);
+          for (let k = 1; k < arr.length; k++) {
+            if (arr[k].y - arr[k-1].y < 12) arr[k].y = arr[k-1].y + 12;
+          }
+          arr.forEach(l => {
+            svg += `<text x="${l.x}" y="${l.y}" text-anchor="${anchor}" font-size="10" font-weight="700" fill="${l.color}">${l.v.toFixed(1)}%</text>`;
+          });
+        }
+        placeLabels(endLabelsL, 'end');
+        placeLabels(endLabelsR, 'start');
+        Q.forEach((q, i) => {
+          svg += `<text x="${m.l+(i+0.5)*step}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="${i>=4?700:500}" fill="${i>=4?'var(--fg)':'var(--muted)'}">${q}</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById('chart-cash-trend').innerHTML = svg;
+      }
+    }
+
+    // =========================================================================
+    // 8. TABBED INTERACTIVE GRANULAR TABLES
+    // =========================================================================
+    let currentTab = 'rev';
+    function setTableTab(tab, btn) {
+      currentTab = tab;
+      document.querySelectorAll('#table-tab-group .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTable();
+    }
+
+    function buildStandardTable(rows) {
+      const headers = ['细分科目 ($M)', '25Q1', '25Q2', '25Q3', '25Q4*', '26Q1', '26Q2', '26Q3', '25 9M', '26 9M', '9M YoY'];
+      let html = `<table><thead><tr>` + headers.map((h, idx) =>
+        `<th class="${(idx>=5 && idx<=7) || idx===9 ? 'col-hl' : ''}">${h}</th>`
+      ).join('') + `</tr></thead><tbody class="tabular">`;
+
+      rows.forEach(r => {
+        if (r.group) {
+          html += `<tr class="row-group"><td colspan="${headers.length}">${r.group}</td></tr>`;
+          return;
+        }
+        const cls = r.total ? 'row-total' : (r.sub ? 'row-sub' : '');
+        const vals = r.vals; // length 7
+        const m9_25 = r.m9 ? r.m9[0] : null;
+        const m9_26 = r.m9 ? r.m9[1] : null;
+
+        let yoyStr = '—', yoyCls = 'neu';
+        if (r.yoyOverride !== undefined) {
+          yoyStr = r.yoyOverride;
+        } else if (m9_25 !== null && m9_26 !== null && m9_25 !== 0) {
+          if (r.pct) {
+            const diff = m9_26 - m9_25;
+            yoyStr = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)}pt`;
+            yoyCls = (r.invert ? diff <= 0 : diff >= 0) ? 'pos' : 'neg';
+          } else if (m9_25 > 0 && m9_26 > 0) {
+            const g = (m9_26 / m9_25 - 1) * 100;
+            yoyStr = `${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
+            yoyCls = (r.invert ? g <= 0 : g >= 0) ? 'pos' : 'neg';
+          } else {
+            const d = m9_26 - m9_25;
+            yoyStr = `${d >= 0 ? '+' : ''}${fmtM(d)}`;
+            yoyCls = d >= 0 ? 'pos' : 'neg';
+          }
+        }
+
+        const f = v => {
+          if (v === null || v === undefined) return '—';
+          if (r.pct) return `${v.toFixed(1)}%`;
+          if (r.raw) return r.raw(v);
+          return fmtM(v);
+        };
+
+        html += `<tr class="${cls}"><td>${r.label}</td>`;
+        vals.forEach((v, i) => {
+          const is26 = i >= 4;
+          const vCls = (!r.pct && !r.raw && v < 0) ? 'neg' : '';
+          html += `<td class="${is26 ? 'col-hl' : ''} ${vCls}">${f(v)}</td>`;
+        });
+        html += `<td>${f(m9_25)}</td><td class="col-hl">${f(m9_26)}</td><td class="${yoyCls}">${yoyStr}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      return html;
+    }
+
+    function renderTable() {
+      const box = document.getElementById('table-container');
+
+      if (currentTab === 'rev') {
+        box.innerHTML = buildStandardTable([
+          { group: '一、分业务营收明细 ($M)' },
+          { label: 'Google Search & other（搜索及其他）', vals: D.search, m9: M9.search, sub: true },
+          { label: 'YouTube ads（YouTube 广告）', vals: D.yt, m9: M9.yt, sub: true },
+          { label: 'Google Network（联盟网络广告）', vals: D.net, m9: M9.net, sub: true },
+          { label: 'Google Advertising 广告合计', vals: D.ads, m9: M9.ads },
+          { label: 'Google 订阅、平台与设备 (YouTube会员/One/Pixel)', vals: D.spd, m9: M9.spd, sub: true },
+          { label: 'Google Services 服务合计', vals: D.svcRev, m9: M9.svcRev },
+          { label: 'Google Cloud（云平台 + Workspace + TPU 系统销售）', vals: D.cloud, m9: M9.cloud },
+          { label: 'Other Bets（Waymo 等创新业务）', vals: D.bets, m9: M9.bets, sub: true },
+          { label: '外汇对冲损益 (Hedging)', vals: D.hedge, m9: M9.hedge, sub: true },
+          { label: '集团总营收 (Total Revenues)', vals: D.rev, m9: M9.rev, total: true },
+
+          { group: '二、分区域营收明细 ($M)' },
+          { label: '美国 (United States)', vals: D.us, m9: M9.us, sub: true },
+          { label: '欧洲、中东及非洲 (EMEA)', vals: D.emea, m9: M9.emea, sub: true },
+          { label: '亚太地区 (APAC)', vals: D.apac, m9: M9.apac, sub: true },
+          { label: '美洲其他地区 (Other Americas)', vals: D.oam, m9: M9.oam, sub: true },
+
+          { group: '三、商业化效率与在手订单核心观测' },
+          { label: 'Google Search 付费点击量同比 (Paid Clicks YoY)', vals: D.paidClicks, m9: [4, 11], pct: true, yoyOverride: '+7.0pt' },
+          { label: 'Google Search 单次点击价格同比 (CPC YoY)', vals: D.cpc, m9: [7, 4], pct: true, yoyOverride: '-3.0pt' },
+          { label: 'Google Cloud 占总营收比重', vals: Q.map((_,i)=>D.cloud[i]/D.rev[i]*100), m9: [M9.cloud[0]/M9.rev[0]*100, M9.cloud[1]/M9.rev[1]*100], pct: true },
+          { label: '集团履约积压订单 Backlog / RPO ($B)', vals: D.backlogAll, m9: [157.7, 567.7], raw: v => `$${v.toFixed(1)}B`, yoyOverride: '+260.0%' }
+        ]);
+      } else if (currentTab === 'pnl') {
+        box.innerHTML = buildStandardTable([
+          { group: '一、合并利润表与成本费用结构 ($M)' },
+          { label: '总营收 (Revenues)', vals: D.rev, m9: M9.rev, total: true },
+          { label: '流量获取成本 (TAC)', vals: D.tac, m9: M9.tac, sub: true, invert: true },
+          { label: '其它营收成本 (TPU 存货/折旧/内容采购等)', vals: D.othCor, m9: M9.othCor, sub: true, invert: true },
+          { label: '营业成本合计 (Cost of Revenues)', vals: D.cor, m9: M9.cor, invert: true },
+          { label: '毛利润 (Gross Profit)', vals: D.gp, m9: M9.gp },
+          { label: '毛利率 (Gross Margin)', vals: Q.map((_,i)=>D.gp[i]/D.rev[i]*100), m9: [M9.gp[0]/M9.rev[0]*100, M9.gp[1]/M9.rev[1]*100], pct: true },
+          { label: 'TAC 占广告营收比 (TAC Rate)', vals: Q.map((_,i)=>D.tac[i]/D.ads[i]*100), m9: [M9.tac[0]/M9.ads[0]*100, M9.tac[1]/M9.ads[1]*100], pct: true, invert: true },
+          { label: '研发费用 (R&D)', vals: D.rd, m9: M9.rd, sub: true, invert: true },
+          { label: '销售与营销费用 (S&M)', vals: D.sm, m9: M9.sm, sub: true, invert: true },
+          { label: '一般与行政费用 (G&A)', vals: D.ga, m9: M9.ga, sub: true, invert: true },
+          { label: '营业利润 (Operating Income)', vals: D.oi, m9: M9.oi, total: true },
+          { label: '综合营业利润率 (Operating Margin)', vals: Q.map((_,i)=>D.oi[i]/D.rev[i]*100), m9: [M9.oi[0]/M9.rev[0]*100, M9.oi[1]/M9.rev[1]*100], pct: true },
+          { label: '其它收益/费用净额 (OI&E)', vals: D.oie, m9: M9.oie, sub: true },
+          { label: '其中：股权证券重估净收益 (SpaceX/私募)', vals: D.eqGain, m9: M9.eqGain, sub: true },
+          { label: '所得税费用 (Provision for Taxes)', vals: D.tax, m9: M9.tax, sub: true, invert: true },
+          { label: 'GAAP 净利润 (Net Income)', vals: D.ni, m9: M9.ni, total: true },
+
+          { group: '二、分部营业利润与利润率 ($M)' },
+          { label: 'Google Services 营业利润', vals: D.svcOI, m9: M9.svcOI },
+          { label: 'Google Services 营业利润率', vals: Q.map((_,i)=>D.svcOI[i]/D.svcRev[i]*100), m9: [M9.svcOI[0]/M9.svcRev[0]*100, M9.svcOI[1]/M9.svcRev[1]*100], pct: true },
+          { label: 'Google Cloud 营业利润', vals: D.cldOI, m9: M9.cldOI },
+          { label: 'Google Cloud 营业利润率', vals: Q.map((_,i)=>D.cldOI[i]/D.cloud[i]*100), m9: [M9.cldOI[0]/M9.cloud[0]*100, M9.cldOI[1]/M9.cloud[1]*100], pct: true },
+          { label: 'Other Bets 营业亏损', vals: D.betOI, m9: M9.betOI, sub: true },
+          { label: 'Alphabet 级别未分配费用 (主为前沿AI共享研发)', vals: D.corpOI, m9: M9.corpOI, sub: true },
+          { label: '期末员工总数 (人)', vals: D.hc, m9: [190167, 204757], raw: v => v.toLocaleString(), yoyOverride: '+7.7%' }
+        ]);
+      } else if (currentTab === 'cf') {
+        box.innerHTML = buildStandardTable([
+          { group: '一、底层造血能力还原（从 GAAP 净利润到营运资本前 OCF）($M)' },
+          { label: 'GAAP 净利润 (Net Income)', vals: D.ni, m9: M9.ni },
+          { label: '加：物业及设备折旧 (PP&E Depreciation)', vals: D.depr, m9: M9.depr, sub: true },
+          { label: '加：股权激励费用 (SBC)', vals: D.sbc, m9: M9.sbc, sub: true },
+          { label: '加：递延所得税调整 (Deferred Taxes)', vals: D.defTax, m9: M9.defTax, sub: true },
+          { label: '减：股债证券净收益重估 (非现金噪音剥离)', vals: D.cfSec, m9: M9.cfSec, sub: true },
+          { label: '加：其它非现金调整 (含无形资产摊销等)', vals: D.cfOth, m9: M9.cfOth, sub: true },
+          { label: '营运资本前底层现金流 (Pre-WC OCF)', vals: D.preWC, m9: M9.preWC, total: true },
+
+          { group: '二、营运资本抽血与表观经营现金流 ($M)' },
+          { label: '营运资本与经营性资产负债变动净额', vals: D.wc, m9: M9.wc },
+          { label: '  其中：应收账款变动 (9M)', vals: [null,null,null,null,null,null,null], m9: M9.wc_ar, sub: true },
+          { label: '  其中：TPU/设备存货备货 (9M)', vals: [null,null,null,null,null,null,null], m9: M9.wc_inv, sub: true },
+          { label: '  其中：其它资产变动 (9M)', vals: [null,null,null,null,null,null,null], m9: M9.wc_othA, sub: true },
+          { label: '  其中：应付/应计/税项/递延收入净变动 (9M, 含$5.2B罚款)', vals: [null,null,null,null,null,null,null], m9: [M9.wc_tax[0]+M9.wc_ap[0]+M9.wc_accr[0]+M9.wc_defR[0], M9.wc_tax[1]+M9.wc_ap[1]+M9.wc_accr[1]+M9.wc_defR[1]], sub: true },
+          { label: '表观经营现金流 (Operating Cash Flow)', vals: D.ocf, m9: M9.ocf, total: true },
+
+          { group: '三、资本开支、自由现金流与资本配置 ($M)' },
+          { label: '资本开支 (CapEx / 购置 PP&E)', vals: D.capex, m9: M9.capex, invert: true },
+          { label: '自由现金流 (FCF = OCF - CapEx)', vals: D.fcf, m9: M9.fcf, total: true },
+          { label: '企业并购及无形资产支出 (含 Wiz $29.5B / Intersect $5.9B)', vals: D.acq, m9: M9.acq, sub: true, invert: true },
+          { label: '筹资现金流净额 (发债 + 增发股/优先股 - 分红/税扣)', vals: D.finNet, m9: M9.finNet, sub: true },
+          { label: '股票回购支出 (2026 主动清零)', vals: D.buyback, m9: M9.buyback, sub: true },
+          { label: '现金分红支出 (普通股 + 优先股)', vals: D.div, m9: M9.div, sub: true },
+
+          { group: '四、造血效率核心比率' },
+          { label: 'Core EBITDA (营业利润 + PP&E 折旧)', vals: D.ebitda, m9: M9.ebitda },
+          { label: 'Core EBITDA 利润率', vals: Q.map((_,i)=>D.ebitda[i]/D.rev[i]*100), m9: [M9.ebitda[0]/M9.rev[0]*100, M9.ebitda[1]/M9.rev[1]*100], pct: true },
+          { label: '底层造血率 (Pre-WC OCF / 总营收)', vals: Q.map((_,i)=>D.preWC[i]/D.rev[i]*100), m9: [M9.preWC[0]/M9.rev[0]*100, M9.preWC[1]/M9.rev[1]*100], pct: true },
+          { label: '表观 OCF 利润率 (OCF / 总营收)', vals: Q.map((_,i)=>D.ocf[i]/D.rev[i]*100), m9: [M9.ocf[0]/M9.rev[0]*100, M9.ocf[1]/M9.rev[1]*100], pct: true },
+          { label: 'CapEx 占营收比重', vals: Q.map((_,i)=>D.capex[i]/D.rev[i]*100), m9: [M9.capex[0]/M9.rev[0]*100, M9.capex[1]/M9.rev[1]*100], pct: true, invert: true }
+        ]);
+      } else {
+        // Balance Sheet Table
+        let html = `<table><thead><tr><th>资产负债表核心科目 ($M)</th>` +
+          BS_PERIODS.map((p, idx) => `<th class="${idx>=2?'col-hl':''}">${p}</th>`).join('') +
+          `<th>较 2025 年末变动</th></tr></thead><tbody class="tabular">`;
+
+        BS.forEach(r => {
+          const cls = r.total ? 'row-total' : (r.sub ? 'row-sub' : '');
+          const v25 = r.vals[1], v26 = r.vals[4];
+          let chg = '—', chgCls = 'neu';
+          if (v25 !== null && v26 !== null && v25 !== 0) {
+            if (r.pct) {
+              const d = v26 - v25;
+              chg = `${d >= 0 ? '+' : ''}${d.toFixed(1)}pt`;
+            } else {
+              const g = (v26 / v25 - 1) * 100;
+              chg = `${g >= 0 ? '+' : ''}${g.toFixed(1)}%`;
+              chgCls = g >= 0 ? 'pos' : 'neg';
+            }
+          }
+          html += `<tr class="${cls}"><td style="${r.bold?'font-weight:700':''}">${r.label}</td>`;
+          r.vals.forEach((v, idx) => {
+            const s = v === null ? '—' : (r.pct ? `${v.toFixed(1)}%` : fmtM(v));
+            html += `<td class="${idx>=2?'col-hl':''}" style="${r.bold?'font-weight:700':''}">${s}</td>`;
+          });
+          html += `<td class="${chgCls}">${chg}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        box.innerHTML = html;
+      }
+    }
+
+    function renderAll() {
+      renderRevenueChart();
+      renderSearchMetrics();
+      renderBacklogChart();
+      renderSegmentChart();
+      renderNoiseChart();
+      renderWaterfall();
+      renderCashTrendChart();
+      renderTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

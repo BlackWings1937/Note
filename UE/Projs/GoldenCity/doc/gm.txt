@@ -1,0 +1,431 @@
+# GM 面板使用与开发指南
+
+> 版本: 2026-04-02 | 适用项目: GoldenCity
+
+---
+
+## 1. 如何打开面板
+
+| 方式 | 操作 |
+|------|------|
+| 快捷键 | **F2** 打开/关闭 |
+
+
+快捷键通过 `IMC_OpenUIPanel` 增强输入映射注册，对应 `BP_PC:ToggleGMPanel()`。
+
+---
+
+## 2. 面板区域说明
+
+### 2.1 整体布局
+
+
+![image.png](/tencent/api/attachments/s3/url?attachmentid=43050393)
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│  [GM Panel]   搜索: [🔍 搜索框 ..............]              [✕ 关闭]  │
+├───────────────┬──────────────────────────────────┬─────────────────────┤
+│ [ImgCmdPanelBG]  [ImgMidPanelBG]                 │ [ImgHistoryPanelBG] │
+│               │ ▶ 添加资源 — Add resource..      │   [清空历史]        │
+│ ▼ system (4)  │   (2个参数)                      │                     │
+│   帮助        │                                  │ [✓] 添加资源        │
+│   历史记录    │ ┌─── 参数面板 ────────────────┐  │     Food 100        │
+│   清空历史    │ │ type *    [Food        ▼]  │  │                     │
+│   保存历史    │ │ string|可选:Food|Wood|Stone │  │ [✗] unknown_cmd     │
+│               │ │                             │  │                     │
+│ ▼ resource(2) │ │ amount *  [═══■═══] 500    │  │ [✓] 帮助            │
+│   添加资源    │ │ int | 范围: 1 ~ 999999     │  │                     │
+│   设置资源    │ └─────────────────────────────┘  │                     │
+│               │                                  │                     │
+│ ▶ steam_ach(7)│ ┌─── 日志面板 ────────────────┐  │                     │
+│ ▶ steam_inv.. │ │ > add_resource Food 500     │  │                     │
+│ ▶ steam_pur.. │ │ [OK] Added 500 Food         │  │                     │
+│               │ └─────────────────────────────┘  │                     │
+│               │                                  │                     │
+│               │ [add_resource Food 500  ] [执行] │                     │
+│               │ [清空]                           │                     │
+├───────────────┴──────────────────────────────────┴─────────────────────┤
+│  左列:300px          中列:自适应                    右列:260px          │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+**布局变更 (2026-04-02)**：
+- 命令列表 **左列显示中文名**（formatName），TxtDescri 显示原始命令名
+- **输入框+执行按钮+清空按钮** 移到日志面板下方
+- **历史记录** 不再显示时间，改为显示中文名（formatName）
+- 新增 `TxtForSearchGM` "搜索:" 标签，排在搜索框前方
+- 新增 4 个背景 Image 控件用于区域视觉分隔
+
+### 2.2 区域功能
+
+| 区域 | 控件 | 功能 |
+|------|------|------|
+| **顶栏** | TxtTitle / TxtForSearchGM / EditSearch / BtnClose | 标题、"搜索:"标签、搜索框（0.2s防抖过滤，支持中文搜索）、关闭 |
+| **背景图层** | ImgTitlePanelBG / ImgCmdPanelBG / ImgMidPanelBG / ImgHistoryPanelBG | 4 个区域背景 Image |
+| **左列** | ScrollCmdList | 命令列表，按 category 分组折叠，**显示中文名**（formatName），点击命令选中 |
+| **中列-参数面板** | TxtParamHint + ScrollParamList | 命令说明 + 自动生成的参数控件（占2/3高度） |
+| **中列-日志** | ScrollOutput + BtnClearOutput | 执行结果日志（占1/3高度，最大100行） |
+| **中列-预览+执行** | EditCmdInput + BtnExecute + BtnClear | 实时命令预览框 + 执行按钮 + 清空按钮（位于日志下方） |
+| **右列** | ScrollHistory + BtnClearHistory | 执行历史（最近50条），**显示中文名**，不显示时间，点击回填命令+参数 |
+
+### 2.3 参数面板自动控件
+
+| 条件 | 生成控件 | 示例 |
+|------|---------|------|
+| 有 `options` 枚举 | 下拉框 ComboBox | `options = {"Food","Wood","Stone"}` |
+| 数值 + 有 `range` | 滑块 Slider | `type="int", range={1, 999999}` |
+| `type == "bool"` | 勾选框 CheckBox | `type="bool"` |
+| 其他 | 文字输入框 EditableTextBox | `type="string"` |
+
+---
+
+## 3. 使用流程
+
+```
+1. F1 打开面板
+2. 左侧搜索/点击命令 → 中间自动生成参数控件
+3. 填写参数（下拉选择/拖滑块/勾选/输入）
+4. 确认预览框命令正确 → 点击 [执行]
+5. 查看日志输出结果
+```
+
+**历史回填**：点击右侧历史记录 → 自动选中命令 + 回填所有参数控件状态 → 可修改后再次执行
+
+---
+
+## 4. GM 模块架构
+
+```
+                ┌───────────────────────────────┐
+                │        BP_PC.lua               │
+                │   F1 → ToggleGMPanel()        │
+                └──────────────┬────────────────┘
+                               │ OpenWindow
+                ┌──────────────▼────────────────┐
+                │       GMPanel.lua (UI层)       │
+                │  命令列表 | 参数面板 | 历史列表 │
+                └──────────────┬────────────────┘
+                               │ Execute(cmdStr)
+                ┌──────────────▼────────────────┐
+                │    GMManager.lua (核心引擎)     │
+                │  注册 → 解析 → 校验 → 沙盒执行 │
+                │  历史记录持久化                  │
+                └──────────────┬────────────────┘
+                               │ _LoadModules()
+                ┌──────────────▼────────────────┐
+                │    GMCmdRegistry.lua (注册表)   │
+                │  { "GM.ResourceGMCmd", ... }   │
+                └──┬────────┬────────┬────────┬─┘
+                   │        │        │        │
+              Resource  Purchase  Inventory  Achievement
+               GMCmd     GMCmd     GMCmd      GMCmd
+```
+
+### 文件清单
+
+| 文件 | 作用 |
+|------|------|
+| `GM/GMManager.lua` | 核心引擎 — 注册/解析/沙盒执行/历史持久化，支持 formatName 和 parts 注入 |
+| `GM/GMCmdRegistry.lua` | 模块注册表 — 列出所有模块 require 路径 |
+| `GM/ResourceGMCmd.lua` | 资源类命令 (2个) |
+| `GM/InventoryGMCmd.lua` | Steam库存命令 (11个) |
+| `GM/PurchaseGMCmd.lua` | Steam购买命令 (8个) |
+| `GM/AchievementGMCmd.lua` | Steam成就命令 (7个) |
+| `GM/VillagerGMCmd.lua` | 村民职业命令 (4个) |
+| `GM/LaborerGMCmd.lua` | 居民劳工命令 (5个) |
+| `GM/GraphicsGMCmd.lua` | 画质设置命令 (6个) |
+| `GM/TimeGMCmd.lua` | 时间命令 (4个) |
+| `GM/ServerGM.lua` | 通用服务器命令 (1个) |
+| `System/UI/Common/GMPanel.lua` | GM面板UI层 |
+| `System/UI/Common/UIE_GMCmdItem.lua` | 命令/历史列表条目控件（支持双模式：命令模式 / 标题模式） |
+| `System/UI/Common/UIE_GMParamItem.lua` | 参数输入控件(4种模式) |
+
+### 执行流程
+
+```
+[执行] → GMPanel 拼装命令 → GMManager:Execute(input)
+  → _ParseInput → _CastArgs(类型转换+枚举/范围校验)
+  → table.insert(args, 1, parts)   -- 将原始 parts 注入为 handler 第1个参数
+  → privileged? → _ExecutePrivileged (直接执行)
+               → _ExecuteSandboxed  (隔离环境执行)
+  → handler(parts, arg1, arg2, ...)
+  → 记录历史 → 返回结果
+```
+
+---
+
+## 5. 如何添加新的 GM 命令
+
+### 5.1 在现有模块中添加（最简方式）
+
+在对应分类文件的 `commands` 表中添加一个新键值对即可：
+
+```lua
+-- 例: 在 ResourceGMCmd.lua 的 local commands = { } 中添加:
+
+["clear_resource"] = {
+    formatName = "清空资源",               -- 面板中显示的中文名
+    desc    = "清空指定资源",
+    params  = {
+        { name = "type", type = "string", required = true,
+          options = {"Food", "Wood", "Stone"}, desc = "资源类型" },
+    },
+    handler = function(parts, resType)      -- ⚠️ 第1个参数 parts 是原始输入数组
+        -- 你的业务逻辑
+        return string.format("已清空 %s", resType)
+    end,
+},
+```
+
+**无需修改其他文件**，重启后新命令自动出现在面板中。
+
+### 5.2 命令配置字段
+
+```lua
+["命令名"] = {
+    formatName = "中文显示名",             -- 面板列表和历史中显示的中文名
+    desc       = "描述文字",               -- 显示在面板和help中
+    privileged = false,                    -- true=跳过沙盒直接执行
+    params     = { ... },                  -- 参数定义数组(见下方规范)
+    handler    = function(parts, arg1, arg2)  -- ⚠️ 第1个参数 parts 是原始输入数组
+        return "返回结果字符串"                --    后续参数才是经过类型转换的业务参数
+    end,
+}
+```
+
+> **`formatName` 说明**：面板左侧命令列表会优先显示 `formatName`（中文名），原始命令名显示在描述区域。搜索时同时匹配 `formatName`、命令名和 `desc`，因此中文搜索也能命中。若未设置，列表中只显示原始命令名。
+
+> **`parts` 说明**：GMManager 在调用 handler 时，会自动将原始输入拆分后的字符串数组作为第一个参数注入。如果你的命令不需要原始文本，可以忽略该参数，但**函数签名中必须保留 `parts` 占位**。
+
+### 5.3 参数定义规范
+
+**推荐格式（新格式）：**
+
+```lua
+{
+    name     = "参数名",      -- 必填，显示在面板中
+    type     = "string",      -- string/int/number/float/bool
+    required = true,          -- true=必填，false=可选
+    default  = nil,           -- 可选参数的默认值
+    options  = {"A","B","C"}, -- 枚举选项 → 自动生成下拉框
+    range    = {1, 100},      -- 数值范围 → 自动生成滑块
+    desc     = "说明文字",    -- 额外描述
+}
+```
+
+**兼容格式（旧格式）：**
+
+```lua
+{ "参数名", "类型", 是否可选(bool), 默认值 }
+-- 例: { "quantity", "number", true, 1 }
+```
+
+> 旧格式由 GMManager 自动转换为新格式，但不支持 options/range/desc。
+
+---
+
+## 6. 如何新增 GM 命令组模块
+
+当你需要为一个新系统（如建筑、任务等）创建一组 GM 命令时：
+
+### 第 1 步：创建命令文件
+
+在 `GM/` 目录下新建文件，例如 `GM/BuildingGMCmd.lua`：
+
+```lua
+--- BuildingGMCmd — 建筑系统 GM 命令
+--- category = "building"
+
+local commands = {
+
+    ["build_upgrade"] = {
+        formatName = "升级建筑",
+        desc    = "立即升级建筑",
+        params  = {
+            { name = "building_id", type = "int", required = true, desc = "建筑ID" },
+            { name = "level", type = "int", required = false, default = 1,
+              range = {1, 10}, desc = "升到几级" },
+        },
+        handler = function(parts, buildingId, level)
+            level = level or 1
+            -- TODO: 调用游戏逻辑
+            return string.format("建筑 %d 已升级到 %d 级", buildingId, level)
+        end,
+    },
+
+    ["build_list"] = {
+        formatName = "列出建筑",
+        desc       = "列出所有建筑",
+        privileged = true,   -- 需要访问全局对象
+        params     = {},
+        handler    = function(parts)
+            -- TODO: 遍历建筑数据
+            return "建筑列表: ..."
+        end,
+    },
+
+}
+
+-- ⚠️ 必须以这种格式 return
+return { category = "building", commands = commands }
+```
+
+### 第 2 步：注册到 GMCmdRegistry
+
+打开 `GM/GMCmdRegistry.lua`，添加一行：
+
+```lua
+local GMCmdRegistry = {
+    "GM.PurchaseGMCmd",
+    "GM.AchievementGMCmd",
+    "GM.InventoryGMCmd",
+    "GM.ResourceGMCmd",
+    "GM.BuildingGMCmd",      -- ← 新增这一行
+}
+return GMCmdRegistry
+```
+
+### 完成！
+
+重启游戏后，面板左侧会自动出现 `▼ building (2)` 分类和对应命令。
+
+### 模块文件模板
+
+```lua
+--- [模块名]GMCmd — [系统名] GM 命令
+--- category = "[分类名]"
+
+local commands = {
+    ["命令名"] = {
+        formatName = "中文显示名",
+        desc    = "命令描述",
+        params  = {
+            { name = "参数名", type = "类型", required = true/false, desc = "说明" },
+        },
+        handler = function(parts, ...)       -- ⚠️ 第1个参数固定为 parts
+            return "执行结果"
+        end,
+    },
+}
+
+return { category = "分类名", commands = commands }
+```
+
+> **💡 Tip: category 支持中文**
+>
+> `category` 字段决定了面板左侧的分组标题名称。如果希望策划看到中文分组名，可以直接写中文，例如：
+>
+> ```lua
+> return { category = "steam_purchase买卖", commands = commands }
+> -- 面板左侧将显示: ▼ steam_purchase买卖 (8)
+> ```
+>
+> 当前项目中 `PurchaseGMCmd.lua` 已经这样使用了。完全写中文也可以：
+>
+> ```lua
+> return { category = "建筑系统", commands = commands }
+> -- 面板左侧将显示: ▼ 建筑系统 (2)
+> ```
+>
+> 搜索框同时支持中文关键词匹配 category、formatName 和 desc，策划可以用中文快速检索命令。
+
+---
+
+---
+
+## 8. 常见问题
+
+**Q: 新增命令后面板中看不到？**
+A: 确认已在 `GMCmdRegistry.lua` 中注册模块路径，且文件 return 格式正确：`return { category = "xxx", commands = commands }`
+
+**Q: 命令执行报 "参数错误"？**
+A: 检查参数的 `required`、`type`、`options`、`range` 定义是否与实际输入匹配。
+
+**Q: privileged 和普通命令有什么区别？**
+A: 普通命令在沙盒环境执行（只能访问安全函数 + _GDC/UE 只读引用），`privileged = true` 的命令在全局环境执行，可以访问 `_G` 的所有内容。需要访问全局状态或调用特殊 API 时使用。
+
+**Q: 历史记录保存在哪？**
+A: `{ProjectSavedDir}/GMHistory.json`，最多 200 条，关闭面板或执行 `save_history` 时保存。
+
+**Q: handler 的第一个参数 `parts` 是什么？**
+A: GMManager 执行命令时，会把用户输入拆分后的原始字符串数组（去掉命令名后的剩余部分）作为 `parts` 注入到 handler 的第 1 个参数位置。例如用户输入 `add_resource Food 100`，则 `parts = {"Food", "100"}`，后续参数 `arg1="Food"` (或经过类型转换后的值)。即使你的命令不使用 parts，**签名中也必须保留它占位**。
+
+**Q: formatName 不填会怎样？**
+A: 不填则面板中命令名位置会显示原始命令名（英文），搜索也只匹配英文名和 desc。建议填写中文名方便策划使用。
+
+**Q: category 可以写中文吗？**
+A: 可以。`category` 决定了面板左侧分组折叠的标题，写中文后策划在面板中看到的就是中文分组名。例如 `PurchaseGMCmd.lua` 中已使用 `category = "steam_purchase买卖"`，完全中文如 `"建筑系统"` 也没有问题。
+
+---
+
+## 9. 蓝图控件清单
+
+以下是 Lua 脚本中引用的 UMG 控件，需要在对应蓝图中创建：
+
+### GMPanel 蓝图
+
+| 控件名 | 类型 | 说明 |
+|--------|------|------|
+| BtnClose | Button | 关闭面板 |
+| TxtTitle | TextBlock | 面板标题 |
+| TxtForSearchGM | TextBlock | 搜索框标签（"搜索:"） |
+| EditSearch | EditableTextBox | 搜索框 |
+| ImgTitlePanelBG | Image | 顶栏区域背景 |
+| ImgCmdPanelBG | Image | 左列命令列表背景 |
+| ImgMidPanelBG | Image | 中列区域背景 |
+| ImgHistoryPanelBG | Image | 右列历史区域背景 |
+| ScrollCmdList | ScrollBox | 命令列表滚动容器 |
+| TxtParamHint | TextBlock | 命令名+说明 |
+| ScrollParamList | ScrollBox | 参数输入列表 |
+| ScrollOutput | ScrollBox | 输出日志滚动容器 |
+| TxtOutput | TextBlock | 输出日志文字 |
+| EditCmdInput | MultiLineEditableTextBox | 命令预览/手动输入框 |
+| BtnExecute | Button | 执行按钮 |
+| TxtBtnExecute | TextBlock | 执行按钮文字 |
+| BtnClear | Button | 清空按钮 |
+| TxtBtnClear | TextBlock | 清空按钮文字 |
+| BtnClearOutput | Button | 清空日志按钮 |
+| ScrollHistory | ScrollBox | 历史列表滚动容器 |
+| BtnClearHistory | Button | 清空历史按钮 |
+
+### UIE_GMCmdItem 蓝图
+
+| 控件名 | 类型 | 说明 |
+|--------|------|------|
+| BtnRoot | Button | 整行可点击 |
+| TxtLabel | TextBlock | 命令模式 — 显示中文名(formatName) |
+| TxtDescri | TextBlock | 命令模式 — 显示原始命令名 |
+| TxtTitle | TextBlock | 标题模式 — 显示组标题（如 "▼ resource (2)"） |
+
+---
+
+## 10. 变更记录
+
+### 2026-04-02 — UI 中文化改造 & handler 参数调整
+
+**UI 面板改动 (`GMPanel.lua`)**：
+- 命令列表左列改为显示 `formatName`（中文名），原始命令名显示在描述行
+- 输入框+执行按钮+清空按钮从日志上方移到日志下方
+- 历史记录不再显示时间，改为显示 formatName（中文名）
+- 新增 "搜索:" 标签控件 `TxtForSearchGM`，排在搜索框前
+- 新增 4 个背景 Image 控件用于区域视觉分隔
+- 搜索支持中文关键词匹配 formatName
+
+**列表条目改动 (`UIE_GMCmdItem.lua`)**：
+- 新增 `TxtTitle` 控件支持
+- 新增双模式切换：`SetTitleMode(text)` 标题模式 / `SetCmdMode()` 命令模式
+
+**核心引擎改动 (`GMManager.lua`)**：
+- `RegisterCommand` 存储 `formatName` 字段
+- `GetCommandList` 返回 `formatName`，搜索过滤同时匹配 `formatName`
+- `Execute` 方法中 `table.insert(args, 1, parts)`：将原始 parts 数组作为 handler 第 1 个参数注入
+
+**所有 GM 命令模块改动**（9 个文件）：
+- 每个命令新增 `formatName` 字段（中文名）
+- handler 函数签名第 1 个参数改为 `parts`（原始输入数组），业务参数后移
+
+### 2026-03-30 — 初始版本
+- GM 面板框架搭建，命令列表/参数面板/日志/历史功能完成
+- 支持 category 分组折叠、搜索过滤、参数自动控件生成
+- 支持新旧参数格式、沙盒/特权执行模式、历史持久化

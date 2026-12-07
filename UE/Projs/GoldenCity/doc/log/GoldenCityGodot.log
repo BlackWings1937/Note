@@ -1,0 +1,804 @@
+[17:51:37:951:0] 日志系统已启动，文件: D:\Steam\steamapps\common\GoldenCity\UEPackage\GoldenCity\Saved\Logs\GoldenCityGodot.log
+[17:51:37:963:0] ================ Steam 初始化开始 ================
+[17:51:37:963:0] [Steam] AppId=4220280, Shipping=False, Platform=Windows
+[17:51:37:963:0] [Steam] 可执行目录: D:\Steam\steamapps\common\GoldenCity\
+[17:51:37:963:0] [Steam] 工作目录: D:\Steam\steamapps\common\GoldenCity
+[17:51:37:963:0] [Steam] 命令行: 
+[17:51:37:963:0] [Steam] steam_appid.txt 存在: False (路径: D:\Steam\steamapps\common\GoldenCity\steam_appid.txt)
+[17:51:37:963:0] [Steam] steam_api64.dll 存在: True (路径: D:\Steam\steamapps\common\GoldenCity\steam_api64.dll)
+[17:51:37:964:0] [Steam] 步骤1: 检查 RestartAppIfNecessary...
+[17:51:37:964:0] [Steam] 非 Shipping 构建，跳过 RestartAppIfNecessary 检查
+[17:51:37:964:0] [Steam] 步骤2: 调用 SteamClient.Init(4220280)...
+[17:51:38:072:0] [Steam] SteamClient.Init 返回，IsValid=True
+[17:51:38:072:0] ✅ Steam 初始化成功！SteamId=76561199061455480, Name=不叫国子
+[17:51:38:073:0] [Localization] 首屏语言决策 lang=zh-Hans source=steam
+[17:51:38:134:0] [AutoStartPrefs] SyncFromRegistry → 开机自启状态: False
+[17:51:38:136:0] [Config] 已加载 config.json | remote=wss://goldencity-ws-cn.qq.com:443 | localPort=8181 | debug=True
+[17:51:38:137:0] [AppRunMode] 运行模式 = DEBUG (feature=False, override='')
+[17:51:38:182:0] [RemoteReconnect] 已就绪（登录成功后激活）
+[17:51:38:183:0] [Config] 已注册 112 个配置表消息类型
+[17:51:38:186:0] ✅ [GameInfrastructure] 基础能力已初始化
+[17:51:38:186:0] [Config] 已加载 TechTreeUICfg: 23 条记录 (res.TechTreeUICfg)
+[17:51:38:186:0] [Config] 已加载 TechTreeSuccessorCfg: 23 条记录 (res.TechTreeSuccessorCfg)
+[17:51:38:186:0] [Config] 已加载 TechTreeUpgradeCfg: 63 条记录 (res.TechTreeUpgradeCfg)
+[17:51:38:186:0] [TechTreeModel] _LoadFromConfig → 节点数=23
+[17:51:38:187:0] [MiniGuide] GuideManager.Init 进入
+[17:51:38:187:0] [Config] 已加载 MiniGuideGroupCfg: 2 条记录 (res.GuideGroupCfg)
+[17:51:38:187:0] [Config] 已加载 MiniGuideConditionCfg: 10 条记录 (res.GuideConditionCfg)
+[17:51:38:187:0] [Config] 已加载 MiniGuideControlCfg: 3 条记录 (res.GuideControlCfg)
+[17:51:38:187:0] [Config] 已加载 MiniGuidePopupCfg: 2 条记录 (res.GuidePopupCfg)
+[17:51:38:208:0] [Config] 已加载 ShopBuyCostCfg: 4 条记录 (res.ShopBuyCostCfg)
+[17:51:38:208:0] [Config] 已加载 ConstCfg: 65 条记录 (res.ConstCfg)
+[17:51:38:209:0] [ShopManager] 兜底金价加载: 1金币=11.2100元 (ConstCfg Value[0]=112100)
+[17:51:38:209:0] [MiniGuide] GuideManager.Start 进入，组数=2, 控件项=3, 弹窗项=2
+[17:51:38:209:0] [MiniGuide] 引导组 1 未开启(IsOn=0)，跳过
+[17:51:38:209:0] [MiniGuide] 引导组 2 未开启(IsOn=0)，跳过
+[17:51:38:209:0] [MiniGuide] 全部引导组完成
+[17:51:38:210:0] --------------------------------------------------
+[17:51:38:210:0] 测试指南 (请按键盘数字键)：
+[17:51:38:210:0] [1] 打印玩家信息
+[17:51:38:210:0] [2] 获取 Steam 物品库存
+[17:51:38:210:0] [3] 用 Steam 覆盖层打开内部浏览器
+[17:51:38:210:0] [4] 用系统默认浏览器打开市场 (推荐宠物挂件使用)
+[17:51:38:210:0] [5] 打开库存页面
+[17:51:38:210:0] [6] 测试读取配置表
+[17:51:38:210:0] --------------------------------------------------
+[17:51:38:217:0] [GameMode] LoginGameMode 关卡开始
+[17:51:38:239:0] [ServerList] 开始读取服务器配置表: res://assets/Config/ServerListCfg.bin
+[17:51:38:239:0] [Config] 已加载 ServerListCfg: 9 条记录 (res.ServerListCfg)
+[17:51:38:239:0] [ServerList] 配置表读取成功: 9 条记录
+[17:51:38:239:0] [ServerList] 有效行: ID=1, Name=apollochen, Url=ws://9.134.4.24:10001
+[17:51:38:239:0] [ServerList] 有效行: ID=2, Name=willianyang, Url=ws://9.134.133.226:10001
+[17:51:38:239:0] [ServerList] 有效行: ID=3, Name=zhihonglin, Url=ws://21.6.243.62:10001
+[17:51:38:239:0] [ServerList] 有效行: ID=4, Name=orsonhe, Url=ws://21.214.44.162:10001
+[17:51:38:239:0] [ServerList] 有效行: ID=5, Name=dreamxwang, Url=ws://9.135.100.13:10001
+[17:51:38:239:0] [ServerList] 有效行: ID=6, Name=IDC(master内网), Url=ws://21.200.250.13:8080
+[17:51:38:239:0] [ServerList] 有效行: ID=7, Name=每日构建(master公网), Url=ws://1.13.121.184:30011
+[17:51:38:239:0] [ServerList] 有效行: ID=8, Name=WSS(master公网), Url=wss://goldencity-ws-cn.qq.com:443
+[17:51:38:239:0] [ServerList] 有效行: ID=9, Name=WSS(master海外), Url=wss://ws-pro.goldencityhw.com
+[17:51:38:239:0] [ServerList] 配置表生效: 9 个服务器（跳过 0 个无效行） -> apollochen(ws://9.134.4.24:10001), willianyang(ws://9.134.133.226:10001), zhihonglin(ws://21.6.243.62:10001), orsonhe(ws://21.214.44.162:10001), dreamxwang(ws://9.135.100.13:10001), IDC(master内网)(ws://21.200.250.13:8080), 每日构建(master公网)(ws://1.13.121.184:30011), WSS(master公网)(wss://goldencity-ws-cn.qq.com:443), WSS(master海外)(wss://ws-pro.goldencityhw.com)
+[17:51:38:245:0] [DebugLoginPanel] 已加载上次保存的偏好
+[17:51:38:246:0] [LoginGameMode] 登录场景初始化完成（DEBUG 面板）
+[17:51:38:246:0] [GameLevel] LoginGameLevel 进入
+[17:51:38:246:0] ✅ 伴生程序核心模块已启动
+[17:51:38:252:0] [DebugLoginPanel] 登录窗口已适配：800x630 @ (1520, 729)（面板最小 (440, 361)）
+[17:51:38:252:0] [Registry] 协议表就绪：32 条，已解析消息 402 个
+[17:51:38:252:0] [Local] Fleck 监听中: ws://127.0.0.1:8181
+[17:51:38:252:0] [Lifecycle] 看门狗已启动：握手超时=90s，静默超时=30s，引导壳宽限=5s
+[17:51:38:252:0] [Lifecycle] 本地 Server 已启动，等待 Godot 端登录
+[17:51:42:893:279] [DebugLoginPanel] 选择服务器[1]: willianyang -> ws://9.134.133.226:10001
+[17:51:42:894:279] [DebugLoginPanel] 偏好已保存: SteamID=20268201, SteamName=20268201
+[17:51:42:907:280] [Gateway] Debug 登录：steamId=20268201, name=20268201, url=ws://9.134.133.226:10001
+[17:51:42:907:280] [Remote] 正在连接服务器: ws://9.134.133.226:10001/
+[17:51:42:976:285] [Remote] 服务器连接成功
+[17:51:42:976:285] [Remote] 已发送 LoginReq, Name=20268201
+[17:51:43:159:296] [Net] Rsp Login (2/0) => LoginRsp
+[17:51:43:159:296] [ScoreManager] 登录解析资源数据完成
+[17:51:43:159:296] [BuildingManager] 登录解析建筑数据，数量=1
+[17:51:43:160:296] [LoginGameMode] 登录成功，切换到主城关卡
+[17:51:43:160:296] [Config] 已加载 FuncControlCfg: 70 条记录 (res.FuncControlCfg)
+[17:51:43:160:296] [CompanionRule] 伴生门槛=99（FuncControlCfg FunctionID=IdlingTreasure/SubID=2，事件=ReachPlayerLevel）
+[17:51:43:170:296] [IdlingTreasure] 登录全量初始化，桶数=6，建筑数=3
+[17:51:43:170:296] [MailManager] 登录成功，拉取邮件列表
+[17:51:43:170:296] [ItemManager] 登录成功，拉取道具列表
+[17:51:43:170:296] [TechTreeModel] ApplyLoginSync → 已同步玩家科技等级：应用=0，跳过=0
+[17:51:43:170:296] [TechTreeManager] 登录同步完成
+[17:51:43:171:296] [GameMode] LoginGameMode 关卡结束
+[17:51:43:171:296] [LoginGameMode] 登录场景已清理
+[17:51:43:171:296] [GameLevel] LoginGameLevel 离开
+[17:51:43:174:296] [GameMode] MainCityGameMode 关卡开始
+[17:51:43:536:296] WARNING: [Furnace] 场景缺少 ShakePivot/Sprite 节点，降级为旧 AnimatedSprite2D 模式；建议更新场景文件。
+[17:51:43:536:296] at: void Furnace._Ready()
+[17:51:43:545:296] [MainCityGameMode] 主场景美术（Main.tscn）已加载，子节点=22
+[17:51:43:545:296]   [0] ChestLayer (Node2D) visible=True pos=(100, 200)
+[17:51:43:546:296]   [1] SnowGround (Sprite2D) visible=True pos=(271.034, 494.13745)
+[17:51:43:546:296]   [2] Tree (TreeSway) visible=False pos=(54.999935, 476.00003)
+[17:51:43:546:296]   [3] Tree2 (Sprite2D) visible=False pos=(24.424965, 481.59717)
+[17:51:43:546:296]   [4] Tree3 (Sprite2D) visible=False pos=(26.999931, 536.9999)
+[17:51:43:546:296]   [5] Tree4 (Sprite2D) visible=False pos=(449.42514, 488.5972)
+[17:51:43:546:296]   [6] Tree5 (Sprite2D) visible=False pos=(461.42508, 512.59717)
+[17:51:43:546:296]   [7] Tree6 (TreeSway) visible=False pos=(71.42498, 495.5972)
+[17:51:43:546:296]   [8] Tree7 (Sprite2D) visible=False pos=(56.324966, 516.2931)
+[17:51:43:546:296]   [9] CharacterMiner (CharacterMiner) visible=False pos=(239.99997, 412)
+[17:51:43:546:296]   [10] CharacterWorker (CharacterWorker) visible=False pos=(98.999985, 435)
+[17:51:43:546:296]   [11] CharacterHunter (CharacterHunter) visible=False pos=(178, 456.46277)
+[17:51:43:546:296]   [12] WoodResource (ResourceHarvest) visible=False pos=(412.99997, 474.00003)
+[17:51:43:546:296]   [13] CoalResource (ResourceHarvest) visible=False pos=(86.00001, 456)
+[17:51:43:546:296]   [14] Furnace (Furnace) visible=True pos=(273.44824, 418.72424)
+[17:51:43:546:296]   [15] ChestLayer2 (Node2D) visible=False pos=(267.24152, 353.44855)
+[17:51:43:546:296]   [16] FoodResource (ResourceHarvest) visible=False pos=(304, 515.00006)
+[17:51:43:546:296]   [17] TechResource (ResourceHarvest) visible=False pos=(168.00002, 496.00003)
+[17:51:43:546:296]   [18] CoinLayer (Node2D) visible=True pos=(0, 0)
+[17:51:43:546:296]   [19] FloatingLayer (Node2D) visible=True pos=(0, 0)
+[17:51:43:546:296]   [20] SnowCursor (SnowCursor) visible=True pos=(0, 0)
+[17:51:43:546:296]   [21] UI (CanvasLayer)  
+[17:51:43:558:296] [MainCityGameMode] 屏幕高度=2160，应用默认缩放档位: 2x
+[17:51:43:573:296] [MainCityGameMode] 窗口缩放已应用: 档位=2x 屏幕=3840x2160 ContentScaleFactor=1.979
+[17:51:43:574:296] [TreasureController] 宝箱接线完成（左=合并箱[英雄+熔炉+配件], 右=资源箱[伐木+采矿]）
+[17:51:43:574:296] [MainCityGameMode] 主城场景初始化完成
+[17:51:43:574:296] [GameLevel] MainCityGameLevel 进入
+[17:51:43:574:296] [Net] 登录回包 RoleID=20268201 Name=20268201 Score[6] Building[1] Laborer[0] FuncUnlock[14] WorldEnergy=39706 EnableGM=True
+[17:51:43:574:296] [Dispatcher][DEBUG] 下行帧 PT=2 SPT=0 (Login)
+[17:51:43:574:296] [Lifecycle] 状态切换: Init → StandaloneMode
+[17:51:43:575:296] [Heartbeat] 已启动（每 5 秒一次）
+[17:51:43:575:296] [Lifecycle] 正常模式：Godot 已登录，拉起 UE
+[17:51:43:575:296] [Lifecycle] 已拉起并托管 UE: D:\Steam\steamapps\common\GoldenCity\UEPackage\GoldenCityClient.exe  -GodotLaunched (PID=52984)
+[17:51:43:575:296] [Lifecycle] 状态切换: StandaloneMode → UeLaunching
+[17:51:43:575:296] [CompanionVisibility] AppState=UeLaunching => 伴生程序 Minimized
+[17:51:43:577:296] [WindowManager] 伴生程序显隐 => Minimized
+[17:51:43:577:296] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:51:43:577:296] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:51:43:577:296] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:51:43:577:296] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:51:43:577:296] [Net] Rsp Mail (29/1) => MailRsp
+[17:51:43:577:296] [Net] 邮件列表 共2封
+[17:51:43:577:296] [Net] Rsp Item (9/3) => ItemRsp
+[17:51:43:577:296] [ItemManager][DEBUG] ItemRsp SubMsg=3 (List)
+[17:51:43:577:296] [ItemManager] 道具全量数据就绪，条目数=0，背包容量=261，仓库页签数=2
+[17:51:43:577:296] [AccessoryManager] ItemModel 数据就绪，派发配件数据就绪事件
+[17:51:43:577:296] [Net] 物品列表 共0件
+[17:51:43:577:296] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:51:43:577:296] [Dispatcher][DEBUG] 下行帧 PT=29 SPT=1 (Mail)
+[17:51:43:577:296] [Dispatcher][DEBUG] 下行帧 PT=9 SPT=3 (Item)
+[17:51:43:746:312] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:51:43:746:312] [Net] 心跳回包 ClientTime=1787219503 ServerTime=1787219503 WorldEnergy=39706
+[17:51:43:746:312] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:51:48:424:990] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:51:48:424:990] [Net] 心跳回包 ClientTime=1787219508 ServerTime=1787219508 WorldEnergy=39706
+[17:51:48:424:990] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:51:53:434:1716] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:51:53:434:1716] [Net] 心跳回包 ClientTime=1787219513 ServerTime=1787219513 WorldEnergy=39706
+[17:51:53:434:1716] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:51:55:319:1989] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:51:55:319:1989] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:51:55:319:1989] code: Method/function failed. Returning: Ref<Resource>()
+[17:51:55:320:1989] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:51:55:320:1989] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:51:55:320:1989] code: Condition "err != OK" is true. Returning: ret
+[17:51:58:519:2453] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:51:58:519:2453] [Net] 心跳回包 ClientTime=1787219518 ServerTime=1787219518 WorldEnergy=39706
+[17:51:58:519:2453] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:03:418:3163] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:03:418:3163] [Net] 心跳回包 ClientTime=1787219523 ServerTime=1787219523 WorldEnergy=39706
+[17:52:03:418:3163] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:04:025:3251] [Local] UE 已连入
+[17:52:04:025:3251] [Lifecycle] UE 握手完成，拉起→连入耗时 20.9s
+[17:52:04:025:3251] [Lifecycle] 状态切换: UeLaunching → ProxyMode
+[17:52:04:025:3251] [Heartbeat] 已停止
+[17:52:04:025:3251] [CompanionVisibility] AppState=ProxyMode => 伴生程序 Hidden
+[17:52:04:027:3251] [WindowManager] 伴生程序显隐 => Hidden
+[17:52:04:053:3255] [Net] Req Login (2/0) => LoginReq
+[17:52:04:053:3255] [Local] UE请求向服务器转发数据98
+[17:52:04:053:3255] [Local] UE LoginReq Name 不匹配，已覆盖："不叫国子" → "20268201"
+[17:52:04:163:3271] [Remote] 转发服务器消息给客户端358
+[17:52:04:163:3271] [Net] Rsp Login (2/0) => LoginRsp
+[17:52:04:163:3271] [ScoreManager] 登录解析资源数据完成
+[17:52:04:163:3271] [BuildingManager] 登录解析建筑数据，数量=1
+[17:52:04:163:3271] [Net] 登录回包 RoleID=20268201 Name=20268201 Score[6] Building[1] Laborer[0] FuncUnlock[14] WorldEnergy=39706 EnableGM=True
+[17:52:04:164:3271] [Dispatcher][DEBUG] 下行帧 PT=2 SPT=0 (Login)
+[17:52:04:177:3273] [Net] Req WorldGold (14/1) => WorldGoldReq
+[17:52:04:177:3273] [Local] UE请求向服务器转发数据7
+[17:52:04:177:3273] [Net] Req Counter (15/1) => CounterReq
+[17:52:04:177:3273] [Local] UE请求向服务器转发数据18
+[17:52:04:184:3274] [Net] Req Quest (20/1) => QuestReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据7
+[17:52:04:184:3274] [Net] Req Item (9/3) => ItemReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据7
+[17:52:04:184:3274] [Net] Req Trade (24/1) => TradeReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据37
+[17:52:04:184:3274] [Net] Req Mail (29/1) => MailReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据7
+[17:52:04:184:3274] [Net] Req WorldEnergy (8/3) => WorldEnergyReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据7
+[17:52:04:184:3274] [Net] Req EnergyPool (10/1) => EnergyPoolReq
+[17:52:04:184:3274] [Local] UE请求向服务器转发数据7
+[17:52:04:198:3276] [Remote] 转发服务器消息给客户端36
+[17:52:04:198:3276] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:04:198:3276] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:04:198:3276] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:04:198:3276] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:04:198:3276] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:04:211:3278] [Remote] 转发服务器消息给客户端26
+[17:52:04:212:3278] [Net] Rsp WorldGold (14/1) => WorldGoldRsp
+[17:52:04:212:3278] [Net] 金币理论产出 Total=306178 Rate=158564 TotalCoin=2100000
+[17:52:04:212:3278] [Remote] 转发服务器消息给客户端7
+[17:52:04:212:3278] [Net] Rsp Counter (15/1) => CounterRsp
+[17:52:04:212:3278] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=1 (WorldGold)
+[17:52:04:212:3278] [Dispatcher][DEBUG] 下行帧 PT=15 SPT=1 (Counter)
+[17:52:04:218:3279] [Remote] 转发服务器消息给客户端3108
+[17:52:04:218:3279] [Net] Rsp Quest (20/1) => QuestRsp
+[17:52:04:218:3279] [Net] 任务列表 共100个
+[17:52:04:218:3279] [Remote] 转发服务器消息给客户端32
+[17:52:04:219:3279] [Net] Rsp Item (9/3) => ItemRsp
+[17:52:04:219:3279] [ItemManager][DEBUG] ItemRsp SubMsg=3 (List)
+[17:52:04:219:3279] [ItemManager] 道具全量数据就绪，条目数=0，背包容量=261，仓库页签数=2
+[17:52:04:219:3279] [AccessoryManager] ItemModel 数据就绪，派发配件数据就绪事件
+[17:52:04:219:3279] [Net] 物品列表 共0件
+[17:52:04:219:3279] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=1 (Quest)
+[17:52:04:219:3279] [Dispatcher][DEBUG] 下行帧 PT=9 SPT=3 (Item)
+[17:52:04:273:3287] [Remote] 转发服务器消息给客户端452
+[17:52:04:274:3287] [Net] Rsp Trade (24/1) => TradeRsp
+[17:52:04:274:3287] [Net] 交易查询 Item=100001 价格记录16条 2026-05-12~2026-08-20
+[17:52:04:274:3287] [Remote] 转发服务器消息给客户端57
+[17:52:04:274:3287] [Net] Rsp Mail (29/1) => MailRsp
+[17:52:04:274:3287] [Net] 邮件列表 共2封
+[17:52:04:274:3287] [Dispatcher][DEBUG] 下行帧 PT=24 SPT=1 (Trade)
+[17:52:04:274:3287] [Dispatcher][DEBUG] 下行帧 PT=29 SPT=1 (Mail)
+[17:52:04:280:3288] [Remote] 转发服务器消息给客户端18
+[17:52:04:280:3288] [Net] Rsp WorldEnergy (8/3) => WorldEnergyRsp
+[17:52:04:281:3288] [Net] 热能池 PoolCount=1 WorldTotal=39706
+[17:52:04:281:3288] [Remote] 转发服务器消息给客户端15
+[17:52:04:281:3288] [Net] Rsp EnergyPool (10/1) => EnergyPoolRsp
+[17:52:04:281:3288] [Dispatcher][DEBUG] 下行帧 PT=8 SPT=3 (WorldEnergy)
+[17:52:04:281:3288] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=1 (EnergyPool)
+[17:52:04:432:3310] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:04:432:3310] [Local] UE请求向服务器转发数据7
+[17:52:04:467:3315] [Remote] 转发服务器消息给客户端7
+[17:52:04:467:3315] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:04:467:3315] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=0, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:04:467:3315] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:04:487:3318] [Net] Req Trade (24/1) => TradeReq
+[17:52:04:487:3318] [Local] UE请求向服务器转发数据37
+[17:52:04:488:3318] [Net] Req Trade (24/1) => TradeReq
+[17:52:04:488:3318] [Local] UE请求向服务器转发数据37
+[17:52:04:619:3337] [Remote] 转发服务器消息给客户端2008
+[17:52:04:619:3337] [Net] Rsp Trade (24/1) => TradeRsp
+[17:52:04:619:3337] [Net] 交易查询 Item=100001 价格记录88条 2024-09-19~2026-08-20
+[17:52:04:619:3337] [Dispatcher][DEBUG] 下行帧 PT=24 SPT=1 (Trade)
+[17:52:04:688:3347] [Remote] 转发服务器消息给客户端1706
+[17:52:04:688:3347] [Net] Rsp Trade (24/1) => TradeRsp
+[17:52:04:688:3347] [Net] 交易查询 Item=100001 价格记录98条 2018-04-20~2026-08-20
+[17:52:04:688:3347] [Dispatcher][DEBUG] 下行帧 PT=24 SPT=1 (Trade)
+[17:52:07:325:3729] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:52:07:325:3729] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:52:07:325:3729] code: Method/function failed. Returning: Ref<Resource>()
+[17:52:07:326:3729] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:52:07:326:3729] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:52:07:326:3729] code: Condition "err != OK" is true. Returning: ret
+[17:52:09:173:3997] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:09:173:3997] [Local] UE请求向服务器转发数据9
+[17:52:09:290:4014] [Remote] 转发服务器消息给客户端41
+[17:52:09:290:4014] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:09:290:4014] [Net] 心跳回包 ClientTime=1787219529 ServerTime=1787219529 WorldEnergy=39706
+[17:52:09:290:4014] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:14:175:4722] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:14:175:4722] [Local] UE请求向服务器转发数据15
+[17:52:14:306:4741] [Remote] 转发服务器消息给客户端41
+[17:52:14:306:4741] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:14:306:4741] [Net] 心跳回包 ClientTime=1787219534 ServerTime=1787219534 WorldEnergy=39706
+[17:52:14:306:4741] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:19:184:5448] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:19:184:5448] [Local] UE请求向服务器转发数据15
+[17:52:19:316:5467] [Remote] 转发服务器消息给客户端41
+[17:52:19:316:5467] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:19:316:5467] [Net] 心跳回包 ClientTime=1787219539 ServerTime=1787219539 WorldEnergy=39706
+[17:52:19:316:5467] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:19:331:5469] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:52:19:331:5469] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:52:19:331:5469] code: Method/function failed. Returning: Ref<Resource>()
+[17:52:19:332:5469] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:52:19:332:5469] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:52:19:332:5469] code: Condition "err != OK" is true. Returning: ret
+[17:52:21:675:5809] [Local] UE请求向服务器转发数据17
+[17:52:21:703:5813] [Remote] 转发服务器消息给客户端24
+[17:52:21:703:5813] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:21:703:5813] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:24:187:6173] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:24:187:6173] [Local] UE请求向服务器转发数据15
+[17:52:24:297:6189] [Remote] 转发服务器消息给客户端41
+[17:52:24:297:6189] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:24:297:6189] [Net] 心跳回包 ClientTime=1787219544 ServerTime=1787219544 WorldEnergy=39706
+[17:52:24:298:6189] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:29:189:6898] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:29:189:6898] [Local] UE请求向服务器转发数据15
+[17:52:29:300:6914] [Net] Req ClientReport (13/0) => ClientReportReq
+[17:52:29:300:6914] [Local] UE请求向服务器转发数据5
+[17:52:29:307:6915] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:29:307:6915] [Local] UE请求向服务器转发数据7
+[17:52:29:320:6917] [Remote] 转发服务器消息给客户端41
+[17:52:29:320:6917] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:29:320:6917] [Net] 心跳回包 ClientTime=1787219549 ServerTime=1787219549 WorldEnergy=39706
+[17:52:29:320:6917] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:29:362:6923] [Remote] 转发服务器消息给客户端21
+[17:52:29:362:6923] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:29:362:6923] [Net] 积分更新 Type=Gold Delta=200000 Value=200000 BldgID=0 NextAward=0s
+[17:52:29:362:6923] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:29:389:6927] [Remote] 转发服务器消息给客户端17
+[17:52:29:389:6927] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:29:389:6927] [ScoreManager] 金币产出通知 TotalMicroGold=200000 Delta=200000 Reason=BornAward
+[17:52:29:390:6927] [Net] 金币产出 MicroΔ=200000 TotalMicro=200000 MicroBal=0 Reason=BornAward
+[17:52:29:390:6927] [Remote] 转发服务器消息给客户端5
+[17:52:29:390:6927] [Net] Rsp ClientReport (13/0) => ClientReportRsp
+[17:52:29:390:6927] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:29:390:6927] [Dispatcher][DEBUG] 下行帧 PT=13 SPT=0 (ClientReport)
+[17:52:29:417:6931] [Remote] 转发服务器消息给客户端7
+[17:52:29:417:6931] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:29:417:6931] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=0, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:29:417:6931] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:30:549:7095] [Local] UE请求向服务器转发数据17
+[17:52:30:555:7096] [Local] UE请求向服务器转发数据17
+[17:52:30:583:7100] [Remote] 转发服务器消息给客户端24
+[17:52:30:583:7100] [Remote] 转发服务器消息给客户端27
+[17:52:30:583:7100] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:30:583:7100] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:30:583:7100] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:30:583:7100] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:31:337:7209] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:52:31:337:7209] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:52:31:337:7209] code: Method/function failed. Returning: Ref<Resource>()
+[17:52:31:338:7209] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:52:31:338:7209] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:52:31:338:7209] code: Condition "err != OK" is true. Returning: ret
+[17:52:33:916:7583] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:33:916:7583] [Local] UE请求向服务器转发数据7
+[17:52:33:916:7583] [Net] Req Building (7/9) => BuildingReq
+[17:52:33:916:7583] [Local] UE请求向服务器转发数据9
+[17:52:33:916:7583] [Local] UE请求向服务器转发数据17
+[17:52:33:916:7583] [Local] UE请求向服务器转发数据17
+[17:52:33:950:7588] [Remote] 转发服务器消息给客户端7
+[17:52:33:950:7588] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:33:950:7588] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=0, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:33:950:7588] [Remote] 转发服务器消息给客户端27
+[17:52:33:950:7588] [Net] Rsp Building (7/9) => BuildingRsp
+[17:52:33:950:7588] [Net] 建筑 SubMsg=QueryAward
+[17:52:33:950:7588] [Remote] 转发服务器消息给客户端27
+[17:52:33:951:7588] [Remote] 转发服务器消息给客户端30
+[17:52:33:951:7588] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:33:951:7588] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=9 (Building)
+[17:52:33:951:7588] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:33:951:7588] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:33:951:7588] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:33:951:7588] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:34:199:7624] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:34:199:7624] [Local] UE请求向服务器转发数据15
+[17:52:34:392:7652] [Remote] 转发服务器消息给客户端41
+[17:52:34:392:7652] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:34:392:7652] [Net] 心跳回包 ClientTime=1787219554 ServerTime=1787219554 WorldEnergy=39706
+[17:52:34:392:7652] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:34:958:7734] [Net] Req Building (7/1) => BuildingReq
+[17:52:34:958:7734] [Local] UE请求向服务器转发数据11
+[17:52:34:958:7734] [Local] UE请求向服务器转发数据17
+[17:52:34:958:7734] [Local] UE请求向服务器转发数据13
+[17:52:35:013:7742] [Remote] 转发服务器消息给客户端27
+[17:52:35:013:7742] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:35:013:7742] [Net] 积分更新 Type=Wood Delta=-180 Value=9820 BldgID=0 NextAward=0s
+[17:52:35:013:7742] [Remote] 转发服务器消息给客户端13
+[17:52:35:013:7742] [Net] Rsp Building (7/1) => BuildingRsp
+[17:52:35:013:7742] [Net] 建筑升级 ID=1 Type=Smelter Lv=0 Sec=2
+[17:52:35:013:7742] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:35:013:7742] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=1 (Building)
+[17:52:35:020:7743] [Remote] 转发服务器消息给客户端30
+[17:52:35:020:7743] [Remote] 转发服务器消息给客户端25
+[17:52:35:020:7743] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:35:020:7743] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:35:020:7743] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:35:020:7743] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:35:717:7844] [Net] Req Building (7/4) => BuildingReq
+[17:52:35:717:7844] [Local] UE请求向服务器转发数据13
+[17:52:35:779:7853] [Remote] 转发服务器消息给客户端27
+[17:52:35:779:7853] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:35:779:7853] [Net] 积分更新 Type=Diamond Delta=-1 Value=9999 BldgID=0 NextAward=0s
+[17:52:35:779:7853] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:35:813:7858] [Remote] 转发服务器消息给客户端11
+[17:52:35:813:7858] [Net] Rsp Building (7/2) => BuildingRsp
+[17:52:35:813:7858] [Net] 建筑更新 ID=1 Lv=1 Sec=0
+[17:52:35:813:7858] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=2 (Building)
+[17:52:35:834:7861] [Net] Req Building (7/9) => BuildingReq
+[17:52:35:834:7861] [Local] UE请求向服务器转发数据9
+[17:52:35:834:7861] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:35:834:7861] [Local] UE请求向服务器转发数据7
+[17:52:35:834:7861] [Local] UE请求向服务器转发数据17
+[17:52:35:834:7861] [Net] Req EnergyPool (10/1) => EnergyPoolReq
+[17:52:35:834:7861] [Local] UE请求向服务器转发数据7
+[17:52:35:855:7864] [Remote] 转发服务器消息给客户端899
+[17:52:35:855:7864] [Net] Rsp Quest (20/0) => QuestRsp
+[17:52:35:855:7864] [Net] 任务变更 Update[27] Removed[0]
+[17:52:35:855:7864] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[17:52:35:882:7868] [Remote] 转发服务器消息给客户端21
+[17:52:35:882:7868] [Net] Rsp EnergyPool (10/1) => EnergyPoolRsp
+[17:52:35:882:7868] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=1 (EnergyPool)
+[17:52:35:917:7873] [Remote] 转发服务器消息给客户端73
+[17:52:35:917:7873] [Net] Rsp Quest (20/0) => QuestRsp
+[17:52:35:917:7873] [Net] 任务变更 Update[2] Removed[0]
+[17:52:35:917:7873] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[17:52:35:944:7877] [Remote] 转发服务器消息给客户端9
+[17:52:35:945:7877] [Net] Rsp Building (7/2) => BuildingRsp
+[17:52:35:945:7877] [Net] 建筑更新 ID=18 Lv=0 Sec=0
+[17:52:35:945:7877] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=2 (Building)
+[17:52:35:965:7880] [Net] Req EnergyPool (10/1) => EnergyPoolReq
+[17:52:35:965:7880] [Local] UE请求向服务器转发数据7
+[17:52:35:972:7881] [Remote] 转发服务器消息给客户端22
+[17:52:35:972:7881] [Net] Rsp FuncUnlock (17/0) => FuncUnlockNty
+[17:52:35:972:7881] [Dispatcher][DEBUG] 下行帧 PT=17 SPT=0 (FuncUnlock)
+[17:52:35:979:7882] [Remote] 转发服务器消息给客户端13
+[17:52:35:979:7882] [Net] Rsp Building (7/4) => BuildingRsp
+[17:52:35:979:7882] [Net] 建筑加速 ID=1 Type=Smelter Lv=1 Sec=0
+[17:52:35:979:7882] [Remote] 转发服务器消息给客户端44
+[17:52:35:979:7882] [Net] Rsp Building (7/9) => BuildingRsp
+[17:52:35:979:7882] [Net] 建筑 SubMsg=QueryAward
+[17:52:35:979:7882] [Remote] 转发服务器消息给客户端15
+[17:52:35:979:7882] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:35:979:7882] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=100, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:35:979:7882] [Remote] 转发服务器消息给客户端36
+[17:52:35:979:7882] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=4 (Building)
+[17:52:35:979:7882] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=9 (Building)
+[17:52:35:979:7882] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:35:979:7882] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:35:979:7882] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:35:986:7883] [Remote] 转发服务器消息给客户端21
+[17:52:35:986:7883] [Net] Rsp EnergyPool (10/1) => EnergyPoolRsp
+[17:52:35:986:7883] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=1 (EnergyPool)
+[17:52:36:000:7885] [Remote] 转发服务器消息给客户端21
+[17:52:36:000:7885] [Net] Rsp EnergyPool (10/1) => EnergyPoolRsp
+[17:52:36:000:7885] [Net] Req EnergyPool (10/1) => EnergyPoolReq
+[17:52:36:000:7885] [Local] UE请求向服务器转发数据7
+[17:52:36:000:7885] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=1 (EnergyPool)
+[17:52:36:034:7890] [Remote] 转发服务器消息给客户端21
+[17:52:36:034:7890] [Net] Rsp EnergyPool (10/1) => EnergyPoolRsp
+[17:52:36:034:7890] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=1 (EnergyPool)
+[17:52:37:290:8072] [Local] UE请求向服务器转发数据17
+[17:52:37:290:8072] [Local] UE请求向服务器转发数据17
+[17:52:37:324:8077] [Remote] 转发服务器消息给客户端36
+[17:52:37:324:8077] [Remote] 转发服务器消息给客户端39
+[17:52:37:325:8077] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:37:325:8077] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:37:325:8077] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:37:325:8077] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:37:490:8101] [Remote] 转发服务器消息给客户端20
+[17:52:37:490:8101] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:37:490:8101] [Net] 积分更新 Type=Gold Delta=235 Value=200235 BldgID=0 NextAward=0s
+[17:52:37:490:8101] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:37:518:8105] [Remote] 转发服务器消息给客户端16
+[17:52:37:518:8105] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:37:518:8105] [Net] 金币产出 MicroΔ=235 TotalMicro=200235 MicroBal=0 Reason=TickOutput
+[17:52:37:518:8105] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:37:552:8110] [Net] Req WorldGold (14/3) => WorldGoldReq
+[17:52:37:552:8110] [Local] UE请求向服务器转发数据7
+[17:52:37:552:8110] [Remote] 转发服务器消息给客户端36
+[17:52:37:552:8110] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:37:552:8110] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:37:552:8110] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:37:552:8110] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:37:552:8110] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:37:580:8114] [Remote] 转发服务器消息给客户端36
+[17:52:37:580:8114] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:37:580:8114] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:37:580:8114] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:37:580:8114] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:37:580:8114] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:37:863:8155] [Local] UE请求向服务器转发数据17
+[17:52:37:863:8155] [Local] UE请求向服务器转发数据17
+[17:52:37:897:8160] [Remote] 转发服务器消息给客户端39
+[17:52:37:897:8160] [Remote] 转发服务器消息给客户端42
+[17:52:37:897:8160] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:37:897:8160] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:37:897:8160] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:37:897:8160] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:38:573:8258] [Net] Req Building (7/9) => BuildingReq
+[17:52:38:573:8258] [Local] UE请求向服务器转发数据9
+[17:52:38:573:8258] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:38:573:8258] [Local] UE请求向服务器转发数据7
+[17:52:38:608:8263] [Remote] 转发服务器消息给客户端44
+[17:52:38:608:8263] [Net] Rsp Building (7/9) => BuildingRsp
+[17:52:38:608:8263] [Net] 建筑 SubMsg=QueryAward
+[17:52:38:608:8263] [Remote] 转发服务器消息给客户端15
+[17:52:38:608:8263] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:38:608:8263] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=100, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:38:608:8263] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=9 (Building)
+[17:52:38:608:8263] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:38:842:8297] [Local] UE请求向服务器转发数据17
+[17:52:38:842:8297] [Local] UE请求向服务器转发数据17
+[17:52:38:877:8302] [Remote] 转发服务器消息给客户端42
+[17:52:38:877:8302] [Remote] 转发服务器消息给客户端45
+[17:52:38:877:8302] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:38:877:8302] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:38:877:8302] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:38:877:8302] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:39:208:8350] [Net] Req Heartbeat (4/0) => HeartbeatReq
+[17:52:39:208:8350] [Local] UE请求向服务器转发数据15
+[17:52:39:318:8366] [Net] Req Building (7/9) => BuildingReq
+[17:52:39:319:8366] [Local] UE请求向服务器转发数据9
+[17:52:39:319:8366] [Net] Req EnergyPool (10/3) => EnergyPoolReq
+[17:52:39:319:8366] [Local] UE请求向服务器转发数据7
+[17:52:39:367:8373] [Remote] 转发服务器消息给客户端41
+[17:52:39:367:8373] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:39:367:8373] [Net] 心跳回包 ClientTime=1787219559 ServerTime=1787219559 WorldEnergy=39806
+[17:52:39:367:8373] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:39:374:8374] [Remote] 转发服务器消息给客户端44
+[17:52:39:374:8374] [Net] Rsp Building (7/9) => BuildingRsp
+[17:52:39:374:8374] [Net] 建筑 SubMsg=QueryAward
+[17:52:39:374:8374] [Remote] 转发服务器消息给客户端15
+[17:52:39:374:8374] [Net] Rsp EnergyPool (10/3) => EnergyPoolRsp
+[17:52:39:374:8374] [EnergyPoolManager] GetEnergyDetail 更新：CurrentEnergy=100, MainSmelterCost=0项, SmelterCost=0项, CurrentCost=0项
+[17:52:39:374:8374] [Dispatcher][DEBUG] 下行帧 PT=7 SPT=9 (Building)
+[17:52:39:374:8374] [Dispatcher][DEBUG] 下行帧 PT=10 SPT=3 (EnergyPool)
+[17:52:39:518:8395] [Local] UE请求向服务器转发数据17
+[17:52:39:519:8395] [Local] UE请求向服务器转发数据17
+[17:52:39:553:8400] [Remote] 转发服务器消息给客户端45
+[17:52:39:553:8400] [Remote] 转发服务器消息给客户端48
+[17:52:39:553:8400] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:39:553:8400] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:39:553:8400] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:39:553:8400] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:40:174:8490] [Local] UE请求向服务器转发数据17
+[17:52:40:174:8490] [Local] UE请求向服务器转发数据17
+[17:52:40:209:8495] [Remote] 转发服务器消息给客户端48
+[17:52:40:209:8495] [Remote] 转发服务器消息给客户端51
+[17:52:40:209:8495] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:40:209:8495] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:40:209:8495] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:40:209:8495] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:41:651:8704] [Net] Req Quest (20/4) => QuestReq
+[17:52:41:651:8704] [Local] UE请求向服务器转发数据11
+[17:52:41:651:8704] [Local] UE请求向服务器转发数据17
+[17:52:41:651:8704] [Local] UE请求向服务器转发数据13
+[17:52:41:713:8713] [Remote] 转发服务器消息给客户端31
+[17:52:41:713:8713] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:41:713:8713] [Net] 积分更新 Type=Wood Delta=500 Value=10320 BldgID=0 NextAward=0s
+[17:52:41:713:8713] [Net] 积分更新 Type=Diamond Delta=500 Value=10499 BldgID=0 NextAward=0s
+[17:52:41:713:8713] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:41:747:8718] [Remote] 转发服务器消息给客户端41
+[17:52:41:747:8718] [Net] Rsp Quest (20/0) => QuestRsp
+[17:52:41:747:8718] [Net] 任务变更 Update[1] Removed[0]
+[17:52:41:747:8718] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[17:52:41:775:8722] [Remote] 转发服务器消息给客户端40
+[17:52:41:775:8722] [Net] Rsp Quest (20/0) => QuestRsp
+[17:52:41:775:8722] [Net] 任务变更 Update[1] Removed[0]
+[17:52:41:775:8722] [Remote] 转发服务器消息给客户端40
+[17:52:41:775:8722] [Net] Rsp Quest (20/4) => QuestRsp
+[17:52:41:775:8722] [Net] 任务提交 QuestID=100101
+[17:52:41:775:8722] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=0 (Quest)
+[17:52:41:775:8722] [Dispatcher][DEBUG] 下行帧 PT=20 SPT=4 (Quest)
+[17:52:41:782:8723] [Remote] 转发服务器消息给客户端51
+[17:52:41:782:8723] [Remote] 转发服务器消息给客户端44
+[17:52:41:782:8723] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:41:782:8723] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:41:782:8723] [Dispatcher][DEBUG] 下行帧 PT=30 SPT=2 (未注册)
+[17:52:41:782:8723] [Dispatcher] 未注册协议类型 30，丢弃
+[17:52:42:458:8821] [Remote] 转发服务器消息给客户端20
+[17:52:42:458:8821] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:42:459:8821] [Net] 积分更新 Type=Gold Delta=235 Value=200470 BldgID=0 NextAward=0s
+[17:52:42:459:8821] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:42:492:8826] [Remote] 转发服务器消息给客户端16
+[17:52:42:492:8826] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:42:493:8826] [Net] 金币产出 MicroΔ=235 TotalMicro=200470 MicroBal=0 Reason=TickOutput
+[17:52:42:493:8826] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:42:513:8829] [Net] Req WorldGold (14/3) => WorldGoldReq
+[17:52:42:513:8829] [Local] UE请求向服务器转发数据7
+[17:52:42:527:8831] [Remote] 转发服务器消息给客户端36
+[17:52:42:527:8831] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:42:527:8831] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:42:527:8831] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:42:527:8831] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:42:527:8831] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:42:548:8834] [Remote] 转发服务器消息给客户端36
+[17:52:42:548:8834] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:42:548:8834] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:42:548:8834] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:42:548:8834] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:42:548:8834] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:43:342:8949] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:52:43:342:8949] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:52:43:342:8949] code: Method/function failed. Returning: Ref<Resource>()
+[17:52:43:343:8949] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:52:43:343:8949] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:52:43:343:8949] code: Condition "err != OK" is true. Returning: ret
+[17:52:44:197:9073] [Net] Req Logout (3/0) => LogoutReq
+[17:52:44:197:9073] [Local] UE请求向服务器转发数据3
+[17:52:44:266:9083] [Net] Req Logout (3/0) => LogoutReq
+[17:52:44:266:9083] [Local] UE请求向服务器转发数据3
+[17:52:44:266:9083] [Net] Req Logout (3/0) => LogoutReq
+[17:52:44:266:9083] [Local] UE请求向服务器转发数据3
+[17:52:44:266:9083] [Local] UE 已断开（保持与服务器的远程连接）
+[17:52:44:266:9083] [Lifecycle] 状态切换: ProxyMode → StandaloneMode
+[17:52:44:266:9083] [Heartbeat] 已启动（每 5 秒一次）
+[17:52:44:376:9099] [Net] Rsp Logout (3/0) => LogoutRsp
+[17:52:44:376:9099] [Net] 登出回包 ServerTime=1787219564
+[17:52:44:376:9099] [Dispatcher][DEBUG] 下行帧 PT=3 SPT=0 (Logout)
+[17:52:44:459:9111] [Net] Rsp Logout (3/0) => LogoutRsp
+[17:52:44:459:9111] [Net] 登出回包 ServerTime=1787219564
+[17:52:44:459:9111] [Dispatcher][DEBUG] 下行帧 PT=3 SPT=0 (Logout)
+[17:52:44:555:9125] [Net] Rsp Logout (3/0) => LogoutRsp
+[17:52:44:555:9125] [Net] 登出回包 ServerTime=1787219564
+[17:52:44:556:9125] [Dispatcher][DEBUG] 下行帧 PT=3 SPT=0 (Logout)
+[17:52:44:666:9141] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:44:666:9141] [Net] 心跳回包 ClientTime=1787219564 ServerTime=1787219564 WorldEnergy=39806
+[17:52:44:666:9141] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:45:266:9228] [CompanionVisibility] AppState=StandaloneMode => 伴生程序 Visible
+[17:52:45:283:9228] [WindowManager] 伴生程序显隐 => Visible
+[17:52:46:061:9276] [Lifecycle] 检测到 UE 进程退出 (Process.Exited)，切换独立保活模式
+[17:52:47:645:9371] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:47:645:9371] [Net] 积分更新 Type=Gold Delta=235 Value=200705 BldgID=0 NextAward=0s
+[17:52:47:645:9371] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:47:661:9372] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:47:661:9372] [Net] 金币产出 MicroΔ=235 TotalMicro=200705 MicroBal=0 Reason=TickOutput
+[17:52:47:661:9372] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:47:695:9374] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:47:695:9374] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:47:695:9374] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:47:695:9374] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:47:695:9374] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:49:428:9478] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:49:428:9478] [Net] 心跳回包 ClientTime=1787219569 ServerTime=1787219569 WorldEnergy=39806
+[17:52:49:428:9478] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:52:678:9673] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:52:678:9673] [Net] 积分更新 Type=Gold Delta=235 Value=200940 BldgID=0 NextAward=0s
+[17:52:52:678:9673] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:52:715:9675] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:52:715:9675] [Net] 金币产出 MicroΔ=235 TotalMicro=200940 MicroBal=0 Reason=TickOutput
+[17:52:52:715:9675] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:52:761:9678] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:52:761:9678] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:52:761:9678] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:52:761:9678] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:52:762:9678] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:54:411:9777] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:54:411:9777] [Net] 心跳回包 ClientTime=1787219574 ServerTime=1787219574 WorldEnergy=39806
+[17:52:54:411:9777] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:52:55:363:9834] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:52:55:363:9834] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:52:55:363:9834] code: Method/function failed. Returning: Ref<Resource>()
+[17:52:55:363:9834] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:52:55:363:9834] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:52:55:363:9834] code: Condition "err != OK" is true. Returning: ret
+[17:52:57:661:9972] [Net] Rsp Score (6/1) => ScoreRsp
+[17:52:57:662:9972] [Net] 积分更新 Type=Gold Delta=243 Value=201183 BldgID=0 NextAward=0s
+[17:52:57:662:9972] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:52:57:695:9974] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:52:57:695:9974] [Net] 金币产出 MicroΔ=243 TotalMicro=201183 MicroBal=0 Reason=TickOutput
+[17:52:57:695:9974] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:52:57:728:9976] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:52:57:728:9976] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:52:57:728:9976] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:52:57:728:9976] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:52:57:728:9976] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:52:59:412:10077] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:52:59:412:10077] [Net] 心跳回包 ClientTime=1787219579 ServerTime=1787219579 WorldEnergy=37650
+[17:52:59:412:10077] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:02:662:10272] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:02:662:10272] [Net] 积分更新 Type=Gold Delta=235 Value=201418 BldgID=0 NextAward=0s
+[17:53:02:662:10272] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:02:678:10273] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:02:679:10273] [Net] 金币产出 MicroΔ=235 TotalMicro=201418 MicroBal=0 Reason=TickOutput
+[17:53:02:679:10273] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:02:712:10275] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:02:712:10275] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:02:712:10275] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:02:712:10275] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:02:712:10275] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:04:445:10379] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:04:445:10379] [Net] 心跳回包 ClientTime=1787219584 ServerTime=1787219584 WorldEnergy=39806
+[17:53:04:445:10379] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:07:363:10554] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:53:07:363:10554] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:53:07:363:10554] code: Method/function failed. Returning: Ref<Resource>()
+[17:53:07:364:10554] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:53:07:364:10554] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:53:07:364:10554] code: Condition "err != OK" is true. Returning: ret
+[17:53:07:695:10574] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:07:695:10574] [Net] 积分更新 Type=Gold Delta=235 Value=201653 BldgID=0 NextAward=0s
+[17:53:07:695:10574] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:07:712:10575] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:07:712:10575] [Net] 金币产出 MicroΔ=235 TotalMicro=201653 MicroBal=0 Reason=TickOutput
+[17:53:07:712:10575] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:07:745:10577] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:07:745:10577] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:07:745:10577] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:07:745:10577] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:07:745:10577] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:09:429:10678] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:09:429:10678] [Net] 心跳回包 ClientTime=1787219589 ServerTime=1787219589 WorldEnergy=39806
+[17:53:09:429:10678] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:12:662:10872] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:12:662:10872] [Net] 积分更新 Type=Gold Delta=235 Value=201888 BldgID=0 NextAward=0s
+[17:53:12:662:10872] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:12:679:10873] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:12:679:10873] [Net] 金币产出 MicroΔ=235 TotalMicro=201888 MicroBal=0 Reason=TickOutput
+[17:53:12:679:10873] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:12:712:10875] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:12:712:10875] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:12:712:10875] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:12:712:10875] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:12:712:10875] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:14:412:10977] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:14:412:10977] [Net] 心跳回包 ClientTime=1787219594 ServerTime=1787219594 WorldEnergy=39806
+[17:53:14:412:10977] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:17:679:11173] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:17:679:11173] [Net] 积分更新 Type=Gold Delta=235 Value=202123 BldgID=0 NextAward=0s
+[17:53:17:679:11173] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:17:695:11174] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:17:696:11174] [Net] 金币产出 MicroΔ=235 TotalMicro=202123 MicroBal=0 Reason=TickOutput
+[17:53:17:696:11174] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:17:729:11176] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:17:729:11176] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:17:729:11176] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:17:729:11176] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:17:729:11176] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:19:363:11274] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:53:19:363:11274] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:53:19:363:11274] code: Method/function failed. Returning: Ref<Resource>()
+[17:53:19:364:11274] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:53:19:364:11274] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:53:19:364:11274] code: Condition "err != OK" is true. Returning: ret
+[17:53:19:445:11279] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:19:446:11279] [Net] 心跳回包 ClientTime=1787219599 ServerTime=1787219599 WorldEnergy=39806
+[17:53:19:446:11279] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:22:729:11476] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:22:729:11476] [Net] 积分更新 Type=Gold Delta=235 Value=202358 BldgID=0 NextAward=0s
+[17:53:22:729:11476] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:22:746:11477] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:22:746:11477] [Net] 金币产出 MicroΔ=235 TotalMicro=202358 MicroBal=0 Reason=TickOutput
+[17:53:22:746:11477] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:22:779:11479] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:22:779:11479] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:22:779:11479] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:22:779:11479] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:22:779:11479] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:24:412:11577] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:24:412:11577] [Net] 心跳回包 ClientTime=1787219604 ServerTime=1787219604 WorldEnergy=39806
+[17:53:24:412:11577] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:27:696:11774] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:27:696:11774] [Net] 积分更新 Type=Gold Delta=235 Value=202593 BldgID=0 NextAward=0s
+[17:53:27:696:11774] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:27:712:11775] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:27:713:11775] [Net] 金币产出 MicroΔ=235 TotalMicro=202593 MicroBal=0 Reason=TickOutput
+[17:53:27:713:11775] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:27:746:11777] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:27:746:11777] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:27:746:11777] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:27:746:11777] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:27:746:11777] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:29:446:11879] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:29:446:11879] [Net] 心跳回包 ClientTime=1787219609 ServerTime=1787219609 WorldEnergy=39806
+[17:53:29:446:11879] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:31:364:11994] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:53:31:364:11994] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:53:31:364:11994] code: Method/function failed. Returning: Ref<Resource>()
+[17:53:31:365:11994] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:53:31:365:11994] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:53:31:365:11994] code: Condition "err != OK" is true. Returning: ret
+[17:53:32:702:12115] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:32:702:12115] [Net] 积分更新 Type=Gold Delta=235 Value=202828 BldgID=0 NextAward=0s
+[17:53:32:702:12115] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:32:729:12118] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:32:729:12118] [Net] 金币产出 MicroΔ=235 TotalMicro=202828 MicroBal=0 Reason=TickOutput
+[17:53:32:729:12118] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:32:762:12120] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:32:763:12120] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:32:763:12120] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:32:763:12120] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:32:763:12120] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:33:963:12192] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:33:963:12192] [Net] 心跳回包 ClientTime=1787219613 ServerTime=1787219613 WorldEnergy=39806
+[17:53:33:963:12192] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:37:779:12421] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:37:780:12421] [Net] 积分更新 Type=Gold Delta=235 Value=203063 BldgID=0 NextAward=0s
+[17:53:37:780:12421] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:37:796:12422] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:37:796:12422] [Net] 金币产出 MicroΔ=235 TotalMicro=203063 MicroBal=0 Reason=TickOutput
+[17:53:37:796:12422] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:37:829:12424] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:37:829:12424] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:37:829:12424] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:37:829:12424] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:37:829:12424] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:38:929:12490] [Net] Rsp Heartbeat (4/0) => HeartbeatRsp
+[17:53:38:929:12490] [Net] 心跳回包 ClientTime=1787219618 ServerTime=1787219618 WorldEnergy=39806
+[17:53:38:929:12490] [Dispatcher][DEBUG] 下行帧 PT=4 SPT=0 (Heartbeat)
+[17:53:42:729:12718] [Net] Rsp Score (6/1) => ScoreRsp
+[17:53:42:730:12718] [Net] 积分更新 Type=Gold Delta=235 Value=203298 BldgID=0 NextAward=0s
+[17:53:42:730:12718] [Dispatcher][DEBUG] 下行帧 PT=6 SPT=1 (Score)
+[17:53:42:763:12720] [Net] Rsp WorldGold (14/2) => WorldGoldRsp
+[17:53:42:763:12720] [Net] 金币产出 MicroΔ=235 TotalMicro=203298 MicroBal=0 Reason=TickOutput
+[17:53:42:763:12720] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=2 (WorldGold)
+[17:53:42:796:12722] [Net] Rsp WorldGold (14/3) => WorldGoldRsp
+[17:53:42:796:12722] [ScoreManager] 金币概览 CurrentPrice=8095 YesterdayPrice=7673 PriceChangeBp=549
+[17:53:42:796:12722] [ShopManager] 金币概览更新金价: 1金币=8.0950元 涨跌=5.49% (CurrentPrice=8095 PriceChangeBp=549)
+[17:53:42:796:12722] [Net] 世界金币 SubMsg=GetGoldSummary
+[17:53:42:796:12722] [Dispatcher][DEBUG] 下行帧 PT=14 SPT=3 (WorldGold)
+[17:53:42:946:12730] ERROR: No loader found for resource: res://assets/art/lighteffect.jpg (expected type: unknown)
+[17:53:42:946:12730] at: ResourceLoader::_load (core\io\resource_loader.cpp:332)
+[17:53:42:946:12730] code: Method/function failed. Returning: Ref<Resource>()
+[17:53:42:947:12730] ERROR: Error loading resource: 'res://assets/art/lighteffect.jpg'.
+[17:53:42:947:12730] at: CoreBind::ResourceLoader::load (core\core_bind.cpp:82)
+[17:53:42:947:12730] code: Condition "err != OK" is true. Returning: ret

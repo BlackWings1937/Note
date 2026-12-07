@@ -1,0 +1,155 @@
+settings:
+  summary_dir: "公告摘要"
+  raw_subdir: "原始报表"
+  gov_raw_subdir: "原始附件"
+  daily_lookback_days: 3
+  skip_summary_when_empty: true
+  download_files: true
+  sec_user_agent: "NoteFilingTracker/1.0 (774851951@qq.com)"
+  timezone: "Asia/Shanghai"
+  request_timeout_seconds: 30
+  gov_request_interval_seconds: 1.0
+  summary_split_gov: true
+
+companies:
+  - name: "腾讯控股"
+    folder: "腾讯"
+    market: "HKEX"
+    ticker: "00700"
+    enabled: true
+    collapse_categories:
+      - "P2-常规披露"
+
+  - name: "谷歌"
+    folder: "谷歌"
+    market: "SEC"
+    ticker: "GOOGL"
+    forms:
+      - "10-K"
+      - "10-Q"
+      - "8-K"
+    enabled: true
+
+  - name: "可口可乐"
+    folder: "可口可乐"
+    market: "SEC"
+    ticker: "KO"
+    forms:
+      - "10-K"
+      - "10-Q"
+      - "8-K"
+    enabled: true
+
+  - name: "英伟达"
+    folder: "英伟达"
+    market: "SEC"
+    ticker: "NVDA"
+    forms:
+      - "10-K"
+      - "10-Q"
+      - "8-K"
+    # 拉取 8-K 业绩条款（Item 2.02）下的 Exhibit 99.x 附件（新闻稿/CFO评论/补充财务信息）
+    exhibit_8k_items:
+      - "2.02"
+    exhibit_types:
+      - "EX-99"
+    enabled: true
+
+  - name: "AppLovin"
+    folder: "AppLovin"
+    market: "SEC"
+    ticker: "APP"
+    cik: "0001751008"
+    forms:
+      - "10-K"
+      - "10-Q"
+      - "8-K"
+    # 拉取 8-K 业绩条款（Item 2.02）下的 Exhibit 99.x 附件（业绩新闻稿/股东信等）
+    exhibit_8k_items:
+      - "2.02"
+    exhibit_types:
+      - "EX-99"
+    enabled: true
+
+gov_sources:
+  - name: "国家统计局-最新发布"
+    source_type: "GOV_STATS"
+    ticker: "STATS_ZXFB"
+    folder: "宏观与财政/国家统计局"
+    url: "https://www.stats.gov.cn/sj/zxfb/"
+    max_pages: 15
+    enabled: true
+
+  - name: "财政部-财政与债务数据"
+    source_type: "GOV_MOF"
+    ticker: "MOF_GKS"
+    folder: "宏观与财政/财政部"
+    url: "https://gks.mof.gov.cn/tongjishuju/"
+    max_pages: 15
+    enabled: true
+
+  - name: "财政部-综合财政数据"
+    source_type: "GOV_MOF"
+    ticker: "MOF_DATA"
+    folder: "宏观与财政/财政部"
+    url: "https://www.mof.gov.cn/zhengwuxinxi/caizhengshuju/"
+    max_pages: 3
+    enabled: true
+
+  - name: "财政部-补贴与预算政策"
+    source_type: "GOV_MOF"
+    ticker: "MOF_POLICY"
+    folder: "宏观与财政/财政部"
+    url: "https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/"
+    include_keywords:
+      - "补贴"
+      - "补助"
+      - "预算"
+      - "转移支付"
+      - "社保"
+      - "医保"
+      - "养老"
+      - "育儿"
+      - "以旧换新"
+      - "贴息"
+      - "国债"
+      - "行业补贴"
+      - "专项资金"
+      - "税收"
+      - "减税"
+      - "降费"
+      - "免征"
+      - "优惠政策"
+      - "地方债"
+      - "地方政府债"
+      - "专项债"
+      - "债务限额"
+    exclude_keywords:
+      - "采购"
+      - "招标"
+      - "人事"
+      - "任免"
+      - "录用"
+    max_pages: 20
+    enabled: true
+
+  - name: "财政部-税政司政策"
+    source_type: "GOV_MOF"
+    ticker: "MOF_SZS"
+    folder: "宏观与财政/财政部"
+    url: "https://szs.mof.gov.cn/zhengcefabu/"
+    exclude_keywords:
+      - "采购"
+      - "招标"
+      - "人事"
+      - "任免"
+    max_pages: 10
+    enabled: true
+
+  - name: "国家医保局-统计数据"
+    source_type: "GOV_NHSA"
+    ticker: "NHSA_STAT"
+    folder: "宏观与财政/国家医保局"
+    url: "https://www.nhsa.gov.cn/col/col7/"
+    max_pages: 5
+    enabled: true

@@ -1,0 +1,123 @@
+# Lua 报错弹窗（ErrorOverlayPanel）
+
+> 当 Lua 运行期间发生错误时，系统会自动弹出一个红屏面板，帮助开发者快速定位问题。
+![企业微信截图_1776088857720.png](/tencent/api/attachments/s3/url?attachmentid=43637818)
+---
+
+## 面板结构总览
+
+面板从上到下分为以下几个区域：
+
+```
+┌─────────────────────────────────────────────┐
+│  ✖ Lua Error                   2 / 3    [X] │  ← 标题栏
+│  #1  14:30:05 | #2  14:30:12 | #3  14:31:00 │  ← Tab 选项卡栏
+├─────────────────────────────────────────────┤
+│  attempt to index a nil value 'xxx'          │  ← 错误摘要（红色）
+│                                              │
+│  Script/System/Guide/BP_Guide.lua:42:        │  ← 堆栈详情（灰白色）
+│    in function 'OnClickBtn'                  │
+│  Script/Core/UI/UIManager.lua:128:           │
+│    in function 'OpenWindow'                  │
+│  ...                                         │
+├─────────────────────────────────────────────┤
+│  [14:30:12] attempt to index a nil value ... │  ← 可复制文本框
+│  Script/System/Guide/BP_Guide.lua:42: ...    │
+├─────────────────────────────────────────────┤
+│                                  [Clear All] │  ← 底部操作栏
+└─────────────────────────────────────────────┘
+```
+
+---
+
+## 各区域说明
+
+### 1. 标题栏
+
+| 元素 | 说明 |
+|------|------|
+| **✖ Lua Error** | 面板标题，始终显示 |
+| **错误计数**（如 `2 / 3`） | 格式为 `当前选中序号 / 总错误数`，无错误时显示 `No Errors` |
+| **关闭按钮 [X]** | 点击后关闭弹窗（不清除已收集的错误记录） |
+
+### 2. Tab 选项卡栏
+
+- 每条报错对应一个 Tab，格式为 `#序号  时间`（如 `#1  14:30:05`）。
+- 选中 Tab 为**红色高亮**，未选中为灰色。
+- Tab 栏支持**水平滚动**，大量错误时可左右滑动查看。
+- 点击任意 Tab 即可切换到对应的报错详情。
+- 弹窗打开时**默认选中最新一条**错误。
+
+**作用**：在整个生命周期中，所有收集到的 Lua 报错都会以 Tab 的形式排列，方便逐条查阅。最多保留 **50 条**记录，超出后自动淘汰最早的。
+
+### 3. 错误摘要
+
+- 以**红色字体**显示当前选中错误的摘要信息（通常是错误的第一行描述）。
+- 支持自动换行。
+
+### 4. 堆栈详情
+
+- 以**灰白色字体**展示完整的调用堆栈（traceback）。
+- 包含文件路径、行号、函数名，方便快速定位报错位置。
+- 内容区域可**上下滚动**查看完整堆栈。
+
+### 5. 可复制文本框
+
+- 位于面板底部，是一个**只读的多行文本框**。
+- 内容格式为：`[时间] 错误摘要` + 完整堆栈。
+- 该文本框可以**选中文本并复制**（Ctrl+A / Ctrl+C），方便将完整报错信息粘贴到聊天工具或 Issue 中。
+
+### 6. Clear All 按钮
+
+- 点击后**清空所有已收集的错误记录**，Tab 栏和内容区将同时被清空。
+- 注意：清空后如果再次发生报错，面板会重新弹出。
+
+---
+
+## 如何关闭报错弹窗的自动触发
+
+报错弹窗默认**自动弹出**：每当 `Logger.LogError` 被调用时，系统会自动打开（或刷新）ErrorOverlayPanel。
+
+如果你希望**禁用自动弹窗**，将环境参数 `EnableErrorOverlay` 设为 `false` 即可：
+
+在 `StartUp/Env/APPEnvParams.lua` 中找到：
+
+```lua
+EnvValue.Define("EnableErrorOverlay", true, tag, false)
+```
+
+将 `true` 改为 `false`：
+
+```lua
+EnvValue.Define("EnableErrorOverlay", false, tag, false)
+```
+
+关闭后：
+- Lua 报错仍会正常打印到 Output Log 和上报 CrashSight。
+- 错误仍会被 `LuaErrorHandle` 收集，可通过 `Logger.GetErrorHandle()` 获取。
+- 只是不再自动弹出红屏面板。
+- 如需手动查看已收集的报错，可调用 `_GDC.Logger.ShowErrorOverlay()` 手动打开面板。
+
+---
+
+## 报错触发流程简述
+
+```
+Lua 错误发生
+    │
+    ├── xpcall 捕获 ──→ _G.ErrorHandler ──→ Logger.LogError(带堆栈)
+    │                                              │
+    ├── C++ UnLua 捕获 ──→ ReportLuaCallError ─────┘
+    │                                              │
+    │                                              ▼
+    │                                   LuaErrorHandle:Push()
+    │                                              │
+    │                                              ▼
+    │                              Logger._TryShowOverlay()
+    │                                              │
+    │                              ┌───────────────┴────────────────┐
+    │                              │ EnableErrorOverlay == true ?    │
+    │                              │   是 → 打开 ErrorOverlayPanel  │
+    │                              │   否 → 不弹窗                  │
+    │                              └────────────────────────────────┘
+```

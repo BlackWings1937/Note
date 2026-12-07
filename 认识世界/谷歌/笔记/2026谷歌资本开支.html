@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alphabet (Google) 2026 资本开支、现金流与未来5季折旧摊销简报</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    svg text { font-size: 12px; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)] uppercase tracking-wider">
+          <span>Alphabet Inc. (GOOGL)</span>
+          <span>•</span>
+          <span>基于本地 2025 10-K &amp; 2026 Q1–Q3 10-Q / 11月 8-K</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">2026 季度资本开支、现金流与未来5季折旧摊销简报</h1>
+      </div>
+      <div class="text-xs text-[var(--muted-foreground)] sm:text-right">
+        <div>基准报告期：截至 2026-09-30（2026 Q4 尚未披露）</div>
+        <div>简报日期：2026-11-29 · 金额单位：十亿美元 ($B)</div>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">2026 前三季度累计 CapEx</div>
+        <div class="text-2xl font-bold tabular-nums mt-1" style="color: var(--chart-1)">$131.95B</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Q1 $35.7B → Q2 $44.9B → Q3 $51.4B (YoY +107.5%)</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">2026 前三季度经营现金流 &amp; FCF</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-2xl font-bold tabular-nums" style="color: var(--chart-2)">$127.15B</span>
+          <span class="text-sm font-semibold tabular-nums" style="color: var(--error)">FCF -$4.80B</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Q2 (-$5.86B) 与 Q3 (-$9.07B) 连续单季自由现金流转负</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">2026 前三季度外部融资净流入</div>
+        <div class="text-2xl font-bold tabular-nums mt-1" style="color: var(--chart-3)">+$115.76B</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">暂停回购 ($0) · 净发债 $76.3B + 股/可转优先股 $61.9B</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Q3末待转固资产 (在建工程 CIP)</div>
+        <div class="text-2xl font-bold tabular-nums mt-1" style="color: var(--warning)">$145.27B</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">较25年末 $78.59B 激增 +84.8%，驱动未来折旧攀升</div>
+      </div>
+    </section>
+
+    <!-- Section 1: Quarterly CapEx, OCF & FCF -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold">1. 2025 Q1 – 2026 Q3 季度资本开支 (CapEx) 与自由现金流 (FCF) 演变</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">2026年起 CapEx 连续三季阶梯式跃升，并于 Q2 起超越单季经营现金流（OCF）；2026 Q4 尚未披露（虚线为按 Q3 趋势外推参考）</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background: var(--chart-2)"></span>经营现金流 (OCF)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background: var(--chart-1)"></span>资本开支 (CapEx)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background: var(--error)"></span>自由现金流 (FCF)</span>
+        </div>
+      </div>
+      <div id="chart-capex-fcf" class="w-full overflow-x-auto"></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+        <div><strong class="text-[var(--foreground)]">CapEx 翻倍加速：</strong>2026 Q1–Q3 分别支出 $35.67B、$44.92B、$51.36B（9M 合计 $131.95B，已超 2025 全年 $91.45B 的 144%）。</div>
+        <div><strong class="text-[var(--foreground)]">应付未付资本开支飙升：</strong>计入应付账款及应计负债的 PP&amp;E 达 $35.92B（25年末 $15.09B），说明实际工程/采购进度比现金流出更快。</div>
+        <div><strong class="text-[var(--foreground)]">Q4 2026 动向：</strong>财报未给出精确 CapEx 数值指引（仅称较2025大幅增长），但11月继续增发 €60亿 与 C$60亿 债券，且供应链长约达 $802.1B。</div>
+      </div>
+    </section>
+
+    <!-- Section 2: 2026 9M Cash Flow Bridge & Balance Sheet Shift -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold">2. 2026 前三季度现金流重构：从“内生回购型”转向“外部融资扩表型”</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">经营现金流 ($127.1B) 无法覆盖 CapEx ($132.0B) 与并购 ($34.1B)，公司暂停回购并通过股债融资净补充 +$115.8B</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div id="chart-cf-bridge" class="lg:col-span-8 w-full overflow-x-auto"></div>
+        <div class="lg:col-span-4 space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg border border-[var(--border)]">
+            <div class="font-semibold text-[var(--foreground)] mb-1.5">2026 1–9月关键投融资事件</div>
+            <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
+              <li><strong class="text-[var(--foreground)]">并购扩张 ($34.1B)：</strong>Q1 完成收购 Wiz ($29.5B) 及可再生能源商 Intersect ($5.9B)。</li>
+              <li><strong class="text-[var(--foreground)]">股权与优先股 ($61.9B)：</strong>6月增发普通股 ($20.5B 公募 + $10.0B 伯克希尔私募)、6.25% 强制可转优先股 ($19.1B)，Q3 ATM 增发 $12.4B。</li>
+              <li><strong class="text-[var(--foreground)]">多币种发债 (9M净+$76.3B)：</strong>发行美元/英镑/欧元/加元/瑞郎/日元/澳元债，长期债务由 $46.5B 升至 $125.1B（11月续发 €60亿 &amp; C$60亿）。</li>
+              <li><strong class="text-[var(--foreground)]">流动性储备：</strong>现金及有价证券由 $126.8B 增至 $265.1B（含 SpaceX 限售股估值 $75.2B）。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Next 5 Quarters D&A Projection -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">3. 截止目前投入对未来 5 个季度 (2026 Q4 – 2027 Q4) 折旧摊销 (D&amp;A) 粗算</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">会计准则：PP&amp;E 仅在“达到预定可使用状态（转固）”后按直线法计提折旧（服务器/网络设备6年，数据中心建筑7–40年）。截止 Q3 末已转固原值 $341.1B，待转固在建工程 $145.3B。</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 text-xs">
+          <button id="btn-mode-strict" class="px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] cursor-pointer transition-colors">仅存量截止Q3投入</button>
+          <button id="btn-mode-runrate" class="px-3 py-1.5 rounded-lg font-medium border border-[var(--border)] cursor-pointer transition-colors">叠加Q4/27惯性投入</button>
+        </div>
+      </div>
+
+      <!-- Interactive Assumptions -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-3 rounded-lg border border-[var(--border)] text-xs">
+        <label class="flex flex-col gap-1.5">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">存量在建工程 ($145.3B) 5季转固率</span>
+            <span id="lbl-conv" class="font-mono font-semibold tabular-nums">95%</span>
+          </div>
+          <input id="inp-conv" type="range" min="70" max="100" step="5" value="95" class="accent-[var(--primary)] w-full" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">新增转固技术基建季度折旧率</span>
+            <span id="lbl-rate" class="font-mono font-semibold tabular-nums">3.10%/季 (≈8.1年)</span>
+          </div>
+          <input id="inp-rate" type="range" min="2.6" max="3.6" step="0.1" value="3.1" class="accent-[var(--primary)] w-full" />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <div class="flex justify-between">
+            <span class="text-[var(--muted-foreground)]">老旧服务器自然到期退坡/季</span>
+            <span id="lbl-roll" class="font-mono font-semibold tabular-nums">-$0.14B/季</span>
+          </div>
+          <input id="inp-roll" type="range" min="0" max="0.30" step="0.02" value="0.14" class="accent-[var(--primary)] w-full" />
+        </label>
+      </div>
+
+      <div id="chart-da-proj" class="w-full overflow-x-auto"></div>
+
+      <!-- Projection Readout Cards -->
+      <div id="da-summary-cards" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
+    </section>
+
+    <!-- Section 4: Detailed Data Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <h2 class="text-base font-semibold">4. 季度核心财务数据明细（2025 Q1 – 2026 Q3，单位：$ 百万）</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-right border-collapse tabular-nums">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="text-left py-2 pr-3 font-medium">季度</th>
+              <th class="py-2 px-2 font-medium">经营现金流 OCF</th>
+              <th class="py-2 px-2 font-medium">资本开支 CapEx</th>
+              <th class="py-2 px-2 font-medium">自由现金流 FCF</th>
+              <th class="py-2 px-2 font-medium">PP&amp;E折旧</th>
+              <th class="py-2 px-2 font-medium">无形资产摊销</th>
+              <th class="py-2 px-2 font-medium">合计 D&amp;A</th>
+              <th class="py-2 px-2 font-medium">投资现金流</th>
+              <th class="py-2 px-2 font-medium">筹资现金流</th>
+              <th class="py-2 pl-2 font-medium">股票回购</th>
+            </tr>
+          </thead>
+          <tbody id="data-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="tooltip" class="tooltip bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-lg px-3 py-2 text-xs"></div>
+
+  <script>
+    // Verified quarterly data ($ millions) from 2025 10-K & 2026 Q1-Q3 10-Qs
+    const historical = [
+      { q: '25 Q1', ocf: 36150, capex: 17197, depr: 4487, amort: 122, inv: -16194, fin: -20201, buyback: -15068 },
+      { q: '25 Q2', ocf: 27747, capex: 22446, depr: 4998, amort: 124, inv: -24544, fin: -5832,  buyback: -13238 },
+      { q: '25 Q3', ocf: 48414, capex: 23953, depr: 5611, amort: 129, inv: -27777, fin: -18383, buyback: -11504 },
+      { q: '25 Q4', ocf: 52402, capex: 27851, depr: 6040, amort: null, inv: -51776, fin: 7028,   buyback: -5899 },
+      { q: '26 Q1', ocf: 45790, capex: 35674, depr: 6482, amort: 178, inv: -63389, fin: 25077,  buyback: 0 },
+      { q: '26 Q2', ocf: 39069, capex: 44924, depr: 7104, amort: 367, inv: -82433, fin: 61243,  buyback: 0 },
+      { q: '26 Q3', ocf: 42290, capex: 51355, depr: 8369, amort: 375, inv: -71349, fin: 29437,  buyback: 0 },
+    ];
+
+    const tooltip = document.getElementById('tooltip');
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.style.opacity = '1';
+      const pad = 12;
+      let x = evt.clientX + pad;
+      let y = evt.clientY + pad;
+      if (x + 220 > window.innerWidth) x = evt.clientX - 220;
+      if (y + 120 > window.innerHeight) y = evt.clientY - 120;
+      tooltip.style.left = x + 'px';
+      tooltip.style.top = y + 'px';
+    }
+    function hideTip() { tooltip.style.opacity = '0'; }
+
+    // 1. Render CapEx vs OCF & FCF Chart
+    function renderCapexFcfChart() {
+      const data = [
+        ...historical.map(d => ({ ...d, fcf: d.ocf - d.capex, est: false })),
+        { q: '26 Q4*', ocf: 48000, capex: 55000, fcf: -7000, est: true }
+      ];
+      const W = 760, H = 290;
+      const m = { t: 24, r: 24, b: 36, l: 52 };
+      const cw = W - m.l - m.r;
+      const ch = H - m.t - m.b;
+
+      const minVal = -15, maxVal = 65; // $B
+      const y = v => m.t + ((maxVal - v) / (maxVal - minVal)) * ch;
+      const groupW = cw / data.length;
+      const barW = Math.min(24, groupW * 0.30);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[560px] h-auto select-none">`;
+      // Grid lines
+      [-10, 0, 15, 30, 45, 60].forEach(val => {
+        const py = y(val);
+        const isZero = val === 0;
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-width="${isZero ? 1.5 : 1}" stroke-dasharray="${isZero ? '' : '3,3'}" />`;
+        svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" fill="var(--muted-foreground)">$${val}B</text>`;
+      });
+
+      // Vertical separator for 2026
+      const splitX = m.l + 4 * groupW;
+      svg += `<line x1="${splitX}" y1="${m.t}" x2="${splitX}" y2="${H - m.b}" stroke="var(--border)" stroke-dasharray="4,4" />`;
+      svg += `<text x="${splitX + 8}" y="${m.t + 12}" fill="var(--muted-foreground)" font-weight="600">2026 扩表周期 →</text>`;
+
+      const fcfPts = [];
+      data.forEach((d, i) => {
+        const cx = m.l + (i + 0.5) * groupW;
+        const ocfB = d.ocf / 1000;
+        const capB = d.capex / 1000;
+        const fcfB = d.fcf / 1000;
+
+        // OCF Bar
+        const ocfY = y(ocfB), ocfH = y(0) - ocfY;
+        svg += `<rect x="${cx - barW - 2}" y="${ocfY}" width="${barW}" height="${ocfH}" rx="3"
+          fill="var(--chart-2)" opacity="${d.est ? 0.38 : 0.9}" ${d.est ? 'stroke="var(--chart-2)" stroke-dasharray="3,2"' : ''}
+          class="cursor-pointer hover:opacity-100"
+          onmousemove="showTip(evt, '<b>${d.q}${d.est ? ' (未披露参考)' : ''}</b><br/>OCF: $${ocfB.toFixed(2)}B<br/>CapEx: $${capB.toFixed(2)}B<br/>FCF: $${fcfB.toFixed(2)}B')"
+          onmouseleave="hideTip()" />`;
+
+        // CapEx Bar
+        const capY = y(capB), capH = y(0) - capY;
+        svg += `<rect x="${cx + 2}" y="${capY}" width="${barW}" height="${capH}" rx="3"
+          fill="var(--chart-1)" opacity="${d.est ? 0.38 : 0.92}" ${d.est ? 'stroke="var(--chart-1)" stroke-dasharray="3,2"' : ''}
+          class="cursor-pointer hover:opacity-100"
+          onmousemove="showTip(evt, '<b>${d.q}${d.est ? ' (未披露参考)' : ''}</b><br/>CapEx: $${capB.toFixed(2)}B<br/>OCF: $${ocfB.toFixed(2)}B<br/>FCF: $${fcfB.toFixed(2)}B')"
+          onmouseleave="hideTip()" />`;
+
+        // Value labels on bars for 2026
+        if (i >= 4) {
+          svg += `<text x="${cx + 2 + barW/2}" y="${capY - 5}" text-anchor="middle" fill="var(--foreground)" font-weight="600">${capB.toFixed(1)}${d.est ? '*' : ''}</text>`;
+        }
+
+        // X label
+        svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="var(--muted-foreground)">${d.q}</text>`;
+        fcfPts.push({ x: cx, y: y(fcfB), fcfB, q: d.q, est: d.est });
+      });
+
+      // FCF Line (solid for actuals, dashed to Q4*)
+      let solidPath = fcfPts.slice(0, 7).map((p, idx) => `${idx === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+      svg += `<path d="${solidPath}" fill="none" stroke="var(--error)" stroke-width="2.2" />`;
+      svg += `<path d="M${fcfPts[6].x},${fcfPts[6].y} L${fcfPts[7].x},${fcfPts[7].y}" fill="none" stroke="var(--error)" stroke-width="2" stroke-dasharray="4,3" />`;
+
+      fcfPts.forEach(p => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--card)" stroke="var(--error)" stroke-width="2"
+          class="cursor-pointer"
+          onmousemove="showTip(evt, '<b>${p.q} 自由现金流</b><br/>FCF: $${p.fcfB.toFixed(2)}B')"
+          onmouseleave="hideTip()" />`;
+      });
+
+      svg += `</svg>`;
+      document.getElementById('chart-capex-fcf').innerHTML = svg;
+    }
+
+    // 2. Render 9M 2026 Cash Flow Bridge (Horizontal diverging / waterfall bars)
+    function renderCfBridge() {
+      const items = [
+        { label: '经营现金流 OCF', val: 127.15, color: 'var(--chart-2)' },
+        { label: '资本开支 CapEx', val: -131.95, color: 'var(--chart-1)' },
+        { label: '并购与无形资产 (Wiz等)', val: -34.10, color: 'var(--chart-4)' },
+        { label: '非上市及有价证券净投资', val: -50.24, color: 'var(--chart-5)' },
+        { label: '净发债 ($85.2B-$8.9B)', val: 76.34, color: 'var(--chart-3)' },
+        { label: '普通股+可转优先股发行', val: 61.93, color: 'var(--primary)' },
+        { label: '股票回购 (暂停)', val: 0.00, color: 'var(--muted-foreground)' },
+        { label: '股息与股权激励税款等净额', val: -23.51, color: 'var(--warning)' },
+      ];
+      const W = 540, H = 268;
+      const m = { t: 16, r: 58, b: 26, l: 175 };
+      const cw = W - m.l - m.r;
+      const ch = H - m.t - m.b;
+      const minV = -145, maxV = 140;
+      const x = v => m.l + ((v - minV) / (maxV - minV)) * cw;
+      const x0 = x(0);
+      const rowH = ch / items.length;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-auto select-none">`;
+      [-120, -60, 0, 60, 120].forEach(v => {
+        const px = x(v);
+        svg += `<line x1="${px}" y1="${m.t}" x2="${px}" y2="${H - m.b}" stroke="var(--border)" stroke-width="${v === 0 ? 1.5 : 1}" stroke-dasharray="${v === 0 ? '' : '3,3'}" />`;
+        svg += `<text x="${px}" y="${H - 8}" text-anchor="middle" fill="var(--muted-foreground)">${v >= 0 ? '+$' : '-$'}${Math.abs(v)}B</text>`;
+      });
+
+      items.forEach((it, i) => {
+        const cy = m.t + i * rowH + rowH * 0.18;
+        const bh = rowH * 0.64;
+        const x1 = it.val >= 0 ? x0 : x(it.val);
+        const bw = Math.max(2, Math.abs(x(it.val) - x0));
+        svg += `<text x="${m.l - 8}" y="${cy + bh * 0.72}" text-anchor="end" fill="var(--foreground)">${it.label}</text>`;
+        svg += `<rect x="${x1}" y="${cy}" width="${bw}" height="${bh}" rx="3" fill="${it.color}" opacity="0.9"
+          class="cursor-pointer hover:opacity-100"
+          onmousemove="showTip(evt, '<b>${it.label}</b><br/>2026 前三季度: ${it.val >= 0 ? '+' : ''}$${it.val.toFixed(2)}B')"
+          onmouseleave="hideTip()" />`;
+        const lblX = it.val >= 0 ? x1 + bw + 5 : x1 - 5;
+        const anchor = it.val >= 0 ? 'start' : 'end';
+        svg += `<text x="${lblX}" y="${cy + bh * 0.72}" text-anchor="${anchor}" fill="var(--foreground)" font-weight="600">${it.val >= 0 ? '+' : ''}$${it.val.toFixed(1)}B</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById('chart-cf-bridge').innerHTML = svg;
+    }
+
+    // 3. D&A 5-Quarter Forward Model
+    let projMode = 'strict'; // 'strict' | 'runrate'
+    const btnStrict = document.getElementById('btn-mode-strict');
+    const btnRunrate = document.getElementById('btn-mode-runrate');
+    const inpConv = document.getElementById('inp-conv');
+    const inpRate = document.getElementById('inp-rate');
+    const inpRoll = document.getElementById('inp-roll');
+
+    function updateModeButtons() {
+      if (projMode === 'strict') {
+        btnStrict.style.background = 'var(--primary)';
+        btnStrict.style.color = 'var(--primary-foreground)';
+        btnRunrate.style.background = 'transparent';
+        btnRunrate.style.color = 'var(--foreground)';
+      } else {
+        btnRunrate.style.background = 'var(--primary)';
+        btnRunrate.style.color = 'var(--primary-foreground)';
+        btnStrict.style.background = 'transparent';
+        btnStrict.style.color = 'var(--foreground)';
+      }
+    }
+
+    btnStrict.addEventListener('click', () => { projMode = 'strict'; updateModeButtons(); renderDA(); });
+    btnRunrate.addEventListener('click', () => { projMode = 'runrate'; updateModeButtons(); renderDA(); });
+    [inpConv, inpRate, inpRoll].forEach(el => el.addEventListener('input', renderDA));
+
+    function renderDA() {
+      const convPct = Number(inpConv.value) / 100;
+      const rNew = Number(inpRate.value) / 100;
+      const rollPerQ = Number(inpRoll.value); // $B
+
+      document.getElementById('lbl-conv').textContent = `${inpConv.value}% ($${(145.27 * convPct).toFixed(1)}B)`;
+      const impliedYears = (1 / (rNew * 4)).toFixed(1);
+      document.getElementById('lbl-rate').textContent = `${Number(inpRate.value).toFixed(2)}%/季 (≈${impliedYears}年)`;
+      document.getElementById('lbl-roll').textContent = `-$${rollPerQ.toFixed(2)}B/季`;
+
+      // Base in-service PP&E as of Sep 30, 2026 = $341.10B; Q3 implied rate = 8.369 / 322.705 = 2.5934%/qtr -> $8.846B starting base
+      const baseStart = 341.100 * (8.369 / 322.705);
+      // Weights of existing $145.27B CIP commissioning across 5 quarters
+      const strictWeights = [0.259, 0.237, 0.201, 0.173, 0.130]; // sums to 1.000
+      const runrateAdditions = [38.0, 42.0, 45.0, 48.0, 50.0]; // $B placed in service each qtr incl. Q4/27 CapEx
+      const intAmort = [0.374, 0.335, 0.330, 0.325, 0.320]; // $B from Note 9 (Q4: $374M; 2027: $1,310M)
+      const qLabels = ['26 Q4E', '27 Q1E', '27 Q2E', '27 Q3E', '27 Q4E'];
+
+      let cumNewFull = 0;
+      const rows = qLabels.map((q, idx) => {
+        const baseDepr = Math.max(0, baseStart - idx * rollPerQ);
+        const added = projMode === 'strict'
+          ? 145.27 * convPct * strictWeights[idx]
+          : runrateAdditions[idx] * (0.65 + 0.35 * convPct);
+        const newDepr = cumNewFull + 0.5 * added * rNew;
+        cumNewFull += added * rNew;
+        const amort = intAmort[idx];
+        const total = baseDepr + newDepr + amort;
+        return { q, baseDepr, newDepr, amort, total, added };
+      });
+
+      // Combine last 3 actual quarters + 5 projected quarters
+      const actualBars = [
+        { q: '26 Q1', baseDepr: 6.482, newDepr: 0, amort: 0.178, total: 6.660, proj: false },
+        { q: '26 Q2', baseDepr: 7.104, newDepr: 0, amort: 0.367, total: 7.471, proj: false },
+        { q: '26 Q3', baseDepr: 8.369, newDepr: 0, amort: 0.375, total: 8.744, proj: false },
+      ];
+      const allBars = [...actualBars, ...rows.map(r => ({ ...r, proj: true }))];
+
+      const W = 760, H = 285;
+      const m = { t: 26, r: 24, b: 36, l: 52 };
+      const cw = W - m.l - m.r;
+      const ch = H - m.t - m.b;
+      const maxY = 16.5;
+      const y = v => m.t + ((maxY - v) / maxY) * ch;
+      const step = cw / allBars.length;
+      const bw = Math.min(40, step * 0.56);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[560px] h-auto select-none">`;
+      [0, 3, 6, 9, 12, 15].forEach(v => {
+        const py = y(v);
+        svg += `<line x1="${m.l}" y1="${py}" x2="${W - m.r}" y2="${py}" stroke="var(--border)" stroke-dasharray="${v === 0 ? '' : '3,3'}" />`;
+        svg += `<text x="${m.l - 8}" y="${py + 4}" text-anchor="end" fill="var(--muted-foreground)">$${v}B</text>`;
+      });
+
+      const sepX = m.l + 3 * step;
+      svg += `<line x1="${sepX}" y1="${m.t}" x2="${sepX}" y2="${H - m.b}" stroke="var(--border)" stroke-dasharray="4,4" />`;
+      svg += `<text x="${sepX - 8}" y="${m.t + 12}" text-anchor="end" fill="var(--muted-foreground)">← 实际披露</text>`;
+      svg += `<text x="${sepX + 8}" y="${m.t + 12}" text-anchor="start" fill="var(--primary)" font-weight="600">未来 5 季粗算推演 (${projMode === 'strict' ? '存量口径' : '惯性口径'}) →</text>`;
+
+      allBars.forEach((b, i) => {
+        const cx = m.l + (i + 0.5) * step;
+        const x0 = cx - bw / 2;
+        const yBase = y(b.baseDepr);
+        const hBase = y(0) - yBase;
+        const yNew = y(b.baseDepr + b.newDepr);
+        const hNew = yBase - yNew;
+        const yTot = y(b.total);
+        const hAmort = yNew - yTot;
+
+        const tipHtml = `<b>${b.q}</b><br/>存量PP&E折旧: $${b.baseDepr.toFixed(2)}B` +
+          (b.newDepr > 0 ? `<br/>待转固转入新增折旧: +$${b.newDepr.toFixed(2)}B` : '') +
+          `<br/>无形资产摊销: $${b.amort.toFixed(2)}B<br/><b>合计 D&A: $${b.total.toFixed(2)}B</b>`;
+
+        svg += `<rect x="${x0}" y="${yBase}" width="${bw}" height="${hBase}" fill="var(--chart-2)" opacity="${b.proj ? 0.78 : 0.95}"
+          class="cursor-pointer" onmousemove="showTip(evt, '${tipHtml}')" onmouseleave="hideTip()" />`;
+        if (hNew > 0.5) {
+          svg += `<rect x="${x0}" y="${yNew}" width="${bw}" height="${hNew}" fill="var(--warning)" opacity="0.9"
+            class="cursor-pointer" onmousemove="showTip(evt, '${tipHtml}')" onmouseleave="hideTip()" />`;
+        }
+        svg += `<rect x="${x0}" y="${yTot}" width="${bw}" height="${Math.max(1.5, hAmort)}" rx="2" fill="var(--chart-4)"
+          class="cursor-pointer" onmousemove="showTip(evt, '${tipHtml}')" onmouseleave="hideTip()" />`;
+
+        svg += `<text x="${cx}" y="${yTot - 6}" text-anchor="middle" fill="var(--foreground)" font-weight="600">$${b.total.toFixed(2)}B</text>`;
+        svg += `<text x="${cx}" y="${H - 12}" text-anchor="middle" fill="${b.proj ? 'var(--foreground)' : 'var(--muted-foreground)'}">${b.q}</text>`;
+      });
+
+      // Legend inside bottom-right or top-left? Put clean inline legend below
+      svg += `</svg>`;
+      svg += `<div class="flex flex-wrap items-center gap-4 mt-2 text-xs text-[var(--muted-foreground)]">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background: var(--chart-2)"></span>存量已转固 PP&amp;E 折旧</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background: var(--warning)"></span>待转固在建工程 (CIP) 陆续转固新增折旧</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background: var(--chart-4)"></span>无形资产摊销 (附注9指引)</span>
+      </div>`;
+      document.getElementById('chart-da-proj').innerHTML = svg;
+
+      // Summary cards
+      const cardsHtml = rows.map(r => `
+        <div class="p-2.5 rounded-lg border border-[var(--border)]">
+          <div class="font-semibold text-[var(--foreground)]">${r.q}</div>
+          <div class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--primary)">$${r.total.toFixed(2)}B</div>
+          <div class="text-[var(--muted-foreground)] mt-0.5">PP&amp;E $${(r.baseDepr + r.newDepr).toFixed(2)}B + 摊销 $${r.amort.toFixed(2)}B</div>
+        </div>
+      `).join('');
+      document.getElementById('da-summary-cards').innerHTML = cardsHtml;
+    }
+
+    // 4. Populate Table
+    function renderTable() {
+      const fmt = v => v === null ? '—' : (v < 0 ? `(${Math.abs(v).toLocaleString()})` : v.toLocaleString());
+      const body = document.getElementById('data-table-body');
+      const rowsHtml = historical.map(d => {
+        const fcf = d.ocf - d.capex;
+        const da = d.depr + (d.amort || 0);
+        const is26 = d.q.startsWith('26');
+        return `<tr class="border-b border-[var(--border)] ${is26 ? 'font-medium' : 'text-[var(--muted-foreground)]'}">
+          <td class="text-left py-2 pr-3 font-semibold text-[var(--foreground)]">${d.q}</td>
+          <td class="py-2 px-2">${fmt(d.ocf)}</td>
+          <td class="py-2 px-2">${fmt(d.capex)}</td>
+          <td class="py-2 px-2" style="color: ${fcf < 0 ? 'var(--error)' : 'var(--success)'}">${fmt(fcf)}</td>
+          <td class="py-2 px-2">${fmt(d.depr)}</td>
+          <td class="py-2 px-2">${fmt(d.amort)}</td>
+          <td class="py-2 px-2">${fmt(da)}</td>
+          <td class="py-2 px-2">${fmt(d.inv)}</td>
+          <td class="py-2 px-2">${fmt(d.fin)}</td>
+          <td class="py-2 pl-2">${fmt(d.buyback)}</td>
+        </tr>`;
+      }).join('');
+      body.innerHTML = rowsHtml;
+    }
+
+    renderCapexFcfChart();
+    renderCfBridge();
+    updateModeButtons();
+    renderDA();
+    renderTable();
+  </script>
+</body>
+</html>

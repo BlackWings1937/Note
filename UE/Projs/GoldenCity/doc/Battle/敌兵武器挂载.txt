@@ -1,0 +1,297 @@
+The user is asking about a weapon offset issue for ranged weapons in battle state - the weapon appears offset from the character's hand. They want me to investigate the code for socket points and related logic.
+
+Let me start by reading the BattleManager.lua file and the currently focused BP_BattleLord.lua file to understand the weapon attachment logic.
+The search results are too broad. Let me focus on the Lua script files. Let me read the BattleManager.lua file and the BP_BattleLord.lua file, and also search for weapon/socket related code in the Lua scripts.
+Now I can see there's weapon attachment logic in BP_BattleUnit.lua. Let me read the relevant parts - the weapon attachment system and the configuration. Let me also check BattleConfig for weapon socket settings.
+Now I have a good understanding of the weapon attachment system. Let me now look at the actual BP_BattleUnit.lua more thoroughly to understand how the weapon is attached, especially for ranged units. Let me also look at the BP_BattleLord.lua file since the user mentioned it's about ranged weapons. Let me also search for any weapon socket configuration for ranged units specifically.
+Now let me check the full `BP_BattleUnit.lua` to understand the weapon mount flow, and also look at the `BP_BattleLord.lua` and any related projectile/fire socket logic:
+Now I have a good picture. Let me also read the BattleFireUtil.lua and the ranged attack logic in BP_BattleUnit.lua, and the BP_BattleLord.lua weapon attach section. Let me check the full flow for weapon attachment and the fire socket resolution.
+Now let me look at the BattleManager.lua to understand how the weapon is actually attached for units spawned by the BattleManager, and specifically how the ranged units are spawned. Let me also look at the BP_BattleLord.lua more around the weapon attachment section.
+Now let me look at the BattleManager's spawn logic to see how the weapon is attached:
+I notice that `BP_BattleLord` doesn't seem to have an explicit `AttachWeapon` call in its `ReceiveBeginPlay`. Let me search for where `AttachWeapon` is actually called for the lord.
+Let me search for where `AttachWeapon` is explicitly called:
+Now I have a clear picture. Let me now also look at the Lord spawn logic to see where the Lord's weapon is attached. The Lord extends from a different BP (BP_BattleLord) which may not have `AttachWeapon` defined. Let me check.
+Let me check how the Lord's weapon is attached and whether `BP_BattleLord` inherits or defines `AttachWeapon`:
+Very important finding! `BP_BattleLord.lua` does NOT have `AttachWeapon` or `_DetachWeapon` or `_WeaponComp` defined. And in `BattleManager:_SpawnLord()`, there's no call to `actor:AttachWeapon()` for the lord, while it IS called for allies and enemies.
+
+So the **root cause** is clear: 
+1. `BP_BattleLord` (the blueprint for the lord/player character) does NOT have weapon attachment logic - it never calls `AttachWeapon()`.
+2. Only `BP_BattleUnit` (used for allies and enemies) has the `AttachWeapon` method.
+3. The `_SpawnLord()` method in `BattleManager` doesn't call `AttachWeapon` for the lord.
+
+Now the user says "远程武器的居民手里的武器偏移了手上" - for ranged weapon residents (allies), the weapon is offset from the hand. Let me look at the ally spawn flow more carefully:
+
+For allies spawned via `_SpawnAllies()`:
+- `actor._UnitConfigId = laborerId` 
+- `actor:InitBattleData(...)` which calls `BattleUnitConfig.GetUnitStats(laborerId)` and then does the mesh setup
+- Then `actor:AttachWeapon()` - which reads from `BattleUnitConfig.GetUnit(self._UnitConfigId)` to get `weaponMesh` and `weaponSocket`
+
+For ranged allies (`isRanged=true`), the weaponSocket is read from `UnitAppearCfg` where `AppearID=3`.
+
+The weapon socket default falls back to `BattleConfig.WeaponSockets.HAND_R = "socket_hand_r"` if no config is specified.
+
+Now let me check the actual UnitAppearCfg data to see what weaponSocket is configured for the ranged residents (AppearID=3):
+Now let me check what the actual `UnitAppearCfg` data looks like for the ranged residents (AppearID=3), since the weapon socket is read from the appearance config:
+Now I have a very clear picture. Let me also check what happens in the ranged attack logic of BP_BattleLord to understand if there's a weapon check issue. But first, let me summarize the findings for the user.
+
+Key findings:
+
+1. **居民远程 (AppearID=3)**:
+   - `WeaponMesh`: `/Game/Characters/Meshes/Prop/SK_ShotGun.SK_ShotGun` (散弹枪)
+   - `WeaponSocket`: `socket_hand_r` (右手)
+   - `FireFromWeapon`: `true`
+   - `FireSocket`: `FX_GunSocket` (枪口发射点)
+
+2. **居民近战 (AppearID=2)**:
+   - `WeaponMesh`: `/Game/Characters/Meshes/Prop/铲子.铲子` (铲子)
+   - `WeaponSocket`: `socket_hand_r` (右手)
+
+3. **领主 (AppearID=1)**:
+   - No `WeaponMesh` and `WeaponSocket` configured!
+   - `FireFromWeapon`: `true`
+   - `FireSocket`: `FX_Gun_RSocket`
+
+**问题分析**:
+
+A. **领主没有武器配置** - `BP_BattleLord` 根本没有调用 `AttachWeapon()`, 而且 `UnitAppearCfg` 中领主(AppearID=1)没有 `WeaponMesh` 字段，所以也没有武器模型可以挂载。
+
+B. **居民远程武器挂载逻辑**:
+   - `BattleManager:_SpawnAllies()` 对于远程居民（AppearID=3）：会调用 `actor:AttachWeapon()` 
+   - 这会读取 `unitCfg.weaponSocket = "socket_hand_r"`，挂到右手骨骼挂点上
+   - 问题可能出在：**散弹枪（SK_ShotGun）模型的 pivot 可能不在握柄处**，或者**`socket_hand_r` 在骨骼中的位置与散弹枪配合时的偏移没调好**
+
+C. **发射位置获取逻辑** - `BattleFireUtil.GetFireLocation()` 的优先级链：
+   - `fireFromWeapon=true` → 先找武器组件上的 `fireSocket(FX_GunSocket)`，如果没有则回退到角色 SK 上的 `weaponSocket(socket_hand_r)`
+   - 但对于居民远程，武器是挂载到角色 SK 的 `socket_hand_r` 上的，问题是：
+     1. 角色 Mesh 是 `SK_CH_Hero_002`，它的骨骼上必须有 `socket_hand_r` Socket
+     2. 武器模型 `SK_ShotGun` 上需要有 `FX_GunSocket` Socket（或在武器 Asset 的 SkeletalMesh 上定义）
+
+可能的偏移原因：
+1. **骨骼 Socket 位置偏移** - `SK_CH_Hero_002` 的 `socket_hand_r` 位置与散弹枪模型不匹配
+2. **武器模型 pivot 偏移** - 散弹枪 `SK_ShotGun` 模型的 pivot/原点不在握柄，导致 Attach 后偏移
+3. **动画蓝图导致的偏移** - AnimBP 中的 IK 或动画可能影响了手部位置
+4. **缩放不一致** - 居民缩放到0.9，武器没有相对缩放适配
+
+问题的表象是"远程武器的居民手里的武器偏移了手上"，这意味着武器模型挂在手上但有明显的位置/旋转偏差。
+
+Let me now think about the most likely cause and provide a clear analysis.
+
+The most likely cause is one of:
+1. `SK_CH_Hero_002` 骨骼的 `socket_hand_r` 位置和方向与散弹枪资产不匹配
+2. `SK_ShotGun` 武器的 pivot 不在合理的握持位置
+3. 需要使用 `socket_hand_l` (左手) 或者 `socket_hand_r_2h` (双手武器右手)
+
+这些都是引擎/资产层面的问题，代码逻辑上没有明显错误。代码流程是清晰的。
+
+让我再检查一下是否有特殊处理远程武器的 socket 选择逻辑。
+
+等等，让我再看看，`BP_BattleLord` 没有 `AttachWeapon` call，但领主是远程的。用户可能说的是居民中的远程单位，而不仅仅是领主。
+
+用户说的是"远程武器的居民"——远程武器的居民——这指的是作为远程兵种的居民单位（AppearID=3）。
+
+现在让我给出一个完整的分析和计划。
+现在让我查看一下居民远程的 SkeletalMesh 和武器配合情况，以及是否有专门针对远程武器的特殊处理：
+Now I have a complete picture. Let me also check the MonsterCfg for ranged enemies to see their weapon socket configuration.
+
+Let me also check if there might be AnimBP related offset issues. The `SK_CH_Hero_002` uses an AnimBP. Let me check the BattleConfig for that.
+
+Actually, let me also look at the `_SpawnAllies` code to see if there's any special handling for ranged vs melee weapon sockets.
+
+Let me now compile my full analysis for the user. Here's the summary:
+
+## 完整分析
+
+### 武器挂点相关的代码和数据流：
+
+**1. 配置定义 (BattleConfig.lua):**
+- `WeaponSockets.HAND_R = "socket_hand_r"` (右手)
+- `WeaponSockets.HAND_L = "socket_hand_l"` (左手, 注释: "双手武器：火枪等")
+- `WeaponSockets.HAND_R_2H = "socket_hand_r_2h"` (双手武器右手)
+
+**2. 居民远程的配置 (UnitAppearCfg.json, AppearID=3):**
+```json
+{
+  "AppearID": 3,
+  "WeaponMesh": "/Game/Characters/Meshes/Prop/SK_ShotGun.SK_ShotGun",
+  "WeaponSocket": "socket_hand_r",
+  "FireFromWeapon": true,
+  "FireSocket": "FX_GunSocket",
+  "MeshPath": "/Game/Characters/Meshes/CH_Hero_002/SK_CH_Hero_002.SK_CH_Hero_002"
+}
+```
+
+**3. 武器挂载流程:**
+- `BattleManager:_SpawnAllies()` → `actor:AttachWeapon()` 
+- → `BP_BattleUnit:AttachWeapon()` 读取 `unitCfg.weaponSocket = "socket_hand_r"`
+- → 散弹枪模型挂载到 `SK_CH_Hero_002` 骨骼的 `socket_hand_r` 上
+
+**4. 发射位置获取 (BattleFireUtil.lua):**
+- `fireFromWeapon=true` → 优先从武器组件找 `fireSocket(FX_GunSocket)`
+- 如果武器上没这个 Socket → 回退到角色 SK 的 `weaponSocket(socket_hand_r)`
+- 最终兜底 → actor位置 + Z+80
+
+### 可能的原因分析：
+
+**原因1: 领主未挂载武器** (这是代码缺陷，但不是居民的问题)
+`BP_BattleLord` 根本没有 `AttachWeapon` 调用，且领主配置中也没有 `WeaponMesh`。
+
+**原因2: 骨骼 Socket 位置偏移**
+`SK_CH_Hero_002` 的 `socket_hand_r` 可能与散弹枪模型 `SK_ShotGun` 的握持位置不匹配。需要在UE编辑器中检查：
+- `SK_CH_Hero_002` 骨骼上的 `socket_hand_r` 位置/旋转
+- `SK_ShotGun` 模型原点 (pivot) 是否在握柄位置
+
+**原因3: 双手武器的Socket选择**
+`BattleConfig.lua` 中注释说明：`HAND_L = "socket_hand_l" → "左手（双手武器：火枪等）"`。散弹枪可能是双手武器，应该挂到 `socket_hand_l` 或 `socket_hand_r_2h` 而不是 `socket_hand_r`。
+
+但配表中居民远程的 `WeaponSocket` 配置的是 `"socket_hand_r"`，这可能不合适。
+
+**原因4: AnimBP 冲突**
+`SK_CH_Hero_002` 使用了AnimBP，IK或动画控制可能使手部骨骼与Socket位置不一致。
+
+**原因5: 缩放问题**
+角色缩放到 0.9，武器没有相对缩放适配。
+
+---
+
+用户说"武器偏移了手上"，最可能的原因是：
+1. 骨骼中 `socket_hand_r` 的位置偏移需要调整
+2. 或者散弹枪应该用 `socket_hand_l` / `socket_hand_r_2h`
+
+这些是资源/配表层面的问题而非代码逻辑bug。
+现在我已经完整梳理了整个武器挂载链路。以下是我的分析：
+
+---
+
+## 武器挂点相关代码分析
+
+### 1. 数据流全链路
+
+武器挂载流程如下：
+
+```mermaid
+graph TD
+    A[UnitAppearCfg.json 配表] -->|WeaponMesh / WeaponSocket| B(BattleUnitConfig.lua)
+    B -->|_BuildAppearanceFromCfg| C[单位配置缓存 _unitCache]
+    C -->|BattleUnitConfig:GetUnit| D(BP_BattleUnit:AttachWeapon)
+    D -->|默认 socket_hand_r| E(BattleConfig.WeaponSockets)
+    D -->|K2_AttachToComponent| F[武器组件挂到角色Mesh骨骼]
+    
+    G[BattleManager:_SpawnAllies] -->|actor:AttachWeapon| D
+    
+    H[BattleFireUtil:GetFireLocation] -->|fireFromWeapon 优先| I[武器组件上的 FireSocket]
+    I -->|无则回退| J[角色SK上的 WeaponSocket]
+```
+
+### 2. 居民远程配置 (AppearID=3)
+
+```54:77:f:/UEProj/GDC/GoldenCityDevelop/GoldenCity/Content/Script/pb/res/UnitAppearCfg.json
+    {
+      "AnimAttack": "/Game/Characters/Animations/CH_Hero_002/A_CH_Hero_002_Battle_Shotgun_Atk.A_CH_Hero_002_Battle_Shotgun_Atk",
+      // ... 
+      "AppearID": 3,
+      "FireFromWeapon": true,
+      "FireSocket": "FX_GunSocket",
+      "MeshPath": "/Game/Characters/Meshes/CH_Hero_002/SK_CH_Hero_002.SK_CH_Hero_002",
+      "Name": "居民远程",
+      "WeaponMesh": "/Game/Characters/Meshes/Prop/SK_ShotGun.SK_ShotGun",
+      "WeaponSocket": "socket_hand_r"
+    },
+```
+
+- **角色模型**: `SK_CH_Hero_002` 
+- **武器模型**: `SK_ShotGun`（散弹枪）
+- **武器挂点**: `socket_hand_r`（右手）
+- **枪口发射点**: `FX_GunSocket`（在武器组件上）
+
+### 3. 武器挂载核心代码
+
+```320:378:f:/UEProj/GDC/GoldenCityDevelop/GoldenCity/Content/Script/Battle/BP_BattleUnit.lua
+function BP_BattleUnit:AttachWeapon(weaponMeshPath, socketName)
+    -- 优先使用传入参数，其次从 BattleUnitConfig 获取
+    if not weaponMeshPath then
+        if self._UnitConfigId then
+            local unitCfg = BattleUnitConfig.GetUnit(self._UnitConfigId)
+            if unitCfg then
+                weaponMeshPath = unitCfg.weaponMesh
+                socketName = socketName or unitCfg.weaponSocket
+            end
+        end
+    end
+
+    if not weaponMeshPath then
+        _GDC.Logger.Log(TAG, "AttachWeapon → 无武器配置，跳过挂载")
+        return
+    end
+
+    socketName = socketName or BattleConfig.WeaponSockets.HAND_R
+    // ... 加载武器资产 ...
+    weaponComp:K2_AttachToComponent(mesh, socketName, UE.EAttachmentRule.SnapToTarget,
+        UE.EAttachmentRule.SnapToTarget, UE.EAttachmentRule.SnapToTarget, true)
+
+    self._WeaponComp = weaponComp
+end
+```
+
+### 4. 发射位置获取（BattleFireUtil）
+
+```22:81:f:/UEProj/GDC/GoldenCityDevelop/GoldenCity/Content/Script/Battle/BattleFireUtil.lua
+--- 获取攻击者的投射物发射位置
+--- 按优先级回退：fireFromWeapon → fireSocket(角色SK) → weaponSocket → 兜底位置
+function BattleFireUtil.GetFireLocation(attacker, unitConfigId)
+    // ... 如果 fireFromWeapon=true 且武器已挂载：
+    //   1. 先找武器组件上的 FireSocket (FX_GunSocket)
+    //   2. 武器上无此Socket → 回退到角色 SK 上的 WeaponSocket (socket_hand_r)
+    //   3. 都没有 → actor位置 + Z+80
+end
+```
+
+---
+
+## 关键发现与问题分析
+
+### 发现1：Socket 名称有细微不一致，值得留意
+
+| Socket | 注释用途 | 居民远程配置 |
+|---|---|---|
+| `socket_hand_r` | 右手（**单手武器**） | ✅ 散弹枪用了这个 |
+| `socket_hand_l` | 左手（**双手武器：火枪等**） | ❌ |
+| `socket_hand_r_2h` | 右手（**双手武器**） | ❌ |
+
+```173:177:f:/UEProj/GDC/GoldenCityDevelop/GoldenCity/Content/Script/Battle/BattleConfig.lua
+BattleConfig.WeaponSockets = {
+    HAND_R = "socket_hand_r",   -- 右手（单手武器：棍棒、剑等）
+    HAND_L = "socket_hand_l",   -- 左手（双手武器：火枪等）
+    HAND_R_2H = "socket_hand_r_2h", -- 右手（双手武器：斧头、长矛等）
+}
+```
+
+散弹枪是**双手武器**（火枪类），但配表 `WeaponSocket` 配的是 `"socket_hand_r"`（单手武器右手）。注释中明确写了 `HAND_L` 适用于"双手武器：火枪等"。
+
+### 发现2：领主根本没有武器挂载
+`BattleManager:_SpawnLord()` 里**没有调用 `AttachWeapon()`**，且领主配表中也没有 `WeaponMesh` 字段。
+
+### 发现3：武器偏移的根因
+
+代码逻辑本身没有问题，Attach 方式 (`SnapToTarget`) 也是正确的。偏移问题最可能是**资源层面的**：
+
+- **骨骼 Socket 位置偏差**：`SK_CH_Hero_002` 骨骼上的 `socket_hand_r` 位置与散弹枪模型原点 (pivot) 不匹配。需要在 UE 编辑器中直接打开 SkeletalMesh，检查 `socket_hand_r` 的 Transform。
+- **武器模型 pivot 不在握柄**：`SK_ShotGun` 的模型原点可能不在握持位置。
+- **Socket 选型问题**：散弹枪作为双手武器，可能应该用 `socket_hand_l` 或 `socket_hand_r_2h` 而不是 `socket_hand_r`。
+
+---
+
+## 建议排查方案
+
+按优先级排列：
+
+| 优先级 | 排查项 | 操作 |
+|---|---|---|
+| **P0** | 在 UE 编辑器中检查 `SK_CH_Hero_002` 的 `socket_hand_r` | 打开 SkeletalMesh → Skeleton Tree → 找到 socket_hand_r，查看其相对于手部骨骼的偏移值 |
+| **P0** | 检查 `SK_ShotGun` 模型原点 | 打开武器 StaticMesh/SkeletalMesh，确认 pivot 在握柄位置 |
+| **P1** | 尝试换 Socket | 将居民远程的 `WeaponSocket` 改成 `socket_hand_l` 或 `socket_hand_r_2h` 看效果 |
+| **P1** | 检查 AnimBP 影响 | 暂时禁用 `SK_CH_Hero_002` 的 AnimBP，看武器位置是否恢复正常 |
+| **P2** | 补充领主武器 | 领主缺少武器挂载，需要补充 `WeaponMesh` 配置并在 `_SpawnLord` 中调用 `AttachWeapon()` |
+
+---
+
+你想先从哪个方向开始排查？如果是 Socket 位置问题，需要在 UE 编辑器里调整资源；如果需要改配表/代码，我可以帮你输出具体的修改方案。
