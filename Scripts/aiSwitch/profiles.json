@@ -1,0 +1,17 @@
+{
+  "Kimi (k3)": {
+    "ANTHROPIC_BASE_URL": "https://api.kimi.com/coding/",
+    "ANTHROPIC_AUTH_TOKEN": "sk-kimi-BeSdcA7XaW0DRdhHQWwDsD39VRlirOfbIf09ajtd8GJmDh8f4BhRd4xPaZwmQ0Op",
+    "ANTHROPIC_MODEL": "k3.1-pro"
+  },
+  "DeepSeek Pro": {
+    "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "sk-f2ae0e9a66d640e4a6a2af9dae27d6d1",
+    "ANTHROPIC_MODEL": "deepseek-v4-pro[1m]"
+  },
+  "DeepSeek Flash": {
+    "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "sk-f2ae0e9a66d640e4a6a2af9dae27d6d1",
+    "ANTHROPIC_MODEL": "deepseek-flash[1m]"
+  }
+}

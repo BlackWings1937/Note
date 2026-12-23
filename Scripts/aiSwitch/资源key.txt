@@ -1,0 +1,8 @@
+像素游戏资源
+k3[1m]
+kimikey:sk-kimi-BeSdcA7XaW0DRdhHQWwDsD39VRlirOfbIf09ajtd8GJmDh8f4BhRd4xPaZwmQ0Op
+https://api.kimi.com/coding/
+dsKey:sk-f2ae0e9a66d640e4a6a2af9dae27d6d1
+https://api.deepseek.com/anthropic
+deepseek-v4-pro[1m]
+deepseek-v4-flash
