@@ -1,0 +1,25 @@
+model_list:
+  # Main coding model: fast and cost-effective
+  - model_name: gemini-4-neon
+    litellm_params:
+      model: gemini/gemini-4-neon
+      api_key: os.environ/GEMINI_API_KEY
+
+  # Complex architecture / hard debugging: strongest reasoning
+  - model_name: gemini-4-carbon
+    litellm_params:
+      model: gemini/gemini-4-carbon
+      api_key: os.environ/GEMINI_API_KEY
+
+  # Background lightweight tasks for Claude Code (summary / title / subtasks)
+  - model_name: gemini-3.5-flash-lite
+    litellm_params:
+      model: gemini/gemini-3.5-flash-lite
+      api_key: os.environ/GEMINI_API_KEY
+
+litellm_settings:
+  # Drop Anthropic-only params Gemini does not accept, to avoid 400 errors.
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

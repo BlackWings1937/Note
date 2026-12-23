@@ -3,6 +3,9 @@
 Claude 环境变量切换器
 修改系统级别的环境变量（需要管理员权限，启动时自动提权），方便切换 Claude Code 的 API 提供商。
 配置保存在同目录 profiles.json 中。
+
+Gemini 走本地 LiteLLM 代理：切换器只负责把 Claude Code 指向 http://127.0.0.1:4000，
+真正的 Gemini API Key 放在 litellm/gemini_key.txt，由 litellm/start_litellm.bat 启动代理。
 """
 import ctypes
 import json
@@ -21,17 +24,24 @@ else:
     BASE_DIR = Path(__file__).resolve().parent
 CONFIG_FILE = BASE_DIR / "profiles.json"
 
-# 需要管理的 Claude Code 环境变量
+# 需要管理的 Claude Code 环境变量（应用配置前会先全部清空，避免残留上一套配置的键）
 ENV_KEYS = [
     "ANTHROPIC_BASE_URL",
     "ANTHROPIC_AUTH_TOKEN",
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_MODEL",
     "ANTHROPIC_SMALL_FAST_MODEL",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY",
+    "NO_PROXY",
 ]
 
-# 配置文件中每个配置只需填写 base_url / token / model，
-# ANTHROPIC_API_KEY 自动取 token，ANTHROPIC_SMALL_FAST_MODEL 自动取 model。
+# 配置文件中每个配置至少填写 base_url / token / model，
+# ANTHROPIC_API_KEY 自动取 token；DEFAULT_SONNET/OPUS/HAIKU_MODEL 留空时自动取 model。
+# 可选：ANTHROPIC_DEFAULT_SONNET_MODEL / ANTHROPIC_DEFAULT_OPUS_MODEL /
+#       ANTHROPIC_DEFAULT_HAIKU_MODEL / CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY / NO_PROXY
 DEFAULT_PROFILES = {
     "Kimi (k3)": {
         "ANTHROPIC_BASE_URL": "https://api.kimi.com/coding/",
@@ -47,6 +57,16 @@ DEFAULT_PROFILES = {
         "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
         "ANTHROPIC_AUTH_TOKEN": "sk-f2ae0e9a66d640e4a6a2af9dae27d6d1",
         "ANTHROPIC_MODEL": "deepseek-v4-flash",
+    },
+    "Gemini (LiteLLM 本地代理)": {
+        "ANTHROPIC_BASE_URL": "http://127.0.0.1:4000",
+        "ANTHROPIC_AUTH_TOKEN": "sk-local-123456",
+        "ANTHROPIC_MODEL": "gemini-4-neon",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "gemini-4-neon",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "gemini-4-carbon",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-3.5-flash-lite",
+        "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+        "NO_PROXY": "127.0.0.1,localhost",
     },
 }
 
@@ -79,7 +99,16 @@ def relaunch_as_admin():
 def load_profiles():
     if CONFIG_FILE.exists():
         try:
-            return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            profiles = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            # 补齐内置配置（如新增的 Gemini 配置），不覆盖用户已有配置
+            changed = False
+            for name, profile in DEFAULT_PROFILES.items():
+                if name not in profiles:
+                    profiles[name] = profile
+                    changed = True
+            if changed:
+                save_profiles(profiles)
+            return profiles
         except Exception:
             pass
     profiles = DEFAULT_PROFILES.copy()
@@ -91,6 +120,28 @@ def save_profiles(profiles):
     CONFIG_FILE.write_text(
         json.dumps(profiles, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+
+
+def build_env(profile):
+    """把一条配置展开成完整的 Claude Code 环境变量表。"""
+    token = profile.get("ANTHROPIC_AUTH_TOKEN", "")
+    model = profile.get("ANTHROPIC_MODEL", "")
+    sonnet = profile.get("ANTHROPIC_DEFAULT_SONNET_MODEL") or model
+    opus = profile.get("ANTHROPIC_DEFAULT_OPUS_MODEL") or model
+    haiku = profile.get("ANTHROPIC_DEFAULT_HAIKU_MODEL") or model
+    return {
+        "ANTHROPIC_BASE_URL": profile.get("ANTHROPIC_BASE_URL", ""),
+        "ANTHROPIC_AUTH_TOKEN": token,
+        "ANTHROPIC_API_KEY": token,
+        "ANTHROPIC_MODEL": model,
+        "ANTHROPIC_SMALL_FAST_MODEL": haiku,
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": sonnet,
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": opus,
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": haiku,
+        "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": profile.get(
+            "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", ""),
+        "NO_PROXY": profile.get("NO_PROXY", ""),
+    }
 
 
 def read_env(name):
@@ -139,8 +190,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Claude 环境变量切换器")
-        self.geometry("640x460")
-        self.minsize(560, 400)
+        self.geometry("640x580")
+        self.minsize(560, 500)
 
         self.profiles = load_profiles()
         self._build_ui()
@@ -153,7 +204,7 @@ class App(tk.Tk):
 
         top = ttk.LabelFrame(self, text="当前系统环境变量（系统级）")
         top.pack(fill="x", **pad)
-        self.current_text = tk.Text(top, height=5, state="disabled",
+        self.current_text = tk.Text(top, height=len(ENV_KEYS), state="disabled",
                                     font=("Consolas", 9))
         self.current_text.pack(fill="x", padx=8, pady=6)
 
@@ -167,10 +218,10 @@ class App(tk.Tk):
         self.tree.heading("base_url", text="ANTHROPIC_BASE_URL")
         self.tree.heading("token", text="TOKEN")
         self.tree.heading("model", text="MODEL")
-        self.tree.column("#0", width=140)
+        self.tree.column("#0", width=170)
         self.tree.column("base_url", width=220)
         self.tree.column("token", width=140)
-        self.tree.column("model", width=130)
+        self.tree.column("model", width=110)
         self.tree.pack(fill="both", expand=True, padx=8, pady=6)
         self.tree.bind("<Double-1>", lambda e: self.apply_selected())
 
@@ -219,34 +270,29 @@ class App(tk.Tk):
         name = self._selected_name()
         if not name:
             return
-        profile = self.profiles[name]
-        token = profile.get("ANTHROPIC_AUTH_TOKEN", "")
-        model = profile.get("ANTHROPIC_MODEL", "")
-        env = {
-            "ANTHROPIC_BASE_URL": profile.get("ANTHROPIC_BASE_URL", ""),
-            "ANTHROPIC_AUTH_TOKEN": token,
-            "ANTHROPIC_API_KEY": token,
-            "ANTHROPIC_MODEL": model,
-            "ANTHROPIC_SMALL_FAST_MODEL": model,
-        }
+        env = build_env(self.profiles[name])
         try:
-            for k, v in env.items():
-                write_env(k, v)
+            # 先把所有受管键写一遍（空值即删除），避免残留其他配置的键
+            for k in ENV_KEYS:
+                write_env(k, env.get(k, ""))
             broadcast_env_change()
         except Exception as e:
             messagebox.showerror("错误", f"写入注册表失败：{e}")
             return
         self.refresh_current()
         self.status.set(f"已应用配置【{name}】。请重新打开终端/Claude Code 生效。")
+        tip = ""
+        if env.get("ANTHROPIC_BASE_URL", "").startswith("http://127.0.0.1"):
+            tip = "\n\n提示：该配置依赖本地 LiteLLM 代理，\n请确认已运行 litellm\\start_litellm.bat。"
         messagebox.showinfo(
             "成功",
             f"已切换到【{name}】\n\n"
             "注意：已在运行的终端和程序仍使用旧变量，\n"
-            "请重新打开终端或 Claude Code 后生效。",
+            "请重新打开终端或 Claude Code 后生效。" + tip,
         )
 
     def clear_env(self):
-        if not messagebox.askyesno("确认", "将删除 ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN /\nANTHROPIC_API_KEY / ANTHROPIC_MODEL /\nANTHROPIC_SMALL_FAST_MODEL，继续？"):
+        if not messagebox.askyesno("确认", "将删除以下系统环境变量：\n\n" + "\n".join(ENV_KEYS) + "\n\n继续？"):
             return
         try:
             for k in ENV_KEYS:
@@ -278,6 +324,10 @@ class App(tk.Tk):
             ("ANTHROPIC_BASE_URL", "ANTHROPIC_BASE_URL"),
             ("TOKEN（同时写入 AUTH_TOKEN 和 API_KEY）", "ANTHROPIC_AUTH_TOKEN"),
             ("MODEL（同时写入 MODEL 和 SMALL_FAST_MODEL）", "ANTHROPIC_MODEL"),
+            ("OPUS 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_OPUS_MODEL"),
+            ("SONNET 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_SONNET_MODEL"),
+            ("HAIKU 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_HAIKU_MODEL"),
+            ("NO_PROXY（可选，如 127.0.0.1,localhost）", "NO_PROXY"),
         ]
         defaults = {"name": old_name or ""}
         if profile:
@@ -291,6 +341,12 @@ class App(tk.Tk):
                 row=i, column=1, padx=8, pady=4)
             fields[key] = var
 
+        gateway_var = tk.BooleanVar(
+            value=defaults.get("CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", "") == "1")
+        ttk.Checkbutton(dlg, text="启用网关模型发现（CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1）",
+                        variable=gateway_var).grid(
+            row=len(labels), column=0, columnspan=2, sticky="w", padx=8, pady=4)
+
         def on_ok():
             name = fields["name"].get().strip()
             if not name:
@@ -298,19 +354,30 @@ class App(tk.Tk):
                 return
             if old_name and old_name != name:
                 self.profiles.pop(old_name, None)
-            self.profiles[name] = {
+            data = {
                 "ANTHROPIC_BASE_URL": fields["ANTHROPIC_BASE_URL"].get().strip(),
                 "ANTHROPIC_AUTH_TOKEN": fields["ANTHROPIC_AUTH_TOKEN"].get().strip(),
                 "ANTHROPIC_MODEL": fields["ANTHROPIC_MODEL"].get().strip(),
             }
+            for key in ("ANTHROPIC_DEFAULT_OPUS_MODEL",
+                        "ANTHROPIC_DEFAULT_SONNET_MODEL",
+                        "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+                        "NO_PROXY"):
+                v = fields[key].get().strip()
+                if v:
+                    data[key] = v
+            if gateway_var.get():
+                data["CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY"] = "1"
+            self.profiles[name] = data
             save_profiles(self.profiles)
             self.refresh_profiles()
             dlg.destroy()
 
+        row = len(labels) + 1
         ttk.Button(dlg, text="确定", command=on_ok).grid(
-            row=len(labels), column=0, pady=8)
+            row=row, column=0, pady=8)
         ttk.Button(dlg, text="取消", command=dlg.destroy).grid(
-            row=len(labels), column=1, pady=8, sticky="e", padx=8)
+            row=row, column=1, pady=8, sticky="e", padx=8)
 
     def delete_profile(self):
         name = self._selected_name()
