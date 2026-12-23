@@ -12,9 +12,9 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
 
   # Background lightweight tasks for Claude Code (summary / title / subtasks)
-  - model_name: gemini-3.5-flash-lite
+  - model_name: gemini-4-hydrogen
     litellm_params:
-      model: gemini/gemini-3.5-flash-lite
+      model: gemini/gemini-4-hydrogen
       api_key: os.environ/GEMINI_API_KEY
 
 litellm_settings:

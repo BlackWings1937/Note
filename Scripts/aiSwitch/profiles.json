@@ -20,7 +20,7 @@
     "ANTHROPIC_MODEL": "gemini-4-neon",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "gemini-4-neon",
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "gemini-4-carbon",
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-3.5-flash-lite",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-4-hydrogen",
     "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
     "NO_PROXY": "127.0.0.1,localhost"
   }

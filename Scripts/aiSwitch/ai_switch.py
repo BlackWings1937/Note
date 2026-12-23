@@ -4,13 +4,20 @@ Claude 环境变量切换器
 修改系统级别的环境变量（需要管理员权限，启动时自动提权），方便切换 Claude Code 的 API 提供商。
 配置保存在同目录 profiles.json 中。
 
-Gemini 走本地 LiteLLM 代理：切换器只负责把 Claude Code 指向 http://127.0.0.1:4000，
-真正的 Gemini API Key 放在 litellm/gemini_key.txt，由 litellm/start_litellm.bat 启动代理。
+Gemini 走本地 LiteLLM 代理：切换器将 Claude Code 指向 http://127.0.0.1:4000，
+并在应用该类配置时自动检测并拉起本地 LiteLLM Proxy。
+真正的 Gemini API Key 放在 litellm/gemini_key.txt。
 """
 import ctypes
 import json
 import os
+import shutil
+import socket
+import subprocess
 import sys
+import time
+import urllib.parse
+import urllib.request
 import winreg
 from pathlib import Path
 import tkinter as tk
@@ -39,9 +46,8 @@ ENV_KEYS = [
 ]
 
 # 配置文件中每个配置至少填写 base_url / token / model，
-# ANTHROPIC_API_KEY 自动取 token；DEFAULT_SONNET/OPUS/HAIKU_MODEL 留空时自动取 model。
-# 可选：ANTHROPIC_DEFAULT_SONNET_MODEL / ANTHROPIC_DEFAULT_OPUS_MODEL /
-#       ANTHROPIC_DEFAULT_HAIKU_MODEL / CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY / NO_PROXY
+# TOKEN 写入 ANTHROPIC_AUTH_TOKEN（不再写 ANTHROPIC_API_KEY，避免 Auth conflict）；
+# DEFAULT_SONNET/OPUS/HAIKU_MODEL 留空时自动取 model。
 DEFAULT_PROFILES = {
     "Kimi (k3)": {
         "ANTHROPIC_BASE_URL": "https://api.kimi.com/coding/",
@@ -64,7 +70,7 @@ DEFAULT_PROFILES = {
         "ANTHROPIC_MODEL": "gemini-4-neon",
         "ANTHROPIC_DEFAULT_SONNET_MODEL": "gemini-4-neon",
         "ANTHROPIC_DEFAULT_OPUS_MODEL": "gemini-4-carbon",
-        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-3.5-flash-lite",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "gemini-4-hydrogen",
         "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
         "NO_PROXY": "127.0.0.1,localhost",
     },
@@ -84,7 +90,6 @@ def is_admin():
 def relaunch_as_admin():
     """以管理员身份重新启动本程序，成功返回 True。"""
     if getattr(sys, "frozen", False):
-        # exe 自身即可执行，不需要脚本参数
         exe = str(Path(sys.executable).resolve())
         rc = ctypes.windll.shell32.ShellExecuteW(
             None, "runas", exe, None, None, 1
@@ -132,7 +137,8 @@ def build_env(profile):
     return {
         "ANTHROPIC_BASE_URL": profile.get("ANTHROPIC_BASE_URL", ""),
         "ANTHROPIC_AUTH_TOKEN": token,
-        "ANTHROPIC_API_KEY": token,
+        # 不再同时写 ANTHROPIC_API_KEY：两者并存会触发 Claude Code 的 Auth conflict 警告
+        "ANTHROPIC_API_KEY": "",
         "ANTHROPIC_MODEL": model,
         "ANTHROPIC_SMALL_FAST_MODEL": haiku,
         "ANTHROPIC_DEFAULT_SONNET_MODEL": sonnet,
@@ -186,17 +192,100 @@ def mask_token(token):
     return token[:10] + "..." + token[-4:]
 
 
+# ---------- 本地 LiteLLM 代理管理 ----------
+def find_litellm_dir():
+    """查找包含 litellm_config.yaml 的目录（兼容脚本直跑与 dist/exe 运行）。"""
+    for d in (BASE_DIR / "litellm", BASE_DIR.parent / "litellm"):
+        if (d / "litellm_config.yaml").exists():
+            return d
+    for d in (BASE_DIR / "litellm", BASE_DIR.parent / "litellm"):
+        if d.exists():
+            return d
+    return None
+
+
+def find_litellm_exe():
+    """查找 litellm 可执行文件。"""
+    found = shutil.which("litellm")
+    if found:
+        return found
+    candidates = [
+        Path.home() / ".local" / "bin" / "litellm.exe",
+        Path(os.environ.get("USERPROFILE", "")) / ".local" / "bin" / "litellm.exe",
+        Path(sys.executable).resolve().parent / "Scripts" / "litellm.exe",
+        Path(sys.executable).resolve().parent / "litellm.exe",
+    ]
+    for p in candidates:
+        if p and p.is_file():
+            return str(p)
+    # 兜底扫描 C:\Users\*\.local\bin\litellm.exe（应对非默认用户提权场景）
+    users_dir = Path("C:/Users")
+    if users_dir.exists():
+        for p in users_dir.glob("*/.local/bin/litellm.exe"):
+            if p.is_file():
+                return str(p)
+    return None
+
+
+def parse_local_proxy(base_url):
+    """若 base_url 指向本机代理则返回 (host, port)，否则返回 None。"""
+    if not base_url:
+        return None
+    u = urllib.parse.urlparse(base_url.strip())
+    if u.scheme in ("http", "https") and u.hostname in ("127.0.0.1", "localhost"):
+        return (u.hostname, u.port or 4000)
+    return None
+
+
+def is_proxy_alive(host="127.0.0.1", port=4000, timeout=0.6):
+    """直连探测本地代理是否健康（绕过系统代理）。"""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            pass
+    except OSError:
+        return False
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        req = urllib.request.Request(f"http://{host}:{port}/health/liveliness")
+        with opener.open(req, timeout=timeout) as resp:
+            return resp.status == 200
+    except Exception:
+        return True
+
+
+def read_gemini_key(litellm_dir):
+    key_file = litellm_dir / "gemini_key.txt"
+    if not key_file.exists():
+        return ""
+    for line in key_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+        s = line.strip()
+        if s and not s.startswith("#"):
+            return s
+    return ""
+
+
+def stop_litellm_processes():
+    """结束本机运行中的 litellm 进程，返回是否有进程被停止。"""
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    r = subprocess.run(
+        ["taskkill", "/F", "/IM", "litellm.exe"],
+        capture_output=True, text=True, creationflags=flags,
+    )
+    return r.returncode == 0
+
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Claude 环境变量切换器")
-        self.geometry("640x580")
-        self.minsize(560, 500)
+        self.geometry("680x610")
+        self.minsize(580, 520)
 
         self.profiles = load_profiles()
         self._build_ui()
         self.refresh_current()
         self.refresh_profiles()
+        self.refresh_proxy_status()
 
     # ---------- UI ----------
     def _build_ui(self):
@@ -208,6 +297,20 @@ class App(tk.Tk):
                                     font=("Consolas", 9))
         self.current_text.pack(fill="x", padx=8, pady=6)
 
+        proxy_bar = ttk.LabelFrame(self, text="本地 LiteLLM 代理（Gemini 通道）")
+        proxy_bar.pack(fill="x", **pad)
+        self.proxy_var = tk.StringVar(value="检测中...")
+        ttk.Label(proxy_bar, textvariable=self.proxy_var).pack(
+            side="left", padx=8, pady=5)
+        ttk.Button(proxy_bar, text="打开日志", command=self.open_proxy_log).pack(
+            side="right", padx=4, pady=4)
+        ttk.Button(proxy_bar, text="停止代理", command=self.stop_proxy).pack(
+            side="right", padx=4, pady=4)
+        ttk.Button(proxy_bar, text="启动/重启代理", command=self.restart_proxy).pack(
+            side="right", padx=4, pady=4)
+        ttk.Button(proxy_bar, text="刷新状态", command=self.refresh_proxy_status).pack(
+            side="right", padx=4, pady=4)
+
         mid = ttk.LabelFrame(self, text="配置列表（双击应用）")
         mid.pack(fill="both", expand=True, **pad)
 
@@ -218,7 +321,7 @@ class App(tk.Tk):
         self.tree.heading("base_url", text="ANTHROPIC_BASE_URL")
         self.tree.heading("token", text="TOKEN")
         self.tree.heading("model", text="MODEL")
-        self.tree.column("#0", width=170)
+        self.tree.column("#0", width=180)
         self.tree.column("base_url", width=220)
         self.tree.column("token", width=140)
         self.tree.column("model", width=110)
@@ -258,12 +361,154 @@ class App(tk.Tk):
                 p.get("ANTHROPIC_MODEL", ""),
             ))
 
+    def refresh_proxy_status(self):
+        local = parse_local_proxy(read_env("ANTHROPIC_BASE_URL")) or ("127.0.0.1", 4000)
+        host, port = local
+        alive = is_proxy_alive(host, port)
+        if alive:
+            self.proxy_var.set(f"运行中 ({host}:{port})")
+        else:
+            self.proxy_var.set(f"未启动 ({host}:{port})")
+        return alive
+
     def _selected_name(self):
         sel = self.tree.selection()
         if not sel:
             messagebox.showinfo("提示", "请先选择一个配置")
             return None
         return self.tree.item(sel[0], "text")
+
+    # ---------- 代理控制 ----------
+    def _ensure_proxy_running(self, host="127.0.0.1", port=4000, master_key="sk-local-123456"):
+        """确保本地 LiteLLM Proxy 已启动，返回 (ok, message)。"""
+        if is_proxy_alive(host, port):
+            self.refresh_proxy_status()
+            return True, f"本地 LiteLLM 代理已在运行 (http://{host}:{port})。"
+
+        litellm_dir = find_litellm_dir()
+        if not litellm_dir or not (litellm_dir / "litellm_config.yaml").exists():
+            return False, (
+                "未找到 litellm\\litellm_config.yaml。\n"
+                "请确认 litellm 目录与切换器在同一目录或上级目录下。"
+            )
+
+        litellm_exe = find_litellm_exe()
+        if not litellm_exe:
+            return False, (
+                "未找到 litellm 可执行文件。\n"
+                "请先双击运行目录中的【安装依赖.bat】安装 LiteLLM 代理。"
+            )
+
+        gemini_key = read_gemini_key(litellm_dir)
+        if not gemini_key:
+            entered = simpledialog.askstring(
+                "填写 Gemini API Key",
+                "检测到 litellm\\gemini_key.txt 为空，请输入 AI Studio 的 Gemini API Key：\n"
+                "（将自动保存到 litellm\\gemini_key.txt）",
+                parent=self,
+            )
+            if not entered or not entered.strip():
+                return False, "未填写 Gemini API Key，无法启动 LiteLLM 代理。"
+            gemini_key = entered.strip()
+            (litellm_dir / "gemini_key.txt").write_text(gemini_key + "\n", encoding="utf-8")
+
+        env = os.environ.copy()
+        env["GEMINI_API_KEY"] = gemini_key
+        env["LITELLM_MASTER_KEY"] = master_key or "sk-local-123456"
+        env["PYTHONUTF8"] = "1"
+        no_proxy_items = [x.strip() for x in env.get("NO_PROXY", "").split(",") if x.strip()]
+        for item in ("127.0.0.1", "localhost"):
+            if item not in no_proxy_items:
+                no_proxy_items.append(item)
+        env["NO_PROXY"] = ",".join(no_proxy_items)
+
+        log_path = litellm_dir / "litellm.log"
+        log_file = open(log_path, "w", encoding="utf-8", errors="replace")
+        flags = (
+            getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            | getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        )
+        try:
+            proc = subprocess.Popen(
+                [
+                    litellm_exe,
+                    "--config", str(litellm_dir / "litellm_config.yaml"),
+                    "--port", str(port),
+                    "--host", host,
+                ],
+                cwd=str(litellm_dir),
+                env=env,
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
+                creationflags=flags,
+                close_fds=True,
+            )
+        except Exception as e:
+            log_file.close()
+            return False, f"启动 litellm 失败：{e}"
+        finally:
+            try:
+                log_file.close()
+            except Exception:
+                pass
+
+        self.status.set(f"正在拉起 LiteLLM 代理 (http://{host}:{port})，请稍候...")
+        self.update()
+        deadline = time.time() + 18.0
+        while time.time() < deadline:
+            if is_proxy_alive(host, port, timeout=0.4):
+                self.refresh_proxy_status()
+                return True, f"已自动启动 LiteLLM 代理 (http://{host}:{port})。"
+            if proc.poll() is not None:
+                tail = ""
+                try:
+                    lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                    tail = "\n".join(lines[-8:])
+                except Exception:
+                    pass
+                self.refresh_proxy_status()
+                return False, f"LiteLLM 代理启动后退出（退出码 {proc.returncode}）：\n{tail}"
+            time.sleep(0.4)
+            self.update()
+
+        self.refresh_proxy_status()
+        return True, f"LiteLLM 代理已在后台启动，若首次加载较慢请等待几秒（日志：{log_path}）。"
+
+    def restart_proxy(self):
+        local = parse_local_proxy(read_env("ANTHROPIC_BASE_URL")) or ("127.0.0.1", 4000)
+        host, port = local
+        master_key = read_env("ANTHROPIC_AUTH_TOKEN") or "sk-local-123456"
+        if is_proxy_alive(host, port):
+            stop_litellm_processes()
+            time.sleep(0.5)
+        ok, msg = self._ensure_proxy_running(host, port, master_key)
+        if ok:
+            self.status.set(msg)
+            messagebox.showinfo("代理就绪", msg)
+        else:
+            self.status.set("LiteLLM 代理启动失败")
+            messagebox.showerror("代理启动失败", msg)
+
+    def stop_proxy(self):
+        stopped = stop_litellm_processes()
+        time.sleep(0.3)
+        self.refresh_proxy_status()
+        if stopped:
+            self.status.set("已停止本地 LiteLLM 代理")
+        else:
+            self.status.set("未发现运行中的 LiteLLM 代理")
+
+    def open_proxy_log(self):
+        litellm_dir = find_litellm_dir()
+        if not litellm_dir:
+            messagebox.showinfo("提示", "未找到 litellm 目录")
+            return
+        log_path = litellm_dir / "litellm.log"
+        if not log_path.exists():
+            messagebox.showinfo("提示", f"暂无日志文件：{log_path}")
+            return
+        os.startfile(str(log_path))
 
     # ---------- 操作 ----------
     def apply_selected(self):
@@ -272,7 +517,6 @@ class App(tk.Tk):
             return
         env = build_env(self.profiles[name])
         try:
-            # 先把所有受管键写一遍（空值即删除），避免残留其他配置的键
             for k in ENV_KEYS:
                 write_env(k, env.get(k, ""))
             broadcast_env_change()
@@ -280,15 +524,30 @@ class App(tk.Tk):
             messagebox.showerror("错误", f"写入注册表失败：{e}")
             return
         self.refresh_current()
+
+        proxy_msg = ""
+        local = parse_local_proxy(env.get("ANTHROPIC_BASE_URL", ""))
+        if local:
+            host, port = local
+            ok, msg = self._ensure_proxy_running(
+                host, port, env.get("ANTHROPIC_AUTH_TOKEN") or "sk-local-123456"
+            )
+            proxy_msg = f"\n\n{msg}"
+            if not ok:
+                self.status.set(f"已写入【{name}】环境变量，但 LiteLLM 代理未就绪")
+                messagebox.showwarning(
+                    "环境变量已切换，代理未就绪",
+                    f"已切换到【{name}】，但自动启动 LiteLLM 失败：\n\n{msg}",
+                )
+                return
+
+        self.refresh_proxy_status()
         self.status.set(f"已应用配置【{name}】。请重新打开终端/Claude Code 生效。")
-        tip = ""
-        if env.get("ANTHROPIC_BASE_URL", "").startswith("http://127.0.0.1"):
-            tip = "\n\n提示：该配置依赖本地 LiteLLM 代理，\n请确认已运行 litellm\\start_litellm.bat。"
         messagebox.showinfo(
             "成功",
             f"已切换到【{name}】\n\n"
             "注意：已在运行的终端和程序仍使用旧变量，\n"
-            "请重新打开终端或 Claude Code 后生效。" + tip,
+            "请重新打开终端或 Claude Code 后生效。" + proxy_msg,
         )
 
     def clear_env(self):
@@ -322,8 +581,8 @@ class App(tk.Tk):
         labels = [
             ("名称", "name"),
             ("ANTHROPIC_BASE_URL", "ANTHROPIC_BASE_URL"),
-            ("TOKEN（同时写入 AUTH_TOKEN 和 API_KEY）", "ANTHROPIC_AUTH_TOKEN"),
-            ("MODEL（同时写入 MODEL 和 SMALL_FAST_MODEL）", "ANTHROPIC_MODEL"),
+            ("TOKEN（写入 ANTHROPIC_AUTH_TOKEN）", "ANTHROPIC_AUTH_TOKEN"),
+            ("MODEL（同时写入 MODEL 和默认档位）", "ANTHROPIC_MODEL"),
             ("OPUS 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_OPUS_MODEL"),
             ("SONNET 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_SONNET_MODEL"),
             ("HAIKU 模型（可选，留空同 MODEL）", "ANTHROPIC_DEFAULT_HAIKU_MODEL"),

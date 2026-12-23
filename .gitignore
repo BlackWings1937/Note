@@ -2,5 +2,6 @@
 UE/Projs/GoldenCity/doc/【合并总览】-炼金-角色美术资源总表.xlsx
 UE/Projs/GoldenCity/doc/【炼金之城】角色技能设计.xlsx
 
-# Gemini API Key 本地密钥，勿提交
+# Gemini API Key 本地密钥及运行日志，勿提交
 Scripts/aiSwitch/litellm/gemini_key.txt
+Scripts/aiSwitch/litellm/litellm.log
